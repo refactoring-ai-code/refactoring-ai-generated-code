@@ -4,9 +4,9 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI and F04-JAVA are accepted (9 of 34).
-> F04-JAVA / #14 is verified complete (PR #67, merge `2c3d35a`). İsmail Çevik owns the F05-QUALITY / #15 implementation, with a separate acceptance record pending after integration;
-> the conditional next owner is Taha Uğur Toyran.
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA and F05-QUALITY are accepted (10 of 34).
+> F05-QUALITY / #15 is verified complete ([PR #71](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/71), merge `7eb4668`).
+> Taha Uğur Toyran is assigned F06-SANDBOX / #16. The conditional next owner is @cakarburkayy.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
 > The phase table and dated sections below are historical snapshots in chronological order.

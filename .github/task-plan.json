@@ -403,7 +403,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 15,
       "allowed_paths": [
         "backend/analyzers/",
@@ -447,7 +447,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 16,
       "allowed_paths": [
         "backend/validation/",
@@ -1615,16 +1615,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "ismail-cevik",
-    "active_task_plan_id": "F05-QUALITY",
-    "last_confirmed_task_id": "F04-JAVA",
-    "last_confirmed_commit": "2c3d35a70b2c94e12fe172392a6098dc0ab520d5",
-    "rotation_index": 3,
+    "active_owner": "tahaugurtoyran",
+    "active_task_plan_id": "F06-SANDBOX",
+    "last_confirmed_task_id": "F05-QUALITY",
+    "last_confirmed_commit": "7eb46680082bf39f5c0efec9b380fdbd8b3d4618",
+    "rotation_index": 4,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "tahaugurtoyran",
-    "last_accepted_handoff_key": "F04-JAVA:96009c01f9882b4a554ea44d1837c3e3f05179ac",
+    "next_owner_if_accepted": "cakarburkayy",
+    "last_accepted_handoff_key": "F05-QUALITY:d2e53f44d36408e860fa24b3de99d22eba19008e",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-11-27: F04-JAVA #14 implementation PR #67 merged to main at 2c3d35a from head 96009c0; all hosted PR and merge checks passed, and backend-checks ran the 27 language adapter tests after governance PR #66. No independent GitHub review was recorded on PR #67; acceptance was explicitly instructed by the active developer and this deviation is recorded in docs/PROJECT_STATUS.md. Rotation advances exactly once from 2 to 3; F05-QUALITY #15 (next ready task in plan order, prerequisite #14) assigned to ismail-cevik. handoff_confirmed=false applies to F05-QUALITY. Next conditional owner: tahaugurtoyran."
+    "note": "2026-11-28: F05-QUALITY #15 PR #71 merged at 7eb4668 from d2e53f4. All 7 PR checks and all 6 main checks passed. Backend CI ran 38 tests with 11 PMD/CPD acceptance tests and zero skips on both revisions after CI PR #72. No independent GitHub review was recorded. Rotation advances once from 3 to 4. F06-SANDBOX #16 is assigned to tahaugurtoyran after accepted prerequisites #10 and #13."
   },
   "assignment_migration": {
     "status": "PARTIAL",
