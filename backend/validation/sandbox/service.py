@@ -1,0 +1,263 @@
+"""Authorize one run, send verified source bytes and return redacted CIR evidence."""
+
+from __future__ import annotations
+
+import base64
+import json
+import re
+import stat
+import struct
+from dataclasses import dataclass, replace
+from hashlib import sha256
+from pathlib import Path
+from typing import Literal
+
+import rfc8785
+from backend.core.schemas.models import (
+    Artifact,
+    Confidence,
+    ContractBundle,
+    Evidence,
+    Scope,
+    TestSuite,
+    ToolProvenance,
+)
+from backend.core.schemas.validation import canonical_sha256, validate_bundle
+from backend.core.workflow import utc_now
+from backend.storage.input_validation import MAX_ENTRIES, MAX_TOTAL_BYTES, relative_path
+from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
+from backend.storage.state_schema import runs
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+
+from .docker import DockerSandbox, RuntimeResult
+
+Operation = Literal["build", "test"]
+_MAX_MESSAGE = 12 * 1024 * 1024
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+@dataclass(frozen=True)
+class FrozenTests:
+    """An existing suite and exact UTF-8 manifest supplied by the trusted caller."""
+
+    suite: TestSuite
+    manifest: bytes
+
+    def verify(self, files: dict[str, bytes]) -> dict[str, str]:
+        if (
+            not self.suite.id.startswith("suite:") or not self.suite.case_ids
+            or len(self.manifest) > 128 * 1024
+            or sha256(self.manifest).hexdigest() != self.suite.sha256
+        ):
+            raise SnapshotCorrupt("Frozen test manifest differs from its sealed identity.")
+        try:
+            entries = json.loads(self.manifest)["files"]
+            if not isinstance(entries, list) or not 0 < len(entries) <= MAX_ENTRIES:
+                raise ValueError
+            frozen = {}
+            for item in entries:
+                path, digest = item["path"], item["sha256"]
+                if (
+                    relative_path(path) != path or path in frozen
+                    or not _SHA256.fullmatch(digest)
+                    or sha256(files[path]).hexdigest() != digest
+                ):
+                    raise ValueError
+                frozen[path] = digest
+        except (KeyError, TypeError, ValueError, RecursionError):
+            raise SnapshotCorrupt("Frozen test files differ from their sealed hashes.") from None
+        return frozen
+
+
+@dataclass(frozen=True)
+class SandboxOutcome:
+    result: RuntimeResult
+    receipt: bytes
+    evidence: ContractBundle | None
+
+
+class SandboxWorker:
+    """Trusted consumer of source snapshots; the Docker process owns dynamic execution."""
+
+    def __init__(
+        self, snapshots: SourceSnapshots, runtime: DockerSandbox, consent_version: str | None
+    ):
+        self.snapshots = snapshots
+        self.runtime = runtime
+        self.consent_version = consent_version
+
+    def execute(
+        self,
+        *,
+        actor_id: str,
+        scope: Scope,
+        operation: Operation,
+        argv: tuple[str, ...],
+        frozen: FrozenTests | None = None,
+    ) -> SandboxOutcome:
+        manifest_hash = source_hash = command_hash = frozen_hash = None
+        result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
+        operation_name = operation if operation in ("build", "test") else None
+        try:
+            if operation_name is None or not _valid_command(argv):
+                return _outcome(scope, operation_name, result)
+            command_hash = canonical_sha256(list(argv))
+            if not self.consent_version:
+                result = RuntimeResult("UNAVAILABLE", "SANDBOX_NOT_CONFIGURED")
+            elif operation == "test" and frozen is None:
+                result = RuntimeResult("NOT_RUN", "FROZEN_TESTS_REQUIRED")
+            else:
+                metadata = self.snapshots.describe(actor_id, scope.version_id)
+                if self._authorized(actor_id, scope, metadata):
+                    with self.snapshots.workspace(actor_id, scope.version_id, "candidate") as work:
+                        if work.baseline_sha256 != scope.baseline_sha256:
+                            raise SnapshotCorrupt("Run baseline changed.")
+                        manifest_hash = work.baseline_sha256
+                        entries = metadata["manifest"]["files"]
+                        files, source_hash = _verified_workspace(work.path, entries)
+                        frozen_files = frozen.verify(files) if frozen is not None else {}
+                        frozen_hash = frozen.suite.sha256 if frozen is not None else None
+                        message = _encode(argv, files, frozen_files)
+                        result = self.runtime.execute(message)
+                        if result.reason == "COMMAND_EXITED_NONZERO":
+                            reason = "TEST_COMMAND_NONZERO" if operation == "test" else (
+                                "BUILD_COMMAND_NONZERO"
+                            )
+                            result = replace(result, reason=reason)
+                        after, after_hash = _verified_workspace(work.path, entries)
+                        if after_hash != source_hash:
+                            raise SnapshotCorrupt("The derivative source changed.")
+                        if frozen is not None:
+                            frozen.verify(after)
+        except (SnapshotCorrupt, OSError, KeyError, TypeError, ValueError, RecursionError):
+            result = RuntimeResult("FAILED", "SOURCE_OR_FROZEN_INTEGRITY")
+            manifest_hash = source_hash = frozen_hash = None
+        except SnapshotUnavailable:
+            result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
+            manifest_hash = source_hash = frozen_hash = None
+        except SQLAlchemyError:
+            result = RuntimeResult("UNAVAILABLE", "SOURCE_STORE_UNAVAILABLE")
+            manifest_hash = source_hash = frozen_hash = None
+        return _outcome(scope, operation_name, result, command_hash, manifest_hash,
+                        source_hash, frozen_hash)
+
+    def _authorized(self, actor_id: str, scope: Scope, metadata: dict) -> bool:
+        if (
+            metadata["project_id"] != scope.project_id
+            or metadata["manifest_sha256"] != scope.baseline_sha256
+            or not any(
+                item["kind"] == "dynamic_execution" and item["granted"] is True
+                and item["actor_id"] == actor_id and item["policy_version"] == self.consent_version
+                for item in metadata["consents"]
+            )
+        ):
+            return False
+        with self.snapshots.engine.connect() as database:
+            return database.scalar(
+                select(runs.c.id).where(
+                    runs.c.id == scope.run_id,
+                    runs.c.analysis_id == scope.analysis_id,
+                    runs.c.actor_id == actor_id,
+                    runs.c.v0_id == scope.version_id,
+                    runs.c.source_revision == scope.source_revision,
+                )
+            ) == scope.run_id
+
+
+def _valid_command(argv: tuple[str, ...]) -> bool:
+    return (
+        isinstance(argv, tuple) and 0 < len(argv) <= 64
+        and all(isinstance(arg, str) and "\0" not in arg for arg in argv)
+        and bool(argv[0])
+        and sum(len(arg.encode("utf-8")) for arg in argv) <= 16 * 1024
+    )
+
+
+def _verified_workspace(root: Path, inventory: list[dict]) -> tuple[dict[str, bytes], str]:
+    if not 0 < len(inventory) <= MAX_ENTRIES:
+        raise SnapshotCorrupt("Invalid derivative inventory.")
+    files = {}
+    hashes = []
+    remaining = MAX_TOTAL_BYTES
+    for item in inventory:
+        path, size, digest = item["path"], item["size"], item["sha256"]
+        if relative_path(path) != path or path in files or not 0 <= size <= remaining:
+            raise SnapshotCorrupt("Invalid derivative entry.")
+        parts = path.split("/")
+        target = root
+        for part in parts[:-1]:
+            target = target / part
+            if not stat.S_ISDIR(target.lstat().st_mode) or target.is_junction():
+                raise SnapshotCorrupt("Invalid derivative directory.")
+        target = target / parts[-1]
+        if not stat.S_ISREG(target.lstat().st_mode):
+            raise SnapshotCorrupt("Invalid derivative file.")
+        with target.open("rb") as stream:
+            data = stream.read(size + 1)
+        if len(data) != size or sha256(data).hexdigest() != digest:
+            raise SnapshotCorrupt("The derivative differs from the source manifest.")
+        files[path] = data
+        hashes.append({"path": path, "sha256": digest})
+        remaining -= size
+    return files, canonical_sha256(sorted(hashes, key=lambda item: item["path"]))
+
+
+def _encode(argv: tuple[str, ...], files: dict[str, bytes], frozen: dict[str, str]) -> bytes:
+    data = json.dumps(
+        {"argv": argv, "files": {path: base64.b64encode(content).decode("ascii")
+                                 for path, content in files.items()}, "frozen": frozen},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    if len(data) > _MAX_MESSAGE:
+        raise SnapshotCorrupt("The sandbox input exceeds the transport limit.")
+    return struct.pack("!I", len(data)) + data
+
+
+def _outcome(
+    scope: Scope,
+    operation: Operation | None,
+    result: RuntimeResult,
+    command: str | None = None,
+    manifest: str | None = None,
+    source: str | None = None,
+    frozen: str | None = None,
+) -> SandboxOutcome:
+    recorded = utc_now()
+    receipt = rfc8785.dumps({
+        "run_id": scope.run_id, "version_id": scope.version_id, "analysis_id": scope.analysis_id,
+        "source_revision": scope.source_revision, "source_sha256": source,
+        "manifest_sha256": manifest, "frozen_suite_sha256": frozen,
+        "environment_sha256": result.environment_sha256, "engine_version": result.engine_version,
+        "image_id": result.image_id, "duration_ms": result.duration_ms,
+        "operation": operation, "command_sha256": command, "recorded_at": recorded,
+        "execution_status": result.status, "reason": result.reason,
+        "container_exit_code": result.container_exit_code, "behavior_status": "UNVERIFIED",
+    })
+    if manifest is None:
+        return SandboxOutcome(result, receipt, None)
+    digest = sha256(receipt).hexdigest()
+    completed = result.status in ("COMPLETED", "FAILED") and result.container_exit_code is not None
+    artifact = Artifact(
+        id=f"artifact:{digest}", sha256=digest, media_type="application/json",
+        redaction="NO_SENSITIVE_CONTENT",
+    )
+    evidence = Evidence(
+        schema_version="1.0.0", kind="Evidence", id=f"evidence:{digest}", scope=scope,
+        subject_sha256=manifest, recorded_at=recorded, producer_kind="DETERMINISTIC_TOOL",
+        actor_id=None, tool=ToolProvenance(
+            tool_id="docker-isolated-worker", version=result.engine_version,
+            version_reason=None if result.engine_version else "Engine version not observed.",
+            config_sha256=result.environment_sha256,
+            config_reason=None if result.environment_sha256 else "Runtime settings not verified.",
+        ), rule_id=None, model=None, artifact_id=artifact.id, location_ids=[], symbol_ids=[],
+        verification="VERIFIED" if completed else "UNAVAILABLE",
+        confidence=Confidence(value=None, reason="Receipt records execution facts only."),
+        redaction=artifact.redaction,
+    )
+    bundle = validate_bundle(ContractBundle(
+        schema_version="1.0.0", mode="INTERCHANGE", scope=scope, files=[],
+        artifacts=[artifact], test_suites=[], attempts=[], records=[evidence],
+    ))
+    return SandboxOutcome(result, receipt, bundle)
