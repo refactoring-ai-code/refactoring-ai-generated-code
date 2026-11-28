@@ -1,64 +1,42 @@
-# F05-QUALITY handoff
+# F06-SANDBOX handoff
 
-[F05-QUALITY / #15](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/15)
-is owned by İsmail Çevik (@ismail-cevik). The verified starting revision is
-`10748975ac0b81550d5ab23d6ea39f90db476d89`. The prerequisite F04-JAVA
-acceptance records [PR #67](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/67)
-at merge `2c3d35a70b2c94e12fe172392a6098dc0ab520d5`.
+[F06-SANDBOX #16](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/16) was implemented by Taha Uğur Toyran (@tahaugurtoyran), rotation index 4. The branch was `feature/16-f06-sandbox` from `230fd287b6c8a9596c5ba63aee4ca5c01005a56a`. The prerequisites F01-ENV #10 and F03-INPUT #13 were accepted. The prior report is the [F05-QUALITY handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/7eb46680082bf39f5c0efec9b380fdbd8b3d4618/report.md).
+
+[Implementation PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) used head and implementation commit `8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f` and merged at `a45e63824a94e0e6080fde2dd6df1b885d9a1810`. The six implementation files are listed in the [technical report](docs/F06-SANDBOX.md).
 
 ## Delivery
 
-The storage-backed Java analyzer runs pinned PMD and CPD 7.29.0 on the
-manifest-selected files of verified V0 copies. It emits CIR 1.0.0 findings,
-locations, evidence, capability and metric records. Raw XML is retained by
-SHA-256. A CPD API renderer uses manifest-relative paths because the pinned
-CLI XML renders absolute paths. The artifact references preserve each tool's
-independent evidence. See the [F05 technical guide](docs/F05-QUALITY.md)
-for installation, metric definitions and evidence storage.
-
-## Acceptance
-
-| Criterion | Local evidence |
+| Component | Result |
 |---|---|
-| AC1 Four source-located quality categories | Real PMD Design, Best Practices, Error Prone and Code Style findings with resolved source ranges. Real CPD matches retain all occurrences. The frozen Java pilot was analyzed through the snapshot store. |
-| AC2 Tool, rule, scope and unit | Tests check actual tool versions, configuration and XML digests, rule identifiers, source references, comparison scope, environment and COUNT units. Generated bundles pass CIR graph validation. |
-| AC3 Distinct duplication metrics | Real CPD token and line counts have separate names and comparison keys. |
-| AC4 Comparable measurements and Sonar independence | A real change of scanned paths changes comparability. Controlled changes to tool and rule provenance also produce NOT_COMPARABLE. The real suite runs without SonarQube. |
+| `backend/workers/sandbox.py` | Dedicated worker entry point outside the API and the workflow state queue. |
+| `backend/validation/sandbox/` | Authorized source materialization, consent and run checks, Docker execution and metadata-only CIR evidence. |
+| `infrastructure/sandbox/` | Pinned image, effective isolation checks, workload deadline and resource-limit outcome handling. |
 
-## Verification
+## Acceptance criteria
 
-Windows native PowerShell, CPython 3.13.17, uv 0.13.7, Temurin 21.0.11 and
-checksum-verified Maven 3.9.11 and PMD/CPD 7.29.0 were used.
-
-| Check | Result | Observed evidence |
+| Registry criterion | Evidence | Result |
 |---|---|---|
-| Ruff on analyzers, language adapters and their tests | PASS | Locked backend environment, all checks passed |
-| Maven JavaParser helper build | PASS | Pinned Maven package command exited 0 |
-| Language adapter and quality pytest suite | PASS | 38 passed, including 11 F05 cases, 0 skipped |
-| Backend pytest suite | FAIL | 38 passed, 1 failed on Windows. The existing ZIP path case `test_unsafe_paths_are_rejected_without_persistence[paths2]` accepts `dir\file.txt`, a known baseline failure |
-| CIR/API contract checks | PASS | 55 passed, including graph semantics and generated exports |
-| CIR export check | PASS | Generated exports are current |
-| Governance Python tests | FAIL | 83 executed, 2 existing symlink tests raised WinError 1314 |
-| Local documentation links | PASS | Required project artifacts and links verified |
-| Local repository hygiene | PASS | Repository hygiene command exited 0 |
-| Frozen pilot before and after quality execution | PASS | All 5 V0 files and the fixed test matched their manifests |
-| Git diff whitespace and protected paths | PASS | No whitespace errors or changes in protected paths |
-| Hosted GitHub PR checks and independent review | NOT_RUN | No PR head or review was requested during this delivery |
+| Infinite loop stopped by time/CPU limits | Resource limits and deadlines are implemented. No controlled infinite-loop workload was run. | NOT_RUN |
+| Network and host file access denied in controlled tests | Network and mount constraints are configured. No controlled access test was run. | NOT_RUN |
+| No host Docker socket or secret mounts | The committed policy checks mount configuration and guest socket and secret paths. Runtime observation was not performed. | NOT_RUN |
+| Unsafe environment disables dynamic execution rather than giving green status | The implementation gates execution on Docker and guest checks. No controlled unsafe-environment test was run. | NOT_RUN |
 
-The two governance errors are `test_directory_link_not_followed` and
-`test_file_link_not_followed`. These and the ZIP path baseline failure
-were previously recorded in the [project status](docs/PROJECT_STATUS.md).
-Under the verification policy they prevent claiming full LOCAL_VERIFIED.
+## Verification and deviations
 
-The existing `backend-checks` job discovers the F05 pytest directory
-under `tests/language_adapters`, but its environment does not install
-PMD/CPD and its lint target excludes `backend/analyzers`. Hosted
-verification is blocked until the separate governance CI work addresses these
-gaps. A missing distribution fails the real acceptance tests explicitly. The
-feature change keeps workflows and the acceptance registry out of scope.
+| Check | Result | Evidence |
+|---|---|---|
+| Implementation PR checks | PASS | 7 of 7 checks on [PR head](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f/checks). |
+| Main push checks | PASS | 6 of 6 checks on the [merge SHA](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/a45e63824a94e0e6080fde2dd6df1b885d9a1810/checks). |
+| Linux backend and adapter pytest | PASS | 39 backend tests and 38 adapter tests passed on the [PR run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46163249091) and [main run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46163364781). |
+| Hosted Java pilot integrity | PASS | The [pilot job on main](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46163364800) ran `experiments/java-pilot/verify_integrity.py` before and after the pilot tests. |
+| Local sandbox tests and frozen-input verification | NOT_RUN | No local test result was collected for this delivery. |
+| Hosted sandbox isolation | NOT_RUN | Hosted checks covered existing suites and the trusted Compose stack. |
+| Independent GitHub review | NOT_RUN | No independent review submission was recorded for PR #74. |
 
-## Continuity
+The implementation changed no frozen pilot source, test fixtures, provenance, manifests or evidence files. This follow-up adds the missing progress documents after PR #74 merged.
 
-The feature branch is `feature/15-f05-quality`. Integration and the separate
-acceptance record are pending. The dependency audit rejected the README status update under F05 scope, so the README update is deferred to the separate governance acceptance record. İsmail Çevik retains task ownership. Taha Uğur
-Toyran (@tahaugurtoyran) is the next conditional owner after acceptance.
+## Handoff decision
+
+The developer explicitly authorized acceptance and rotation on 2026-11-28 using the merged implementation and existing CI. `LOCAL_VERIFIED` and sandbox-wide `HOSTED_VERIFIED` remain `NOT_RUN`. The acceptance registry records the handoff decision; it does not provide dynamic isolation test evidence.
+
+The next task in registry order is [F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/17) for Burkay Çakar (@cakarburkayy), rotation index 0. Its required predecessors are #9, #14 and #16. This handoff preserves the graph and the next task's own acceptance criteria.

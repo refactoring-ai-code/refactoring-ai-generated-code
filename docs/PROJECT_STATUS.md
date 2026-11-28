@@ -4,9 +4,9 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA and F05-QUALITY are accepted (10 of 34).
-> F05-QUALITY / #15 is verified complete ([PR #71](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/71), merge `7eb4668`).
-> Taha Uğur Toyran is assigned F06-SANDBOX / #16. The conditional next owner is @cakarburkayy.
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY and F06-SANDBOX are accepted (11 of 34).
+> F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Sandbox runtime tests remain NOT_RUN.
+> Burkay Çakar (@cakarburkayy) is assigned F06-TESTS / #17. The conditional next owner is @caferkilinc.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
 > The phase table and dated sections below are historical snapshots in chronological order.
@@ -465,3 +465,19 @@ source-linked findings, XML evidence and comparable quality metrics. See the
 [technical guide](F05-QUALITY.md) and [task report](../report.md) for scope and
 verification. The accepted task count remains nine until the separate
 acceptance record is integrated. İsmail Çevik retains active ownership.
+
+## 2026-11-28 — F06-SANDBOX acceptance and F06-TESTS assignment
+
+[PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74)
+merged at `a45e63824a94e0e6080fde2dd6df1b885d9a1810` from
+`8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f`. It delivered the isolated worker
+described in the [technical report](F06-SANDBOX.md) and [handoff report](../report.md).
+All seven implementation PR checks and six main checks passed. Real sandbox
+acceptance workloads were NOT_RUN. No independent review was recorded.
+
+The developer explicitly accepted the merged delivery and authorized rotation.
+The [acceptance registry](../.github/acceptance.json) records #16. The
+[task plan](../.github/task-plan.json) advances the rotation once from index 4
+to 0 under `F06-SANDBOX:8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f`. Burkay Çakar
+(@cakarburkayy) is the new active owner for [F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/17).
+Its accepted prerequisites are #9, #14 and #16. Release remains NOT_READY.
