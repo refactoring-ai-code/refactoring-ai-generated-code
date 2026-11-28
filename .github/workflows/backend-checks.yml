@@ -81,8 +81,42 @@ jobs:
             echo "No language adapter sources on this revision"
             exit 0
           fi
-          uv run --project backend ruff check --config backend/pyproject.toml \
-            backend/language_adapters tests/language_adapters
+          quality_sources=0; quality_tests=0
+          [ -d backend/analyzers/quality ] && quality_sources=1
+          [ -d tests/language_adapters/quality ] && quality_tests=1
+          if [ "$quality_sources" != "$quality_tests" ]; then
+            echo "Quality analyzer sources and acceptance tests must be present together"
+            exit 1
+          fi
+
+          lint_targets=(backend/language_adapters tests/language_adapters)
+          pytest_targets=(tests/language_adapters -ra)
+          if [ "$quality_sources" = 1 ]; then
+            # The installer pins PMD/CPD and checks the official archive SHA-256.
+            uv run --project backend --locked python -m backend.analyzers.quality.distribution
+            lint_targets+=(backend/analyzers)
+            pytest_targets+=("--junitxml=$RUNNER_TEMP/language-adapters.xml")
+          fi
+
+          uv run --project backend --locked ruff check --config backend/pyproject.toml \
+            "${lint_targets[@]}"
           mvn -B -q -DskipTests -f backend/language_adapters/java/helper/pom.xml package
-          uv run --project backend python -m pytest -c backend/pyproject.toml --rootdir . \
-            tests/language_adapters -ra
+          uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
+            "${pytest_targets[@]}"
+
+          if [ "$quality_sources" = 1 ]; then
+            uv run --project backend --locked python - "$RUNNER_TEMP/language-adapters.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          cases = [
+              case for case in ET.parse(sys.argv[1]).iter("testcase")
+              if case.get("classname", "").rsplit(".", 1)[-1] == "test_pmd_cpd"
+          ]
+          if not cases:
+              raise SystemExit("No real PMD/CPD acceptance tests ran")
+          if any(case.find("skipped") is not None for case in cases):
+              raise SystemExit("PMD/CPD acceptance tests unexpectedly skipped")
+          print(f"PMD/CPD acceptance tests executed: {len(cases)}, skipped: 0")
+          PY
+          fi
