@@ -10,6 +10,7 @@ permissions:
   checks: read
 jobs:
   task-dependency-audit:
+    if: github.event.pull_request.state == 'open'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
