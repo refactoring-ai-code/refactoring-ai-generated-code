@@ -1,0 +1,77 @@
+name: F06 Java sandbox acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/validation/sandbox/**'
+      - 'backend/validation/test_adapters/**'
+      - 'backend/workers/sandbox.py'
+      - 'infrastructure/sandbox/**'
+      - 'tests/validation/**'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/validation/sandbox/**'
+      - 'backend/validation/test_adapters/**'
+      - 'backend/workers/sandbox.py'
+      - 'infrastructure/sandbox/**'
+      - 'tests/validation/**'
+permissions:
+  contents: read
+concurrency:
+  group: f06-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  f06-tests-acceptance:
+    name: f06-tests-acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13.17'
+      - name: Install pinned environment manager and sync dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check uv==0.13.7
+          uv sync --project backend --locked
+      - name: Verify pilot and prepare sandbox image
+        run: |
+          set -euo pipefail
+          python -B experiments/java-pilot/verify_integrity.py
+          docker version --format 'Docker Engine {{.Server.Version}}'
+          docker build --tag genesis-sandbox:f06-tests infrastructure/sandbox
+          image_id="$(docker image inspect --format '{{.Id}}' genesis-sandbox:f06-tests)"
+          test -n "$image_id"
+          printf 'Sandbox image %s\n' "$image_id"
+          printf 'GENESIS_TEST_SANDBOX_IMAGE_ID=%s\n' "$image_id" >> "$GITHUB_ENV"
+      - name: Lint test adapters and run Java sandbox acceptance
+        run: |
+          set -euo pipefail
+          uv run --project backend --locked ruff check --config backend/pyproject.toml \
+            backend/validation/sandbox backend/validation/test_adapters backend/workers/sandbox.py \
+            tests/validation
+          results="$RUNNER_TEMP/f06-tests.xml"
+          uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
+            tests/validation -v -ra --junitxml="$results"
+          uv run --project backend --locked python - "$results" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          cases = list(ET.parse(sys.argv[1]).iter("testcase"))
+          sandbox = [
+              case for case in cases
+              if case.get("classname", "").rsplit(".", 1)[-1] == "test_sandbox_java"
+          ]
+          if not sandbox:
+              raise SystemExit("No real Java sandbox acceptance tests ran")
+          if any(case.find("skipped") is not None for case in cases):
+              raise SystemExit("F06 tests unexpectedly skipped")
+          print(f"F06 tests executed: {len(cases)}, Java sandbox tests: {len(sandbox)}, skipped: 0")
+          PY
+      - name: Verify pilot integrity after execution
+        if: always()
+        run: python -B experiments/java-pilot/verify_integrity.py
