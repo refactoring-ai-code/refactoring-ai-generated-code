@@ -5,16 +5,36 @@ from __future__ import annotations
 import json
 import os
 import re
+from base64 import b64encode
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 from hmac import compare_digest
+from ipaddress import ip_address
+from threading import BoundedSemaphore
 from typing import Annotated, Literal
 
+from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from sqlalchemy.exc import SQLAlchemyError
+
+from backend.analyzers.security.pipeline import scan_version
+from backend.analyzers.security.sessions import (
+    GRANT_SECONDS,
+    SESSION_SECONDS,
+    BrowserSessions,
+    SessionLimit,
+)
+from backend.analyzers.security.snapshot import InvalidSnapshot
 from backend.app.config import Settings
+from backend.core.schemas.validation import ContractViolation
 from backend.core.workflow import Mutation, WorkflowError
 from backend.core.workflow_http import post_mutation, workflow_error_response
+from backend.refactoring.security_context import security_prompt
+from backend.reporting.security_scan import security_pdf
 from backend.storage.database import migrate_state, state_engine
 from backend.storage.input_validation import (
     MAX_BODY_BYTES,
@@ -31,16 +51,15 @@ from backend.storage.source_snapshots import (
     SnapshotUnavailable,
     SourceSnapshots,
 )
-from fastapi import APIRouter, FastAPI, HTTPException, Request
-from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
-from sqlalchemy.exc import SQLAlchemyError
 
 router = APIRouter(prefix="/api", tags=["source intake"])
 _TOKEN = re.compile(r"[0-9a-f]{64}")
 _LABEL = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 _NO_CACHE = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+_BROWSER_COOKIE = "genesis_scan_session"
+_TEMP_TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
+_VERSION = re.compile(r"version:[0-9a-f]{32}")
+_SCAN_SLOTS = BoundedSemaphore(2)
 
 
 class StrictBody(BaseModel):
@@ -97,6 +116,7 @@ class InputService:
     snapshots: SourceSnapshots
     policy: Policy
     actor_digests: dict[str, str]
+    browser_sessions: BrowserSessions
 
 
 def _reject_duplicate_keys(pairs: list[tuple]) -> dict:
@@ -158,17 +178,24 @@ async def input_lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = state_engine(path)
     try:
         await run_in_threadpool(migrate_state, engine)
-        app.state.input_service = InputService(SourceSnapshots(engine), policy, digests)
+        app.state.input_service = InputService(
+            SourceSnapshots(engine), policy, digests, BrowserSessions(),
+        )
         yield
     finally:
         app.state.input_service = None
         engine.dispose()
 
 
-def _identity(request: Request) -> tuple[InputService, str]:
+def _service(request: Request) -> InputService:
     service = getattr(request.app.state, "input_service", None)
     if service is None:
         raise HTTPException(503, "Source intake is unavailable.", headers=_NO_CACHE)
+    return service
+
+
+def _identity(request: Request) -> tuple[InputService, str]:
+    service = _service(request)
     values = request.headers.getlist("Authorization")
     if len(values) == 1:
         scheme, _, token = values[0].partition(" ")
@@ -299,3 +326,109 @@ def source_download(request: Request, version_id: str) -> Response:
             "X-Genesis-Manifest-Sha256": checksum,
         },
     )
+
+
+def _secure_transport(request: Request) -> bool:
+    if request.url.scheme == "https":
+        return True
+    if request.url.scheme == "http" and request.url.hostname in {"localhost", "127.0.0.1", "::1"}:
+        peer = request.client
+        try:
+            if peer and ip_address(peer.host).is_loopback:
+                return False
+        except ValueError:
+            pass
+    raise HTTPException(403, "Use HTTPS for browser access.", headers=_NO_CACHE)
+
+
+def _same_origin(request: Request) -> None:
+    origin = f"{request.url.scheme}://{request.url.netloc}"
+    if request.headers.getlist("Origin") != [origin]:
+        raise HTTPException(403, "Browser origin did not verify.", headers=_NO_CACHE)
+
+
+@router.post("/security/session-grants")
+def issue_security_grant(request: Request) -> JSONResponse:
+    _secure_transport(request)
+    service, actor = _identity(request)
+    try:
+        grant = service.browser_sessions.grant(actor)
+    except SessionLimit:
+        raise HTTPException(429, "Browser grant capacity reached.", headers=_NO_CACHE) from None
+    return JSONResponse({"grant": grant, "expires_in": GRANT_SECONDS}, headers=_NO_CACHE)
+
+
+@router.post("/security/session")
+async def exchange_security_grant(request: Request) -> Response:
+    secure = _secure_transport(request)
+    _same_origin(request)
+    service = _service(request)
+    if request.headers.get("content-type", "").split(";", 1)[0].lower() != "application/json":
+        raise HTTPException(415, "A JSON request is required.", headers=_NO_CACHE)
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 256:
+            raise HTTPException(413, "Browser grant request is too large.", headers=_NO_CACHE)
+        raw.extend(chunk)
+    try:
+        data = json.loads(raw, object_pairs_hook=_reject_duplicate_keys)
+        if (
+            not isinstance(data, dict)
+            or set(data) != {"grant"}
+            or not isinstance(data["grant"], str)
+            or not _TEMP_TOKEN.fullmatch(data["grant"])
+        ):
+            raise ValueError
+        session = service.browser_sessions.exchange(data["grant"])
+    except (ValueError, RecursionError):
+        session = None
+    except SessionLimit:
+        raise HTTPException(429, "Browser session capacity reached.", headers=_NO_CACHE) from None
+    if session is None:
+        raise HTTPException(401, "Browser grant is invalid or expired.", headers=_NO_CACHE)
+    response = Response(status_code=204, headers=_NO_CACHE)
+    response.set_cookie(
+        _BROWSER_COOKIE, session, max_age=SESSION_SECONDS, httponly=True, secure=secure,
+        samesite="strict", path="/api/versions/",
+    )
+    return response
+
+
+def _scan_identity(request: Request) -> tuple[InputService, str]:
+    _secure_transport(request)
+    if request.headers.getlist("Authorization"):
+        return _identity(request)
+    service = _service(request)
+    _same_origin(request)
+    token = request.cookies.get(_BROWSER_COOKIE)
+    actor = (
+        service.browser_sessions.actor(token) if token and _TEMP_TOKEN.fullmatch(token) else None
+    )
+    if actor is None:
+        raise HTTPException(401, "A security scan session is required.", headers=_NO_CACHE)
+    return service, actor
+
+
+@router.post("/versions/{version_id}/security-scan")
+def run_security_scan(request: Request, version_id: str) -> JSONResponse:
+    service, actor = _scan_identity(request)
+    if not _VERSION.fullmatch(version_id):
+        raise HTTPException(404, "Source snapshot is unavailable.", headers=_NO_CACHE)
+    if not _SCAN_SLOTS.acquire(blocking=False):
+        raise HTTPException(429, "Scanner capacity reached.", headers=_NO_CACHE)
+    try:
+        scan = scan_version(service.snapshots, actor, version_id)
+        body = {
+            **scan.public,
+            "prompt": security_prompt(scan),
+            "report_pdf": b64encode(security_pdf(scan)).decode("ascii"),
+        }
+    except (SQLAlchemyError, SnapshotUnavailable, SnapshotCorrupt) as error:
+        raise _snapshot_error(error) from None
+    except (InvalidSnapshot, ContractViolation, OSError):
+        raise HTTPException(
+            503, "Security scan could not be verified.", headers=_NO_CACHE,
+        ) from None
+    finally:
+        _SCAN_SLOTS.release()
+    return JSONResponse(body, headers=_NO_CACHE)

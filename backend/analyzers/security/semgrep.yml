@@ -1,0 +1,15 @@
+rules:
+  - id: genesis.python.dynamic-evaluation
+    languages: [python]
+    severity: WARNING
+    message: Review dynamic evaluation of a non-literal value.
+    patterns:
+      - pattern: eval($VALUE, ...)
+      - pattern-not: eval("...", ...)
+  - id: genesis.javascript.dynamic-evaluation
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Review dynamic evaluation of a non-literal value.
+    patterns:
+      - pattern: eval($VALUE)
+      - pattern-not: eval("...")
