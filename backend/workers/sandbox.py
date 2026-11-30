@@ -37,6 +37,7 @@ class WorkerRequest(BaseModel):
     frozen: FrozenInput | None = None
     java_pilot: bool = False
     characterization: Annotated[str, Field(min_length=1, max_length=16 * 1024)] | None = None
+    baseline_scope: Scope | None = None
 
 
 def main() -> int:
@@ -51,6 +52,9 @@ def main() -> int:
             not request.actor_id.startswith("actor:")
             or request.java_pilot == (request.argv is not None)
             or not request.java_pilot and request.characterization is not None
+            or request.baseline_scope is not None and (
+                not request.java_pilot or request.operation != "test"
+            )
         ):
             raise ValueError
         frozen = (
@@ -75,6 +79,7 @@ def main() -> int:
                 characterization=(
                     request.characterization.encode("utf-8") if request.characterization else None
                 ),
+                baseline_scope=request.baseline_scope,
             )
         finally:
             engine.dispose()
@@ -90,6 +95,8 @@ def main() -> int:
         response["java"] = outcome.java.facts
         if outcome.java.frozen_manifest is not None:
             response["frozen_manifest"] = outcome.java.frozen_manifest.decode("utf-8")
+        if outcome.java.comparison_baseline is not None:
+            response["baseline_evidence"] = outcome.java.comparison_baseline.model_dump(mode="json")
     print(json.dumps(response, separators=(",", ":")))
     if outcome.java is not None and request.operation != "build":
         return 0 if outcome.java.facts["test"]["outcome"] == "PASSED" else 1

@@ -39,6 +39,7 @@ class PilotEvidence:
     bundle: ContractBundle
     facts: dict
     frozen_manifest: bytes | None
+    comparison_baseline: ContractBundle | None = None
 
 
 def _freeze(tests: TestObservation, hashes: dict[str, str]) -> tuple[TestSuite, bytes]:
@@ -57,6 +58,7 @@ def _freeze(tests: TestObservation, hashes: dict[str, str]) -> tuple[TestSuite, 
 def pilot_evidence(
     base: ContractBundle, runtime: RuntimeResult, operation: str, command_sha256: str,
     hashes: dict[str, str], suite: TestSuite | None, tests: TestObservation, *, baseline: bool,
+    comparison_baseline: ContractBundle | None = None,
 ) -> PilotEvidence:
     coverage = observed_coverage(runtime, operation)
     frozen_manifest = None
@@ -71,12 +73,18 @@ def pilot_evidence(
     }
     artifacts = list(base.artifacts)
     records = list(base.records)
+    test_reason = tests.reason
+    if tests.outcome == "FAILED" and baseline:
+        test_reason = "BASELINE_TEST_FAILURE"
     facts = {
         "build": (
             {"execution_status": runtime.status, "reason": runtime.reason}
             if operation == "build" else None
         ),
-        "test": {**asdict(tests), **tests.counts, "suite_sha256": suite.sha256 if suite else None},
+        "test": {
+            **asdict(tests), **tests.counts, "reason": test_reason,
+            "suite_sha256": suite.sha256 if suite else None,
+        },
         "coverage": {
             **asdict(coverage), "denominator": coverage.denominator,
             "percent": coverage.percent, "target_percent": 80, "target_met": coverage.target_met,
@@ -146,6 +154,19 @@ def pilot_evidence(
         test_proof = None
         if suite is not None:
             completed = bool(tests.cases) and runtime.environment_sha256 is not None
+            if completed and tests.outcome == "FAILED" and not baseline:
+                reference_records = comparison_baseline.records if comparison_baseline else ()
+                reference = next(
+                    (record for record in reference_records if isinstance(record, TestResult)),
+                    None,
+                )
+                test_reason = classify_test_failure(
+                    reference, subject_sha256=scope.baseline_sha256, suite=suite,
+                    tool=test_tool, environment_sha256=runtime.environment_sha256,
+                )
+                facts["test"]["reason"] = test_reason
+                if reference is not None and test_reason == "REGRESSION":
+                    facts["test"]["baseline_test_result_id"] = reference.id
             test_proof = evidence("test", test_tool) if completed else None
             counts = tests.counts if completed else dict.fromkeys(tests.counts)
             records.append(TestResult(
@@ -154,10 +175,10 @@ def pilot_evidence(
                 environment_sha256=runtime.environment_sha256,
                 execution_status="COMPLETED" if completed else "NOT_RUN",
                 outcome=tests.outcome if completed else "UNVERIFIED",
-                reason=tests.reason if completed else tests.reason or "ENVIRONMENT_UNVERIFIED",
+                reason=test_reason if completed else test_reason or "ENVIRONMENT_UNVERIFIED",
                 evidence_ids=[test_proof] if test_proof else [], **counts,
             ))
-        capability("test", test_tool, test_proof, tests.reason or "SUITE_UNVERIFIED")
+        capability("test", test_tool, test_proof, test_reason or "SUITE_UNVERIFIED")
 
         coverage_tool = provenance("jacoco", JACOCO_VERSION)
         coverage_proof = (
@@ -192,21 +213,21 @@ def pilot_evidence(
         schema_version="1.0.0", mode="INTERCHANGE", scope=scope, files=base.files,
         artifacts=artifacts, test_suites=[suite] if suite else [], attempts=[], records=records,
     ))
-    return PilotEvidence(bundle, facts, frozen_manifest)
+    return PilotEvidence(bundle, facts, frozen_manifest, comparison_baseline)
 
 
-def classify_test_failure(baseline: TestResult, followup: TestResult) -> str:
+def classify_test_failure(
+    baseline: TestResult | None, *, subject_sha256: str, suite: TestSuite,
+    tool: ToolProvenance, environment_sha256: str | None,
+) -> str:
     """A regression requires comparable evidence of an earlier passing baseline."""
-    if followup.outcome != "FAILED" or followup.execution_status != "COMPLETED":
-        return "NO_OBSERVED_FAILURE"
     if (
-        baseline.outcome == "PASSED" and baseline.execution_status == "COMPLETED"
-        and baseline.subject_sha256 != followup.subject_sha256
-        and baseline.suite_sha256 == followup.suite_sha256
-        and baseline.tool == followup.tool
-        and baseline.environment_sha256 == followup.environment_sha256
+        baseline is not None and environment_sha256 is not None
+        and baseline.outcome == "PASSED" and baseline.execution_status == "COMPLETED"
+        and baseline.subject_sha256 != subject_sha256
+        and baseline.suite_sha256 == suite.sha256
+        and baseline.tool == tool
+        and baseline.environment_sha256 == environment_sha256
     ):
         return "REGRESSION"
-    if baseline == followup:
-        return "BASELINE_TEST_FAILURE"
     return "BASELINE_COMPARISON_UNVERIFIED"

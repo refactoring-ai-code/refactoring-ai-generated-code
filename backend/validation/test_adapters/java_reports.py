@@ -192,7 +192,7 @@ def observed_tests(
         return TestObservation("UNVERIFIED", "SUITE_INVENTORY_MISMATCH")
     failed = any(case.outcome in {"FAILURE", "ERROR"} for case in cases)
     if failed and runtime.container_exit_code == 20:
-        return TestObservation("FAILED", "BASELINE_TEST_FAILURE", cases)
+        return TestObservation("FAILED", "TEST_CASE_FAILURE", cases)
     if failed or runtime.container_exit_code != 0:
         return TestObservation("UNVERIFIED", "INCONSISTENT_TEST_EXIT")
     if any(case.outcome == "SKIPPED" for case in cases):
