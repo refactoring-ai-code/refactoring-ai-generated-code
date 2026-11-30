@@ -547,6 +547,13 @@
       "issue_number": 18,
       "allowed_paths": [
         "backend/analyzers/",
+        "backend/api/source_input.py",
+        "backend/refactoring/security_context.py",
+        "backend/reporting/security_scan.py",
+        "frontend/src/App.tsx",
+        "frontend/src/SecurityScanPanel.tsx",
+        "frontend/src/SecurityScanPanel.test.tsx",
+        "frontend/vite.config.ts",
         "tests/",
         "docs/"
       ],
