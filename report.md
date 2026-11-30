@@ -1,42 +1,24 @@
-# F06-SANDBOX handoff
+# F06-TESTS handoff
 
-[F06-SANDBOX #16](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/16) was implemented by Taha Uğur Toyran (@tahaugurtoyran), rotation index 4. The branch was `feature/16-f06-sandbox` from `230fd287b6c8a9596c5ba63aee4ca5c01005a56a`. The prerequisites F01-ENV #10 and F03-INPUT #13 were accepted. The prior report is the [F05-QUALITY handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/7eb46680082bf39f5c0efec9b380fdbd8b3d4618/report.md).
+[F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/17) is delivered by Burkay Çakar (@cakarburkayy), rotation index 0, on `feature/17-f06-tests`. The audited starting point was `37c37c0e4aad0cb6d0e458eb501d0fc554a27d35`. The implementation is based on `f59deb7b4873c8fdc37282d306b0150a713c2132` after the authorized [sandbox scope and hosted CI change](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/76). Native prerequisites #9, #14 and #16 were accepted. The [F06-SANDBOX handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/7334adffc956d27fba9d030bc466d997ec4148ce/report.md) records its historical test and review status.
 
-[Implementation PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) used head and implementation commit `8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f` and merged at `a45e63824a94e0e6080fde2dd6df1b885d9a1810`. The six implementation files are listed in the [technical report](docs/F06-SANDBOX.md).
+The [technical report](docs/F06-TESTS.md) describes the Java pilot worker, report boundary, commands, tool versions and separate fingerprints. The tested scope is the Inventory component. The new suite was sealed only after the V0 execution passed.
 
-## Delivery
-
-| Component | Result |
-|---|---|
-| `backend/workers/sandbox.py` | Dedicated worker entry point outside the API and the workflow state queue. |
-| `backend/validation/sandbox/` | Authorized source materialization, consent and run checks, Docker execution and metadata-only CIR evidence. |
-| `infrastructure/sandbox/` | Pinned image, effective isolation checks, workload deadline and resource-limit outcome handling. |
-
-## Acceptance criteria
-
-| Registry criterion | Evidence | Result |
+| Acceptance criterion | Evidence | Result |
 |---|---|---|
-| Infinite loop stopped by time/CPU limits | Resource limits and deadlines are implemented. No controlled infinite-loop workload was run. | NOT_RUN |
-| Network and host file access denied in controlled tests | Network and mount constraints are configured. No controlled access test was run. | NOT_RUN |
-| No host Docker socket or secret mounts | The committed policy checks mount configuration and guest socket and secret paths. Runtime observation was not performed. | NOT_RUN |
-| Unsafe environment disables dynamic execution rather than giving green status | The implementation gates execution on Docker and guest checks. No controlled unsafe-environment test was run. | NOT_RUN |
+| Stable baseline case identifiers | 10 original JUnit cases discovered. The extended suite was rerun through the operator worker with the same 11 case IDs. | PASS |
+| Characterization passes V0 before freezing | The case-sensitive stock case passed before raw-byte sealing. Suite SHA-256 `525ec7bf9deb64e9e867df6d845ca2d39d68fffb71282c37670f2d30e7343e4d`. | PASS |
+| Missing trustworthy tests produces UNVERIFIED | Real build-only and missing-tool runs plus parser tests for absent, zero, oversized, malformed and inconsistent reports and skipped cases. A controlled isolated case failure distinguishes baseline failure from regression under the passing suite. | PASS |
+| Business-logic line target reported | JaCoCo measured 27 covered and 0 missed in Inventory.java. The 100% result meets the 80% target. | PASS |
 
-## Verification and deviations
-
-| Check | Result | Evidence |
+| Local check | Result | Observations |
 |---|---|---|
-| Implementation PR checks | PASS | 7 of 7 checks on [PR head](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f/checks). |
-| Main push checks | PASS | 6 of 6 checks on the [merge SHA](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/a45e63824a94e0e6080fde2dd6df1b885d9a1810/checks). |
-| Linux backend and adapter pytest | PASS | 39 backend tests and 38 adapter tests passed on the [PR run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46163249091) and [main run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46163364781). |
-| Hosted Java pilot integrity | PASS | The [pilot job on main](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46163364800) ran `experiments/java-pilot/verify_integrity.py` before and after the pilot tests. |
-| Local sandbox tests and frozen-input verification | NOT_RUN | No local test result was collected for this delivery. |
-| Hosted sandbox isolation | NOT_RUN | Hosted checks covered existing suites and the trusted Compose stack. |
-| Independent GitHub review | NOT_RUN | No independent review submission was recorded for PR #74. |
+| Focused #17 acceptance | PASS | 12 tests, 0 skips. Eight exercise the Linux Docker worker or its fail-closed entry, four exercise parser and transport contracts. |
+| Backend tests | PASS | 39 passed on Ubuntu WSL. |
+| CIR contract tests and export | PASS | 55 tests. Export verification confirmed the checked-in CIR artifacts. |
+| Ruff | PASS | Changed backend and validation test paths. |
+| Governance tests | PASS | 83 passed on Ubuntu WSL. |
+| Documentation and repository hygiene | PASS | Windows repository commands. |
+| Pilot and final Git review | PASS | Original V0 and fixed tests verified before and after, with no protected-path differences. |
 
-The implementation changed no frozen pilot source, test fixtures, provenance, manifests or evidence files. This follow-up adds the missing progress documents after PR #74 merged.
-
-## Handoff decision
-
-The developer explicitly authorized acceptance and rotation on 2026-11-28 using the merged implementation and existing CI. `LOCAL_VERIFIED` and sandbox-wide `HOSTED_VERIFIED` remain `NOT_RUN`. The acceptance registry records the handoff decision; it does not provide dynamic isolation test evidence.
-
-The next task in registry order is [F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/17) for Burkay Çakar (@cakarburkayy), rotation index 0. Its required predecessors are #9, #14 and #16. This handoff preserves the graph and the next task's own acceptance criteria.
+The hosted job `f06-tests-acceptance` runs on Ubuntu and checks the actual sandbox pytest count, names and skips as well as pilot integrity. Hosted results, tested revisions and review state are recorded on the implementation PR when the corresponding GitHub runs complete. The separate acceptance record controls handoff status. The root README state is updated in that record under the scope gate. The conditional next owner is Cafer Kılınç (@caferkilinc).

@@ -13,6 +13,9 @@ from pathlib import Path
 from typing import Literal
 
 import rfc8785
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+
 from backend.core.schemas.models import (
     Artifact,
     Confidence,
@@ -27,12 +30,20 @@ from backend.core.workflow import utc_now
 from backend.storage.input_validation import MAX_ENTRIES, MAX_TOTAL_BYTES, relative_path
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
 from backend.storage.state_schema import runs
-from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
 
+from ..test_adapters.java_evidence import PilotEvidence, pilot_evidence
+from ..test_adapters.java_pilot import (
+    CHARACTERIZATION_TEST,
+    FIXED_TEST,
+    SOURCE,
+    SOURCE_SHA256,
+    verified_inputs,
+)
+from ..test_adapters.java_pilot import command as java_command
+from ..test_adapters.java_reports import observed_tests
 from .docker import DockerSandbox, RuntimeResult
 
-Operation = Literal["build", "test"]
+Operation = Literal["build", "test", "characterize"]
 _MAX_MESSAGE = 12 * 1024 * 1024
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
@@ -75,6 +86,7 @@ class SandboxOutcome:
     result: RuntimeResult
     receipt: bytes
     evidence: ContractBundle | None
+    java: PilotEvidence | None = None
 
 
 class SandboxWorker:
@@ -95,12 +107,23 @@ class SandboxWorker:
         operation: Operation,
         argv: tuple[str, ...],
         frozen: FrozenTests | None = None,
+        java_pilot: bool = False,
+        characterization: bytes | None = None,
     ) -> SandboxOutcome:
         manifest_hash = source_hash = command_hash = frozen_hash = None
         result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
-        operation_name = operation if operation in ("build", "test") else None
+        operation_name = operation if operation in ("build", "test", "characterize") else None
+        java_hashes = None
         try:
-            if operation_name is None or not _valid_command(argv):
+            if java_pilot:
+                if argv or (operation == "characterize" and frozen is not None):
+                    return _outcome(scope, operation_name, result)
+                argv = java_command(operation)
+            if (
+                operation_name is None or not _valid_command(argv)
+                or (not java_pilot and operation == "characterize")
+                or (not java_pilot and characterization is not None)
+            ):
                 return _outcome(scope, operation_name, result)
             command_hash = canonical_sha256(list(argv))
             if not self.consent_version:
@@ -116,19 +139,34 @@ class SandboxWorker:
                         manifest_hash = work.baseline_sha256
                         entries = metadata["manifest"]["files"]
                         files, source_hash = _verified_workspace(work.path, entries)
+                        if java_pilot:
+                            files, java_hashes = verified_inputs(files, operation, characterization)
                         frozen_files = frozen.verify(files) if frozen is not None else {}
+                        if java_pilot and frozen is not None:
+                            expected_files = set(files) & {FIXED_TEST, CHARACTERIZATION_TEST}
+                            ids = json.loads(frozen.manifest).get("case_ids")
+                            if set(frozen_files) != expected_files or ids != frozen.suite.case_ids:
+                                raise SnapshotCorrupt("Pilot suite inventory differs from seal.")
+                        protected = java_hashes if java_hashes is not None else frozen_files
                         frozen_hash = frozen.suite.sha256 if frozen is not None else None
-                        message = _encode(argv, files, frozen_files)
-                        result = self.runtime.execute(message)
+                        collect = java_pilot and operation != "build"
+                        message = _encode(argv, files, protected, collect_java_reports=collect)
+                        result = (
+                            self.runtime.execute(message, collect_java_reports=True)
+                            if collect else self.runtime.execute(message)
+                        )
                         if result.reason == "COMMAND_EXITED_NONZERO":
-                            reason = "TEST_COMMAND_NONZERO" if operation == "test" else (
-                                "BUILD_COMMAND_NONZERO"
+                            reason = (
+                                "BUILD_COMMAND_NONZERO" if operation == "build"
+                                else "TEST_COMMAND_NONZERO"
                             )
                             result = replace(result, reason=reason)
                         after, after_hash = _verified_workspace(work.path, entries)
                         if after_hash != source_hash:
                             raise SnapshotCorrupt("The derivative source changed.")
                         if frozen is not None:
+                            if java_pilot:
+                                after, _ = verified_inputs(after, operation, characterization)
                             frozen.verify(after)
         except (SnapshotCorrupt, OSError, KeyError, TypeError, ValueError, RecursionError):
             result = RuntimeResult("FAILED", "SOURCE_OR_FROZEN_INTEGRITY")
@@ -139,8 +177,22 @@ class SandboxWorker:
         except SQLAlchemyError:
             result = RuntimeResult("UNAVAILABLE", "SOURCE_STORE_UNAVAILABLE")
             manifest_hash = source_hash = frozen_hash = None
-        return _outcome(scope, operation_name, result, command_hash, manifest_hash,
-                        source_hash, frozen_hash)
+        suite = frozen.suite if frozen is not None else None
+        tests = (
+            observed_tests(result, operation, suite.case_ids if suite else None)
+            if java_pilot and manifest_hash and java_hashes and command_hash else None
+        )
+        outcome = _outcome(
+            scope, operation_name, result, command_hash, manifest_hash, source_hash, frozen_hash,
+            behavior_status=tests.outcome if tests is not None else "UNVERIFIED",
+        )
+        if tests is not None and outcome.evidence is not None:
+            java = pilot_evidence(
+                outcome.evidence, result, operation, command_hash, java_hashes, suite, tests,
+                baseline=java_hashes[SOURCE] == SOURCE_SHA256,
+            )
+            return replace(outcome, evidence=java.bundle, java=java)
+        return outcome
 
     def _authorized(self, actor_id: str, scope: Scope, metadata: dict) -> bool:
         if (
@@ -203,10 +255,14 @@ def _verified_workspace(root: Path, inventory: list[dict]) -> tuple[dict[str, by
     return files, canonical_sha256(sorted(hashes, key=lambda item: item["path"]))
 
 
-def _encode(argv: tuple[str, ...], files: dict[str, bytes], frozen: dict[str, str]) -> bytes:
+def _encode(
+    argv: tuple[str, ...], files: dict[str, bytes], frozen: dict[str, str], *,
+    collect_java_reports: bool = False,
+) -> bytes:
     data = json.dumps(
         {"argv": argv, "files": {path: base64.b64encode(content).decode("ascii")
-                                 for path, content in files.items()}, "frozen": frozen},
+                                 for path, content in files.items()}, "frozen": frozen,
+         "java_reports": collect_java_reports},
         ensure_ascii=False,
         separators=(",", ":"),
     ).encode("utf-8")
@@ -223,6 +279,8 @@ def _outcome(
     manifest: str | None = None,
     source: str | None = None,
     frozen: str | None = None,
+    *,
+    behavior_status: str = "UNVERIFIED",
 ) -> SandboxOutcome:
     recorded = utc_now()
     receipt = rfc8785.dumps({
@@ -233,7 +291,7 @@ def _outcome(
         "image_id": result.image_id, "duration_ms": result.duration_ms,
         "operation": operation, "command_sha256": command, "recorded_at": recorded,
         "execution_status": result.status, "reason": result.reason,
-        "container_exit_code": result.container_exit_code, "behavior_status": "UNVERIFIED",
+        "container_exit_code": result.container_exit_code, "behavior_status": behavior_status,
     })
     if manifest is None:
         return SandboxOutcome(result, receipt, None)

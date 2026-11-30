@@ -6,6 +6,7 @@ import errno
 import hashlib
 import json
 import os
+import re
 import resource
 import signal
 import socket
@@ -14,6 +15,7 @@ import struct
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 PR_SET_DUMPABLE = 4
@@ -22,6 +24,12 @@ CGROUP = Path("/sys/fs/cgroup")
 MAX_INPUT = 12 * 1024 * 1024
 MAX_SOURCE = 8 * 1024 * 1024
 UID = 65532
+REPORT_ROOT = "experiments/original-ai-code/java-inventory-v0/target"
+REPORT_NAME = re.compile(r"TEST-[A-Za-z0-9_.-]{1,160}\.xml")
+MAX_REPORTS = 32
+MAX_REPORT_BYTES = 256 * 1024
+MAX_REPORT_TOTAL = 512 * 1024
+READ_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
 
 COMMAND_FAILED = 20
 WALL_LIMIT = 21
@@ -135,7 +143,10 @@ def _read_request():
         or not argv[0] or not isinstance(frozen, dict) or not frozen.keys() <= files.keys()
     ):
         raise ValueError("Invalid command or frozen inventory")
-    return argv, frozen
+    java_reports = request.get("java_reports", False)
+    if type(java_reports) is not bool:
+        raise ValueError("Invalid report profile")
+    return argv, frozen, java_reports
 
 
 def _unchanged(frozen):
@@ -162,6 +173,58 @@ def _unchanged(frozen):
     return True
 
 
+@contextmanager
+def _report_directory(name):
+    parent = os.open(WORK, READ_FLAGS | os.O_DIRECTORY)
+    try:
+        for part in _path(name):
+            child = os.open(part, READ_FLAGS | os.O_DIRECTORY, dir_fd=parent)
+            os.close(parent)
+            parent = child
+        yield parent
+    finally:
+        os.close(parent)
+
+
+def _report_bytes(parent, name, limit):
+    with os.fdopen(os.open(name, READ_FLAGS, dir_fd=parent), "rb") as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError("Report is not a regular file")
+        data = stream.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("Report exceeds its byte limit")
+        return data
+
+
+def _java_reports():
+    junit = {}
+    remaining = MAX_REPORT_TOTAL
+    try:
+        with _report_directory(f"{REPORT_ROOT}/surefire-reports") as directory:
+            with os.scandir(directory) as entries:
+                for index, entry in enumerate(entries):
+                    if index >= 256:
+                        raise ValueError("Report directory exceeds its entry limit")
+                    if REPORT_NAME.fullmatch(entry.name):
+                        if len(junit) == MAX_REPORTS:
+                            raise ValueError("Too many Surefire reports")
+                        data = _report_bytes(directory, entry.name, min(remaining, MAX_REPORT_BYTES))
+                        junit[entry.name] = base64.b64encode(data).decode("ascii")
+                        remaining -= len(data)
+    except FileNotFoundError:
+        if junit:
+            raise
+
+    jacoco = None
+    try:
+        with _report_directory(f"{REPORT_ROOT}/site/jacoco") as directory:
+            data = _report_bytes(directory, "jacoco.xml", min(remaining, MAX_REPORT_BYTES))
+            jacoco = base64.b64encode(data).decode("ascii")
+    except FileNotFoundError:
+        pass
+    return {"junit": junit, "jacoco": jacoco}
+
+
 def _counters():
     memory = dict(line.split() for line in (CGROUP / "memory.events").read_text().splitlines())
     pids = dict(line.split() for line in (CGROUP / "pids.events").read_text().splitlines())
@@ -185,12 +248,18 @@ def _execute(argv, frozen):
     memory_before, pids_before = _counters()
     home = Path("/tmp/home")
     home.mkdir(mode=0o700)
+    environment = {
+        "PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(home),
+        "TMPDIR": "/tmp", "LANG": "C.UTF-8",
+    }
+    if argv[0] == "/usr/local/bin/mvn":
+        # The Maven process and the Surefire JVM share the existing resource limits.
+        environment["JDK_JAVA_OPTIONS"] = "-XX:ActiveProcessorCount=1 -XX:+UseSerialGC -Xmx160m"
     try:
         command = subprocess.Popen(
             argv,
             cwd=WORK,
-            env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(home),
-                 "TMPDIR": "/tmp", "LANG": "C.UTF-8"},
+            env=environment,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -251,7 +320,7 @@ def main():
     signal.signal(signal.SIGALRM, _abort_input)
     signal.alarm(8)
     try:
-        argv, frozen = _read_request()
+        argv, frozen, java_reports = _read_request()
         if not _unchanged(frozen):
             return FROZEN_CHANGED
     except (KeyError, TypeError, ValueError, OSError, struct.error):
@@ -261,7 +330,14 @@ def main():
         signal.signal(signal.SIGALRM, signal.SIG_DFL)
 
     try:
-        return _execute(argv, frozen)
+        code = _execute(argv, frozen)
+        if java_reports and code in (0, COMMAND_FAILED):
+            try:
+                reports = _java_reports()
+            except (OSError, ValueError):
+                reports = None
+            sys.stdout.write(json.dumps(reports, separators=(",", ":")))
+        return code
     except (OSError, KeyError, ValueError, subprocess.TimeoutExpired):
         return UNSAFE
 

@@ -7,14 +7,15 @@ import os
 import sys
 from typing import Annotated
 
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+
 from backend.app.config import Settings
 from backend.core.schemas.models import Identifier, Scope, TestSuite
 from backend.storage.database import state_engine
 from backend.storage.source_snapshots import SourceSnapshots
 from backend.validation.sandbox.docker import DockerSandbox
 from backend.validation.sandbox.service import FrozenTests, Operation, SandboxWorker
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy.exc import SQLAlchemyError
 
 _MAX_REQUEST_BYTES = 256 * 1024
 
@@ -32,8 +33,10 @@ class WorkerRequest(BaseModel):
     actor_id: Identifier
     scope: Scope
     operation: Operation
-    argv: Annotated[list[str], Field(min_length=1, max_length=64)]
+    argv: Annotated[list[str], Field(min_length=1, max_length=64)] | None = None
     frozen: FrozenInput | None = None
+    java_pilot: bool = False
+    characterization: Annotated[str, Field(min_length=1, max_length=16 * 1024)] | None = None
 
 
 def main() -> int:
@@ -44,7 +47,11 @@ def main() -> int:
         return 2
     try:
         request = WorkerRequest.model_validate_json(raw)
-        if not request.actor_id.startswith("actor:"):
+        if (
+            not request.actor_id.startswith("actor:")
+            or request.java_pilot == (request.argv is not None)
+            or not request.java_pilot and request.characterization is not None
+        ):
             raise ValueError
         frozen = (
             FrozenTests(request.frozen.suite, request.frozen.manifest.encode("utf-8"))
@@ -64,7 +71,10 @@ def main() -> int:
             )
             outcome = worker.execute(
                 actor_id=request.actor_id, scope=request.scope, operation=request.operation,
-                argv=tuple(request.argv), frozen=frozen,
+                argv=tuple(request.argv or ()), frozen=frozen, java_pilot=request.java_pilot,
+                characterization=(
+                    request.characterization.encode("utf-8") if request.characterization else None
+                ),
             )
         finally:
             engine.dispose()
@@ -72,10 +82,17 @@ def main() -> int:
         print("Sandbox worker unavailable.", file=sys.stderr)
         return 2
 
-    print(json.dumps({
+    response = {
         "receipt": json.loads(outcome.receipt),
         "evidence": outcome.evidence.model_dump(mode="json") if outcome.evidence else None,
-    }, separators=(",", ":")))
+    }
+    if outcome.java is not None:
+        response["java"] = outcome.java.facts
+        if outcome.java.frozen_manifest is not None:
+            response["frozen_manifest"] = outcome.java.frozen_manifest.decode("utf-8")
+    print(json.dumps(response, separators=(",", ":")))
+    if outcome.java is not None and request.operation != "build":
+        return 0 if outcome.java.facts["test"]["outcome"] == "PASSED" else 1
     return 0 if outcome.result.status == "COMPLETED" else 1
 
 
