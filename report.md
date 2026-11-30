@@ -6,7 +6,10 @@ is implemented by Cafer Tayyar Kılınç (@caferkilinc), rotation index 1, on
 `4f740d91ac455e1b56139b2c2f901ee25cda9a85`. Native prerequisites #13 and #15
 are accepted. [PR #81](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/81)
 established hosted scanner installation; [PR #82](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/82)
-recorded the production consumer files. [F06-TESTS handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/338fcded3246b3f8d2c591d1153a34e1e0538c85/report.md)
+recorded the production consumer files. [PR #83](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/83)
+recorded the README status permission. The current verified PR base is
+`663efb3383d030ccce2f6c5bc762a72991a33d11`; between the implementation base and
+this base, only the #18 README permission changed. [F06-TESTS handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/338fcded3246b3f8d2c591d1153a34e1e0538c85/report.md)
 is the previous report.
 
 The [technical report](docs/F07A-SCAN.md) documents supported scope, tool
@@ -29,7 +32,7 @@ versions, configuration fingerprints, owner session policy and commands.
 | Frontend tests and production build | PASS — 49 tests passed and TypeScript/Vite production build passed. |
 | Browser session, real scan, prompt export and PDF download | PASS |
 | Ruff, governance, documentation, security hygiene and fixed Java pilot bytes | PASS — Ruff, 83 governance tests, documentation links, hygiene and frozen byte checks. Governance checks used a clean export of the staged tree. |
-| Published diff scope | BLOCKED for publication — trusted scope rejects only the required root README Current state paragraph. Local governance change prepared separately. |
+| Published diff scope | PASS — all 23 files pass the trusted path gate at the current main base. The root README changes one Current state paragraph. |
 
 Hosted product checks and independent review are **NOT_RUN** until the
 implementation PR is published. The prior #81 infrastructure checks are
