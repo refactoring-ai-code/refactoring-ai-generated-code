@@ -6,12 +6,14 @@ on:
       - 'backend/**'
       - 'tests/language_adapters/**'
       - '.github/workflows/backend-checks.yml'
+      - '.github/scanners/**'
   push:
     branches: [main]
     paths:
       - 'backend/**'
       - 'tests/language_adapters/**'
       - '.github/workflows/backend-checks.yml'
+      - '.github/scanners/**'
 permissions:
   contents: read
 concurrency:
@@ -37,6 +39,32 @@ jobs:
         run: uv run --project backend ruff check backend/app backend/tests
       - name: Test backend health surface
         run: uv run --project backend python -m pytest backend/tests
+      - name: Install pinned F07A scanner tools
+        run: bash .github/scanners/install-linux.sh
+      - name: Run real scanner smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f07a-scanner-smoke.xml"
+          uv run --project backend --locked python -m pytest -c backend/pyproject.toml \
+            --rootdir . .github/scanners/test_smoke.py -v --junitxml="$report"
+          python - "$report" <<'PYTHON'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          expected = {
+              "test_gitleaks_redacts_synthetic_secret",
+              "test_semgrep_runs_local_rule",
+              "test_osv_scanner_matches_offline_advisory",
+              "test_osv_scanner_errors_without_advisory_database",
+          }
+          cases = list(ET.parse(sys.argv[1]).iter("testcase"))
+          if len(cases) != len(expected) or {case.get("name") for case in cases} != expected:
+              raise SystemExit("Expected one test result for each of the four scanner smoke tests.")
+          if any(child.tag in {"failure", "error", "skipped"} for case in cases for child in case):
+              raise SystemExit("A real scanner smoke test failed or was skipped.")
+          print(f"Real scanner smoke tests executed: {len(cases)}, skipped: 0")
+          PYTHON
       # F04-JAVA (#14) language adapters: JDK 21 + pinned Maven build the JavaParser
       # helper; Node runs the frontend Monaco coordinate cross-check. Skipped only on
       # revisions that do not contain the adapter sources yet.
