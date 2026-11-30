@@ -555,7 +555,8 @@
         "frontend/src/SecurityScanPanel.test.tsx",
         "frontend/vite.config.ts",
         "tests/",
-        "docs/"
+        "docs/",
+        "README.md"
       ],
       "required_checks": [
         "governance-tests",
