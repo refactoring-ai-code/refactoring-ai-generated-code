@@ -19,7 +19,6 @@ from backend.storage.input_validation import Intake
 from backend.storage.source_snapshots import CONSENT_KINDS, Policy, SourceSnapshots
 from backend.validation.sandbox.docker import DockerSandbox
 from backend.validation.sandbox.service import FrozenTests, SandboxWorker, _encode
-from backend.validation.test_adapters.java_evidence import classify_test_failure
 from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM, SOURCE
 from backend.validation.test_adapters.java_reports import observed_tests
 
@@ -119,9 +118,7 @@ def test_real_characterization_passes_v0_then_matches_raw_seal(characterized):
     assert result.java.facts["report_sha256"]["jacoco"] is not None
 
 
-def test_worker_entry_point_reuses_the_same_frozen_inventory(characterized, pilot, runtime):
-    scope, source, result, frozen = characterized
-    _, _, db = pilot
+def run_worker(scope, source, frozen, db, runtime, *, baseline_scope=None):
     request = {
         "actor_id": ACTOR, "scope": scope.model_dump(mode="json"), "operation": "test",
         "java_pilot": True, "characterization": source.decode("utf-8"),
@@ -130,9 +127,11 @@ def test_worker_entry_point_reuses_the_same_frozen_inventory(characterized, pilo
             "manifest": frozen.manifest.decode("utf-8"),
         },
     }
-    call = subprocess.run(
+    if baseline_scope is not None:
+        request["baseline_scope"] = baseline_scope.model_dump(mode="json")
+    return subprocess.run(
         [sys.executable, "-B", "-m", "backend.workers.sandbox"],
-        input=json.dumps(request), text=True, capture_output=True, timeout=65,
+        input=json.dumps(request), text=True, capture_output=True, timeout=130,
         check=False, cwd=ROOT,
         env={
             **os.environ, "GENESIS_DATABASE_PATH": str(db),
@@ -140,6 +139,12 @@ def test_worker_entry_point_reuses_the_same_frozen_inventory(characterized, pilo
             "GENESIS_SANDBOX_CONSENT_VERSION": CONSENT,
         },
     )
+
+
+def test_worker_entry_point_reuses_the_same_frozen_inventory(characterized, pilot, runtime):
+    scope, source, result, frozen = characterized
+    _, _, db = pilot
+    call = run_worker(scope, source, frozen, db, runtime)
     assert call.returncode == 0, call.stderr
     response = json.loads(call.stdout)
     assert response["java"]["test"]["cases"] == json.loads(json.dumps(
@@ -161,21 +166,32 @@ def test_real_build_only_leaves_behavior_unverified(pilot):
     assert all(record.kind != "TestResult" for record in result.evidence.records)
 
 
-def test_real_failure_distinguishes_broken_baseline_from_regression(pilot, characterized):
-    worker, register, _ = pilot
-    _, char, baseline, frozen = characterized
+def test_worker_records_regression_only_with_a_comparable_baseline(pilot, characterized, runtime):
+    worker, register, db = pilot
+    _, char, _, frozen = characterized
     original = (ROOT / SOURCE).read_bytes()
     changed = original.replace(b"stock.put(itemId, remaining);", b"stock.put(itemId, available);")
     assert changed != original
-    result = invoke(worker, register("controlled-failure", changed), "test",
-                    frozen=frozen, characterization=char)
+    scope = register("controlled-failure", changed)
+    result = invoke(worker, scope, "test", frozen=frozen, characterization=char)
     assert result.result.reason == "TEST_COMMAND_NONZERO", result.receipt
-    assert result.java.facts["test"]["reason"] == "BASELINE_TEST_FAILURE"
-    first, = [record for record in baseline.evidence.records if record.kind == "TestResult"]
-    failure, = [record for record in result.evidence.records if record.kind == "TestResult"]
+    assert result.java.facts["test"]["reason"] == "BASELINE_COMPARISON_UNVERIFIED"
+    baseline_scope = register("regression-baseline")
+    call = run_worker(scope, char, frozen, db, runtime, baseline_scope=baseline_scope)
+    assert call.returncode == 1, call.stderr
+    response = json.loads(call.stdout)
+    assert response["receipt"]["behavior_status"] == "FAILED"
+    assert response["java"]["test"]["reason"] == "REGRESSION"
+    candidate = validate_bundle(response["evidence"])
+    baseline = validate_bundle(response["baseline_evidence"])
+    assert candidate.scope == scope and baseline.scope == baseline_scope
+    first, = [record for record in baseline.records if record.kind == "TestResult"]
+    failure, = [record for record in candidate.records if record.kind == "TestResult"]
+    assert first.outcome == "PASSED" and failure.outcome == "FAILED"
+    assert failure.reason == "REGRESSION"
+    assert first.suite_sha256 == failure.suite_sha256 == frozen.suite.sha256
+    assert response["java"]["test"]["baseline_test_result_id"] == first.id
     assert failure.failed > 0 and failure.skipped == 0 and failure.total == 11
-    assert classify_test_failure(failure, failure) == "BASELINE_TEST_FAILURE"
-    assert classify_test_failure(first, failure) == "REGRESSION"
 
 
 def test_real_missing_tool_and_unconfigured_isolation_fail_closed(runtime):

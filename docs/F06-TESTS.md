@@ -12,6 +12,8 @@ The [sandbox worker](../backend/workers/sandbox.py) accepts a trusted request wi
 | `characterize` | Surefire and JaCoCo evidence from the exact sealed V0. The optional `characterization` field supplies one trusted Java test source. A passing run returns a raw UTF-8 `frozen_manifest` and its CIR `TestSuite`. |
 | `test` | Re-execute the supplied `frozen` suite and exact manifest. Supply the same `characterization` source for a suite that includes it. Source and suite files are verified before and after execution. |
 
+For a `test` of changed pilot source, the trusted dispatcher can supply `baseline_scope` for a fresh run bound to the sealed V0 snapshot and the same actor. The worker verifies that run's consent and source, then executes V0 before testing the changed source. The two sandbox executions each have their own time limit. The response includes the baseline CIR bundle separately as `baseline_evidence`.
+
 Build the image on a Linux Docker worker that meets the [isolation requirements](F06-SANDBOX.md). The same operator interface is used by the hosted acceptance suite.
 
 ```sh
@@ -33,7 +35,9 @@ mvn -B -ntp -o -Dmaven.repo.local=/opt/genesis/maven \
 
 ## Discovery, freezing and coverage
 
-The adapter derives each `case:` ID from the canonical SHA-256 of its Surefire classname and testcase name. Outcome and traversal order do not enter the ID. Suite counts must agree with their testcase rows. Re-execution must match the entire frozen case inventory. Failure and error cases remain distinct in the normalized evidence and both contribute to the failed count. Skips produce `UNVERIFIED`. Missing or malformed reports, zero tests and unavailable tools have explicit reasons. A failing baseline requires an observed case failure. A regression requires a prior passing result and a failing result for different source bytes with the same suite, tool configuration and environment.
+The adapter derives each `case:` ID from the canonical SHA-256 of its Surefire classname and testcase name. Outcome and traversal order do not enter the ID. Suite counts must agree with their testcase rows. Re-execution must match the entire frozen case inventory. Failure and error cases remain distinct in the normalized evidence and both contribute to the failed count. Skips produce `UNVERIFIED`. Missing or malformed reports, zero tests and unavailable tools have explicit reasons.
+
+An observed case failure on sealed V0 is recorded as `BASELINE_TEST_FAILURE`. A case failure on changed source is recorded as `REGRESSION` in both the normalized worker response and the CIR `TestResult` when V0 passed with the same suite hash, tool configuration and environment. The response identifies that baseline test result. Without comparable baseline evidence, a case failure on changed source retains outcome `FAILED` and reason `BASELINE_COMPARISON_UNVERIFIED`.
 
 The added case observes that `sku` and `SKU` retain separate stock after ordering. The worker added it to a derivative of the verified V0 and sealed the combined inventory only after all 11 cases passed. The [test source](../tests/validation/characterization/InventoryCharacterizationTest.java) has SHA-256 `b0eba54ba6ebdf17a5fa50239e806fc20db32a218eeffe151823c8a5db39d810`. The [suite manifest](../tests/validation/characterization/frozen-suite.json) has SHA-256 `525ec7bf9deb64e9e867df6d845ca2d39d68fffb71282c37670f2d30e7343e4d`.
 
@@ -58,3 +62,9 @@ The receipt binds the actual source manifest, source inventory fingerprint, Git 
 | Original V0 and fixed tests | Raw byte verification passed before and after the run. |
 
 The task checks and historical predecessor evidence are recorded in the [handoff report](../report.md).
+
+| Original delivery status | Evidence |
+|---|---|
+| `LOCAL_VERIFIED` | PASS. The [commit-pinned handoff report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/e3a18d79656fe4069b927994550059441e4f33b3/report.md) records the local commands and results. |
+| `HOSTED_VERIFIED` | PASS. The [implementation PR](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) passed eight checks. The [implementation merge](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5/checks) passed seven. |
+| `HANDOFF_ACCEPTED` | Recorded in [PR #78](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/78). |

@@ -109,11 +109,13 @@ class SandboxWorker:
         frozen: FrozenTests | None = None,
         java_pilot: bool = False,
         characterization: bytes | None = None,
+        baseline_scope: Scope | None = None,
     ) -> SandboxOutcome:
         manifest_hash = source_hash = command_hash = frozen_hash = None
         result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
         operation_name = operation if operation in ("build", "test", "characterize") else None
         java_hashes = None
+        comparison_baseline = None
         try:
             if java_pilot:
                 if argv or (operation == "characterize" and frozen is not None):
@@ -123,6 +125,7 @@ class SandboxWorker:
                 operation_name is None or not _valid_command(argv)
                 or (not java_pilot and operation == "characterize")
                 or (not java_pilot and characterization is not None)
+                or (baseline_scope is not None and (not java_pilot or operation != "test"))
             ):
                 return _outcome(scope, operation_name, result)
             command_hash = canonical_sha256(list(argv))
@@ -149,6 +152,15 @@ class SandboxWorker:
                                 raise SnapshotCorrupt("Pilot suite inventory differs from seal.")
                         protected = java_hashes if java_hashes is not None else frozen_files
                         frozen_hash = frozen.suite.sha256 if frozen is not None else None
+                        if (
+                            baseline_scope is not None and java_hashes is not None
+                            and java_hashes[SOURCE] != SOURCE_SHA256
+                        ):
+                            # Characterization authorizes the run and checks sealed V0.
+                            comparison_baseline = self.execute(
+                                actor_id=actor_id, scope=baseline_scope, operation="characterize",
+                                argv=(), java_pilot=True, characterization=characterization,
+                            ).evidence
                         collect = java_pilot and operation != "build"
                         message = _encode(argv, files, protected, collect_java_reports=collect)
                         result = (
@@ -190,6 +202,7 @@ class SandboxWorker:
             java = pilot_evidence(
                 outcome.evidence, result, operation, command_hash, java_hashes, suite, tests,
                 baseline=java_hashes[SOURCE] == SOURCE_SHA256,
+                comparison_baseline=comparison_baseline,
             )
             return replace(outcome, evidence=java.bundle, java=java)
         return outcome
