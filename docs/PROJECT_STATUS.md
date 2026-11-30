@@ -4,9 +4,10 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY and F06-SANDBOX are accepted (11 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX and F06-TESTS are accepted (12 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
-> F06-TESTS / #17 is implemented by Burkay Çakar (@cakarburkayy), pending its separate acceptance record. The conditional next owner is @caferkilinc.
+> F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
+> Cafer Kılınç (@caferkilinc) owns F07A-SCAN / #18. The conditional next owner is @Yaman-A-E.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
 > The phase table and dated sections below are historical snapshots in chronological order.
@@ -482,6 +483,6 @@ to 0 under `F06-SANDBOX:8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f`. Burkay Çakar
 (@cakarburkayy) is the new active owner for [F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/17).
 Its accepted prerequisites are #9, #14 and #16. Release remains NOT_READY.
 
-## 2026-11-30 — F06-TESTS implementation
+## 2026-11-30 — F06-TESTS acceptance
 
-F06-TESTS #17 delivers Java build, Surefire test and JaCoCo LINE evidence from the Linux sandbox. The expanded V0 suite passed all 11 cases before the new test manifest was sealed. It measured 27 of 27 executable lines in Inventory.java. The [technical report](F06-TESTS.md) links the inputs, commands and fingerprints. The implementation delivery awaits the separate acceptance record.
+F06-TESTS #17 delivers Java build, Surefire test and JaCoCo LINE evidence from the Linux sandbox. The expanded V0 suite passed all 11 cases before the new test manifest was sealed. It measured 27 of 27 executable lines in Inventory.java. The [technical report](F06-TESTS.md) links the inputs, commands and fingerprints. The [merged implementation](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) passed eight PR checks and seven main checks. The separate acceptance record advances rotation once to Cafer Kılınç. The independent review requests had no submitted review at merge.

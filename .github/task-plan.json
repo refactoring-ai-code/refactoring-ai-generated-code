@@ -494,7 +494,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 17,
       "allowed_paths": [
         "backend/validation/",
@@ -543,7 +543,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 18,
       "allowed_paths": [
         "backend/analyzers/",
@@ -1618,16 +1618,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "cakarburkayy",
-    "active_task_plan_id": "F06-TESTS",
-    "last_confirmed_task_id": "F06-SANDBOX",
-    "last_confirmed_commit": "a45e63824a94e0e6080fde2dd6df1b885d9a1810",
-    "rotation_index": 0,
+    "active_owner": "caferkilinc",
+    "active_task_plan_id": "F07A-SCAN",
+    "last_confirmed_task_id": "F06-TESTS",
+    "last_confirmed_commit": "0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5",
+    "rotation_index": 1,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "caferkilinc",
-    "last_accepted_handoff_key": "F06-SANDBOX:8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f",
+    "next_owner_if_accepted": "Yaman-A-E",
+    "last_accepted_handoff_key": "F06-TESTS:e3a18d79656fe4069b927994550059441e4f33b3",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-11-28: F06-SANDBOX #16 PR #74 merged at a45e638 from 8a2563a. All 7 PR and 6 main checks passed. Real sandbox acceptance workloads were NOT_RUN and no independent review was recorded. The developer explicitly accepted the merged delivery. Rotation advances once from 4 to 0. F06-TESTS #17 is assigned to cakarburkayy after accepted prerequisites #9, #14 and #16."
+    "note": "2026-11-30: F06-TESTS #17 PR #77 merged with eight passing PR checks and seven passing main checks. Java sandbox acceptance ran 12 tests, eight on the Docker boundary, with zero skips. The sealed 11-case V0 pilot passed and measured 27/27 executable lines. Independent review was requested and no review was recorded at merge. Burkay authorized acceptance and the rotation advances once from 0 to 1. F07A-SCAN #18 is assigned to caferkilinc after accepted #13 and #15."
   },
   "assignment_migration": {
     "status": "PARTIAL",
