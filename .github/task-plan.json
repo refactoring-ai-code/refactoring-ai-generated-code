@@ -498,6 +498,8 @@
       "issue_number": 17,
       "allowed_paths": [
         "backend/validation/",
+        "backend/workers/sandbox.py",
+        "infrastructure/sandbox/",
         "backend/language_adapters/",
         "tests/",
         "docs/"
@@ -506,7 +508,8 @@
         "governance-tests",
         "documentation-checks",
         "security-checks",
-        "backend-checks"
+        "backend-checks",
+        "f06-tests-acceptance"
       ],
       "dependency_issues": [
         9,
