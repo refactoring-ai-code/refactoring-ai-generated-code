@@ -5,8 +5,8 @@
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
 > F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY and F06-SANDBOX are accepted (11 of 34).
-> F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Sandbox runtime tests remain NOT_RUN.
-> Burkay Çakar (@cakarburkayy) is assigned F06-TESTS / #17. The conditional next owner is @caferkilinc.
+> F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
+> F06-TESTS / #17 is implemented by Burkay Çakar (@cakarburkayy), pending its separate acceptance record. The conditional next owner is @caferkilinc.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
 > The phase table and dated sections below are historical snapshots in chronological order.
@@ -481,3 +481,7 @@ The [acceptance registry](../.github/acceptance.json) records #16. The
 to 0 under `F06-SANDBOX:8a2563ac0309f71716e0c8c8e908d90bcb4a6b0f`. Burkay Çakar
 (@cakarburkayy) is the new active owner for [F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/17).
 Its accepted prerequisites are #9, #14 and #16. Release remains NOT_READY.
+
+## 2026-11-30 — F06-TESTS implementation
+
+F06-TESTS #17 delivers Java build, Surefire test and JaCoCo LINE evidence from the Linux sandbox. The expanded V0 suite passed all 11 cases before the new test manifest was sealed. It measured 27 of 27 executable lines in Inventory.java. The [technical report](F06-TESTS.md) links the inputs, commands and fingerprints. The implementation delivery awaits the separate acceptance record.

@@ -9,13 +9,16 @@ import shutil
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Literal
 from uuid import uuid4
 
 from backend.core.schemas.models import ExecutionStatus
 from backend.core.schemas.validation import canonical_sha256
+
+from .reports import JavaReports, decode_java_reports
 
 _IMAGE = re.compile(r"sha256:[0-9a-f]{64}")
 _CONTAINER = re.compile(r"[0-9a-f]{64}")
@@ -56,6 +59,10 @@ class RuntimeResult:
     container_exit_code: int | None = None
     duration_ms: int | None = None
     image_id: str | None = None
+    java_reports: JavaReports | None = field(default=None, repr=False)
+    report_status: Literal["NOT_REQUESTED", "UNAVAILABLE", "INVALID", "COLLECTED"] = (
+        "NOT_REQUESTED"
+    )
 
 
 class RuntimeUnavailable(Exception):
@@ -175,7 +182,7 @@ class DockerSandbox:
     def __init__(self, image_id: str | None):
         self.image_id = image_id
 
-    def execute(self, payload: bytes) -> RuntimeResult:
+    def execute(self, payload: bytes, *, collect_java_reports: bool = False) -> RuntimeResult:
         cli = shutil.which("docker", path="/usr/local/bin:/usr/bin:/bin")
         if (
             sys.platform != "linux" or not cli or not self.image_id
@@ -187,12 +194,14 @@ class DockerSandbox:
                 return RuntimeResult("UNAVAILABLE", "SANDBOX_UNAVAILABLE")
             with TemporaryDirectory(prefix="genesis-docker-config-") as config:
                 docker = [cli, "--config", config, "--host", "unix:///var/run/docker.sock"]
-                return self._run(docker, self.image_id, payload)
+                return self._run(docker, self.image_id, payload, collect_java_reports)
         except (OSError, ValueError, KeyError, TypeError, RuntimeUnavailable,
                 subprocess.SubprocessError):
             return RuntimeResult("UNAVAILABLE", "SANDBOX_UNAVAILABLE")
 
-    def _run(self, docker: list[str], image_id: str, payload: bytes) -> RuntimeResult:
+    def _run(
+        self, docker: list[str], image_id: str, payload: bytes, collect_java_reports: bool,
+    ) -> RuntimeResult:
         info = _query(docker, "info")
         if not (
             info.get("OSType") == "linux" and info.get("CgroupVersion") == "2"
@@ -223,7 +232,9 @@ class DockerSandbox:
                 "workload_seconds": 45,
                 "attach_seconds": _ATTACH_TIMEOUT, "seccomp": "builtin",
             })
-            result = self._attach(docker, container, payload, version, environment, image_id)
+            result = self._attach(
+                docker, container, payload, version, environment, image_id, collect_java_reports,
+            )
         except (OSError, ValueError, KeyError, TypeError, RuntimeUnavailable,
                 subprocess.SubprocessError):
             result = RuntimeResult("UNAVAILABLE", "SANDBOX_UNAVAILABLE", version, environment)
@@ -236,14 +247,14 @@ class DockerSandbox:
     @staticmethod
     def _attach(
         docker: list[str], container: str, payload: bytes, version: str, environment: str,
-        image_id: str,
+        image_id: str, collect_java_reports: bool,
     ) -> RuntimeResult:
         started = time.monotonic()
         try:
-            subprocess.run(
+            attached = subprocess.run(
                 [*docker, "container", "start", "--attach", "--interactive", container],
                 input=payload,
-                stdout=subprocess.DEVNULL,
+                stdout=subprocess.PIPE if collect_java_reports else subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 env={"PATH": os.defpath},
                 check=False,
@@ -266,4 +277,13 @@ class DockerSandbox:
             if state["OOMKilled"]
             else _GUEST_RESULT.get(code, ("UNAVAILABLE", "SANDBOX_UNAVAILABLE"))
         )
-        return RuntimeResult(status, reason, version, environment, code, duration, image_id)
+        result = RuntimeResult(status, reason, version, environment, code, duration, image_id)
+        if not collect_java_reports:
+            return result
+        if code not in (0, 20) or not attached.stdout:
+            return replace(result, report_status="UNAVAILABLE")
+        try:
+            reports = decode_java_reports(attached.stdout)
+        except ValueError:
+            return replace(result, report_status="INVALID")
+        return replace(result, java_reports=reports, report_status="COLLECTED")
