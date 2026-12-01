@@ -7,9 +7,10 @@ is implemented by Cafer Tayyar Kılınç (@caferkilinc), rotation index 1, on
 are accepted. [PR #81](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/81)
 established hosted scanner installation; [PR #82](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/82)
 recorded the production consumer files. [PR #83](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/83)
-recorded the README status permission. The current verified PR base is
-`663efb3383d030ccce2f6c5bc762a72991a33d11`; between the implementation base and
-this base, only the #18 README permission changed. [F06-TESTS handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/338fcded3246b3f8d2c591d1153a34e1e0538c85/report.md)
+recorded the README status permission. [PR #85](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/85)
+recorded the backend Dockerfile permission. The current verified PR base is
+`62099144a0db2fb61a743fa497c51a067494b1ca`; between the implementation base and this base,
+only the #18 README and Dockerfile permissions changed. [F06-TESTS handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/338fcded3246b3f8d2c591d1153a34e1e0538c85/report.md)
 is the previous report.
 
 The [technical report](docs/F07A-SCAN.md) documents supported scope, tool
@@ -32,10 +33,13 @@ versions, configuration fingerprints, owner session policy and commands.
 | Frontend tests and production build | PASS — 49 tests passed and TypeScript/Vite production build passed. |
 | Browser session, real scan, prompt export and PDF download | PASS |
 | Ruff, governance, documentation, security hygiene and fixed Java pilot bytes | PASS — Ruff, 83 governance tests, documentation links, hygiene and frozen byte checks. Governance checks used a clean export of the staged tree. |
-| Published diff scope | PASS — all 23 files pass the trusted path gate at the current main base. The root README changes one Current state paragraph. |
+| Backend image and Compose | PASS — the three COPY lines were tested on Linux x86-64, including live and ready health, frontend HTTP, the scan route and both rules files. |
+| Published diff scope | PASS — all 24 files pass the trusted path gate at the current main base. The root README changes one Current state paragraph. |
 
-Hosted product checks and independent review are **NOT_RUN** until the
-implementation PR is published. The prior #81 infrastructure checks are
+Hosted results for the current revision and independent review state are
+recorded in [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84).
+The first hosted run found a backend image packaging error; this revision
+adds the three COPY lines without changing the scanner behavior. The prior #81 infrastructure checks are
 not used as product acceptance. `HANDOFF_ACCEPTED` remains pending. The
 conditional next owner is @Yaman-A-E after a verified merge and separate
 acceptance record. Protected artifacts, the CIR schema, frozen inputs and
