@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { SecurityScanPanel } from "./SecurityScanPanel";
 import { SourcePane } from "./SourcePane";
 import {
   FixtureError,
@@ -131,7 +132,7 @@ export function App({
         </span>
         <span className="connection">
           <span className="status-dot" />
-          Backend disconnected
+          Approval fixture
         </span>
       </header>
       <main>
@@ -556,6 +557,7 @@ export function App({
             )}
           </>
         )}
+        <SecurityScanPanel />
         <footer className="page-footer">
           <span>
             GENESIS <span aria-hidden="true">/</span> Secure refactoring,

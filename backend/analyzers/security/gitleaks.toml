@@ -1,0 +1,9 @@
+title = "Genesis source secret detection"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "genesis-synthetic-secret"
+description = "Invalid Genesis marker reserved for deterministic verification"
+regex = '''GENESIS_FAKE_SECRET_[0-9]{8}'''

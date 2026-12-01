@@ -12,6 +12,7 @@
 - [F05-QUALITY PMD and CPD evidence and metrics](F05-QUALITY.md)
 - [F06-SANDBOX isolated worker](F06-SANDBOX.md)
 - [F06-TESTS Java pilot build, test and coverage evidence](F06-TESTS.md)
+- [F07A-SCAN deterministic security review](F07A-SCAN.md)
 - [Decisions](DECISIONS/0001-scope-and-governance.md)
 
 The public documentation describes the approved technical plan without publishing the private academic DOCX or sensitive source material.
