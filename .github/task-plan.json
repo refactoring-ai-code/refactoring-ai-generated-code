@@ -547,6 +547,7 @@
       "issue_number": 18,
       "allowed_paths": [
         "backend/analyzers/",
+        "backend/Dockerfile",
         "backend/api/source_input.py",
         "backend/refactoring/security_context.py",
         "backend/reporting/security_scan.py",
