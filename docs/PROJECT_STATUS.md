@@ -4,10 +4,10 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX and F06-TESTS are accepted (12 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS and F07A-SCAN are accepted (13 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
-> [F07A-SCAN / #18](F07A-SCAN.md) is implemented; acceptance is pending. Cafer Kılınç (@caferkilinc) remains the active owner until the recorded handoff. The conditional next owner is @Yaman-A-E.
+> [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`. The task registry assigns [F08-INTEGRATE / #22](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/22) to Alperen Enes Yaman (@Yaman-A-E).
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
 > The phase table and dated sections below are historical snapshots in chronological order.
@@ -488,9 +488,27 @@ Its accepted prerequisites are #9, #14 and #16. Release remains NOT_READY.
 F06-TESTS #17 delivers Java build, Surefire test and JaCoCo LINE evidence from the Linux sandbox. The expanded V0 suite passed all 11 cases before the new test manifest was sealed. It measured 27 of 27 executable lines in Inventory.java. The [technical report](F06-TESTS.md) links the inputs, commands and fingerprints. The [merged implementation](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) passed eight PR checks and seven main checks. The separate acceptance record advances rotation once to Cafer Kılınç. The independent review requests had no submitted review at merge.
 
 
-## 2026-12-01 — F07A-SCAN implementation
+## 2026-12-01 — F07A-SCAN acceptance and F08-INTEGRATE handoff
 
 F07A adds local deterministic scanners, CIR-backed security observations and
-masked UI, prompt, log and PDF output. See the [technical report](F07A-SCAN.md)
-and [handoff evidence](../report.md). The separate acceptance record and
-rotation remain pending.
+masked UI, prompt, log and PDF output. [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84)
+merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b` from head
+`72aa62fb7c0a86985fa01f765511ed67ed23d0b2`. Eight applicable PR checks passed.
+The `pull_request` jobs used checkout `52a070ad33191e6d73bc3e3ad5872bd8a8dc1ab7`
+and the dependency audit ran on the trusted base. Seven applicable `main` checks
+passed on the merge SHA. Gitleaks, Semgrep and OSV-Scanner each ran in hosted CI
+with zero skips in the scanner tests. Independent review was requested. No review
+was submitted by merge. See the [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/eab4867ddb4392b1609aa4892120f066fb9bcd6b/docs/F07A-SCAN.md),
+[task report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/eab4867ddb4392b1609aa4892120f066fb9bcd6b/report.md) and
+[main scanner results](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46600652176/job/142480738124).
+
+The [acceptance registry](../.github/acceptance.json) records #18 and the
+[task plan](../.github/task-plan.json) advances the rotation once from index 1
+to 2 under `F07A-SCAN:72aa62fb7c0a86985fa01f765511ed67ed23d0b2`. The task registry
+assigns [F08-INTEGRATE #22](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/22) to Alperen Enes Yaman
+(@Yaman-A-E) after verification of the four native prerequisites (#21, #15,
+#17 and #18). The GitHub issue still listed @tahaugurtoyran when verified.
+
+[Issue #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) was closed on GitHub. Its F07B-PILOT task remains
+BLOCKED in the registry pending [GPU access](DECISIONS/0007-local-llm-and-approval-authority.md)
+and verified acceptance evidence. Release remains NOT_READY.
