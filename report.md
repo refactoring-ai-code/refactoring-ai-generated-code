@@ -79,7 +79,7 @@ Inventory pilot suite. Broader source profiles remain blocked when the
 trusted worker has no passing baseline. The task ends after first approval
 and its audit transition.
 
-[Task PR by branch](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pulls?q=is%3Apr+head%3Afeature%2F22-f08-integrate). Hosted checks and independent review are recorded on the task
+[Task PR #88](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/88). Hosted checks and independent review are recorded on the task
 PR. Hosted CI is pending at report publication. `HANDOFF_ACCEPTED` is pending
 a separate acceptance record. @ismail-cevik is the conditional next owner
 after that record is accepted.
