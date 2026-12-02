@@ -27,6 +27,8 @@ class AuditGateTests(unittest.TestCase):
 
     def test_plain_pull_request_is_audited(self):
         self.api.pr['body'] = 'Closes #8'
+        self.api.files += [{'filename': 'report.md'}, {'filename': 'docs/F00-PLAN.md'}]
+        self.api.pr['changed_files'] = len(self.api.files)
         self.assertIn('all 0', self.audit())
 
     def test_current_pr_failed_ci_blocks(self):

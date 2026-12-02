@@ -5,7 +5,9 @@ description: Verify and safely prepare the canonical Project Genesis Git checkou
 
 # Project Genesis repository bootstrap
 
-## Inspect the checkout
+## Inspect the designated checkout
+
+After a fresh verified clone, use its reported absolute workspace path and existing evidence; do not search for other clones, re-clone or routinely repeat unchanged checks. Only inspect this task's designated worktree. Confirm current live main, task authority and actual working state before edits.
 
 1. Detect the OS and active shell. Use its native syntax on Windows, macOS or Linux. Check `git --version` and verify support for the options used below. Resolve the repository root with `git rev-parse --show-toplevel`. Read applicable [AGENTS.md](../../../AGENTS.md) instructions and check that the selected worktree and branch match the requested scope.
 2. Capture the current branch (`git branch --show-current`), `HEAD`, configured upstream if present, and `git worktree list --porcelain`. Resolve Git state paths with `git rev-parse --git-path` and check for index locks, merges, rebases, cherry-picks, reverts or sequencer state. Capture staged and unstaged diffs separately and inventory untracked and relevant ignored paths with `git status --porcelain=v1 --untracked-files=all --ignored=matching`. Record enough starting state to detect later changes without exposing ignored secrets.

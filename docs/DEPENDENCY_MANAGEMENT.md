@@ -6,10 +6,7 @@ to scope, acceptance criteria and required technical checks.
 
 The read-only dependency audit runs trusted main code for PRs targeting main.
 It uses the issue number in registered topic branches, checks the complete file
-scope and compares the GitHub prerequisite set with the registry. Existing
-acceptance records retain their merged PR, revision and CI evidence. For tasks
-completed under the current workflow, review the merged PR and its evidence
-before marking the issue completed in GitHub. The audit reports prerequisite and
+scope and compares the GitHub prerequisite set with the registry. Every hard prerequisite requires VERIFIED_COMPLETE status and a trusted acceptance record with merged PR, revision and CI evidence; a closed issue alone is insufficient. Existing acceptance records are preserved. New non-draft registered product PRs must include their own report.md and technical report; closure verifies their actual contents and pinned merged revision before accepting. The audit reports prerequisite and
 scope findings separately from required branch protection.
 
 ## Real checks for each deliverable
