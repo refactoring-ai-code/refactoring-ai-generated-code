@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-02",
+  "evidence_type": "developer-supplied archive; sanitized numeric excerpts, not a live rerun",
+  "archive_sha256": "2b6daf7947e0b769ee25e3bde3b9e24022dd96cc25a1534f1a1dbb19dfbce4d3",
+  "archive_entries": 151,
+  "benchmark_members_unchanged": 75,
+  "report_sha256": "5b73797745aaaad16730a2bbc7e5ad20a4eecce81b093eca53b82c98a6fa2ab9",
+  "source_member_hashes": {
+    "reports/model-integrity.json": "b9945effbfeb140da26ebbb3f88584f8b04a6c5dd90ca59dc7d26b801f8c33ad",
+    "reports/migration-verification.json": "0d0f13d6c3477b10bd8b72d8252dc8139c74e8b52910c6f0948e1cb04ab8a254",
+    "reports/runtime-integrity.json": "dcda6d0d6122bb7279edba8e85b94e63ec1d98094c80d491dbfcd29887f2c53c",
+    "config/server.json": "65c58dcaf46fa603408ec9c4f9822e0ef71bff24280f8aa0c688b92f07db7886",
+    "benchmarks/20261202-020225-924425-vulkan-8k-benchmark.json": "e75b2cc6aa9be524eda434dd3b5a76560eda41bc7b646d39fdb1dd5f7df361f7",
+    "benchmarks/20261202-015946-755193-vulkan-experts-4k-wide-batch-thirteen-cpu-expert-layers-16k-benchmark.json": "bcc3b0eb21d2cc6de4ee42d521b22534703dbfe1f5f102c2ee1f7eb7c45d0409"
+  },
+  "model": {
+    "revision": "ef85c7f175f00be8af4e1de0c14e59ce7e5d0db3",
+    "bytes": 17988419552,
+    "recorded_sha256": "f6050b4da22869aa3fb9d94bb3314e9fc5a027d4741c1f97761c387d6b2b2335",
+    "quantization": "Q4_K_M"
+  },
+  "runtime": {
+    "build": "b12774",
+    "commit": "171527522",
+    "backend": "Vulkan",
+    "parallel": 1
+  },
+  "profiles": [
+    {
+      "context": 8192,
+      "cpu_expert_layers": 13,
+      "peak_dedicated_gpu_mib": 13713.93,
+      "min_available_ram_mib": 12124,
+      "columns": [
+        "prompt_tokens",
+        "completion_tokens",
+        "input_tps",
+        "output_tps",
+        "ttft_s",
+        "total_s",
+        "finish_reason"
+      ],
+      "samples": [
+        [
+          792,
+          128,
+          666.2326060294051,
+          47.431030799545255,
+          1.2195,
+          3.8969,
+          "length"
+        ],
+        [
+          793,
+          128,
+          1650.3813775377475,
+          48.52111833918707,
+          0.5499,
+          3.168,
+          "length"
+        ],
+        [
+          794,
+          128,
+          1620.8911226610378,
+          44.144677750804334,
+          0.5425,
+          3.4202,
+          "length"
+        ],
+        [
+          795,
+          128,
+          1638.5806387785053,
+          42.53167270035934,
+          0.5336,
+          3.5198,
+          "length"
+        ],
+        [
+          796,
+          128,
+          1598.184975856565,
+          42.854183074419836,
+          0.5705,
+          3.5343,
+          "length"
+        ]
+      ]
+    },
+    {
+      "context": 16384,
+      "cpu_expert_layers": 15,
+      "peak_dedicated_gpu_mib": 13845.23,
+      "min_available_ram_mib": 9860,
+      "columns": [
+        "prompt_tokens",
+        "completion_tokens",
+        "input_tps",
+        "output_tps",
+        "ttft_s",
+        "total_s",
+        "finish_reason"
+      ],
+      "samples": [
+        [
+          16245,
+          9,
+          1810.5666878688912,
+          39.916176030336295,
+          9.0112,
+          9.2124,
+          "stop"
+        ],
+        [
+          16245,
+          9,
+          1976.0458719982075,
+          42.24980195405334,
+          8.8115,
+          9.0012,
+          "stop"
+        ]
+      ]
+    }
+  ],
+  "relocation": {
+    "health_http": 200,
+    "models_http": 200,
+    "chat_completions_http": 200,
+    "marker": "GENESIS-READY",
+    "listener": "127.0.0.1",
+    "context": 8192
+  },
+  "limitations": [
+    "Model and runtime binary bytes not included; recorded checksums only",
+    "No direct live PC access",
+    "16K marker not representative structured generation",
+    "No product integration or scientific accuracy acceptance",
+    "Groq models listing only; actual generation and spending controls pending"
+  ]
+}

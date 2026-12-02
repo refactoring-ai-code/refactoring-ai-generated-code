@@ -8,6 +8,8 @@ Owner decision (2026-10-27): 31 existing technical issues and 54 original depend
 
 **Status:** Owner-approved implementation roadmap. Sequential execution IN_PROGRESS, native 34-task/69-edge graph VERIFIED and 14 of 34 tasks accepted. F08-INTEGRATE #22 is accepted and F09-CONTEXT #23 is assigned in the task registry. **Original planning date:** 2026-10-27. **Delivery target:** 2027-01-01, exact time UNKNOWN.
 
+**2026-12-02 resource update:** #19 and #25 resource-only blockers have been resolved ([evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)); formal task acceptance and all prerequisite checks remain mandatory. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) specifies implementation for #20. No change to the current #23 assignment or task graph.
+
 ## Authority and ordering
 
 Technical source: owner-supplied Master Architecture v2.0 and Step-by-Step Development Guide v2.0, [Turkish SRS](SRS.md), [English SRS](SRS_EN.md). Execution source: the [GitHub development workflow (protocol v3)](governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md); the earlier Genesis v2.0/v2.1 protocols are historical. The 31 original tasks/54 native edges remain intact; the 34-task/69-edge live graph was independently verified. Historical date windows are nonbinding estimates, not proof of future feasibility.
@@ -45,13 +47,13 @@ Only ONE active implementation developer at a time: Burkay → Cafer → Alperen
 | F06-SANDBOX | #16 | P0 | Build isolated worker execution with resource limits | F01-ENV, F03-INPUT | VERIFIED_COMPLETE under recorded acceptance (PR #74); runtime tests NOT_RUN |
 | F06-TESTS | #17 | P0 | Freeze baseline tests and parse build/test/coverage evidence | F00-V0, F04-JAVA, F06-SANDBOX | VERIFIED_COMPLETE (PR #77) |
 | F07A-SCAN | #18 | P0 | Integrate deterministic security scans and redaction | F05-QUALITY, F03-INPUT | VERIFIED_COMPLETE |
-| F07B-PILOT | #19 | P0 | Verify GPU access, model variant and runtime compatibility | F00-PLAN | BLOCKED |
+| F07B-PILOT | #19 | P0 | Verify GPU access, model variant and runtime compatibility | F00-PLAN | NOT STARTED |
 | F07B-LOCAL | #20 | P0 | Serve Local AI review and evaluate labelled security examples | F07B-PILOT, F07A-SCAN | NOT STARTED |
 | F08-UI | #21 | P0 | Build first approval UI against approved API fixtures | F02-CONTRACT, F01-ENV | VERIFIED_COMPLETE (PR #57) |
 | F08-INTEGRATE | #22 | P0 | Integrate real issue selection and approval snapshot | F08-UI, F05-QUALITY, F06-TESTS, F07A-SCAN | VERIFIED_COMPLETE |
 | F09-CONTEXT | #23 | P0 | Build dependency-aware context and symbol/test references | F02-CONTRACT, F04-JAVA | ASSIGNED |
 | F09-SCHED | #24 | P0 | Implement conflict DAG and bounded parallel scheduling | F09-CONTEXT | NOT STARTED |
-| F10-PATCH | #25 | P0 | Implement real provider patch generation and scope guard | F03-INPUT, F08-INTEGRATE, F09-SCHED | BLOCKED |
+| F10-PATCH | #25 | P0 | Implement real provider patch generation and scope guard | F03-INPUT, F08-INTEGRATE, F09-SCHED | NOT STARTED |
 | F11-VALIDATE | #26 | P0 | Implement candidate validation and dual result states | F06-TESTS, F10-PATCH, F07A-SCAN | NOT STARTED |
 | F11-RETRY | #27 | P0 | Implement bounded retry with recorded feedback | F11-VALIDATE | NOT STARTED |
 | F12-REVIEW | #28 | P0 | Implement diff review and second approval UI | F08-UI, F02-CONTRACT | NOT STARTED |

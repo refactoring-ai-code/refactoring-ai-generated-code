@@ -38,6 +38,10 @@ P0 first delivery includes Java 21/Maven/JavaParser/PMD/CPD, Python AST/LibCST a
 
 Real local Qwen3-Coder 30B-A3B security review is **mandatory P0** ([ADR 0007](DECISIONS/0007-local-llm-and-approval-authority.md)). Only this AST/SAST-paired review model runs locally; refactoring/patch LLMs run with authorized cloud providers on masked, bounded context packages. Its exact model revision, quantization, runtime, memory and latency must be measured in #19 on the target hardware (NVIDIA DGX Spark or ASUS Ascent GX10, GB10 with 128 GB; fallback: a 16 GB GPU served by llama.cpp). ARM64 compatibility of the language toolchains must be verified before purchase. M3 does not supply CUDA. Hardware and cloud API budget are requested but not yet approved; a missing GPU remains a release blocker, not a reason to drop scope.
 
+## Local review input and dispatch (planned #20, 2026-12-02)
+
+See the [local AI context packaging contract](LOCAL_AI_CONTEXT_PACKAGING.md) for semantic AST/SAST units, source and dependency evidence, model-tokenizer budgets, independent messages and one-slot local queue. The [resource evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) verifies the fallback hardware and Groq access at resource level; the default server is 8192 tokens and a separate 16384 profile was measured. This design refines the existing local review path, not the cloud patch scheduler or a new pipeline. It is not implemented yet.
+
 ## Development governance boundary (approved 2026-10-26)
 
 The component labels above are *technical runtime responsibilities*, not permanent personal assignments. Project Genesis operates a single implementation owner: Burkay → Cafer → Alperen Enes Yaman → İsmail → Taha Uğur Toyran → repeat. Handoffs require verified publication and acceptance. [TR SRS](SRS.md) and [EN SRS](SRS_EN.md) v0.4.0 were APPROVED on 2026-10-27. PR #38 is merged pre-Genesis bootstrap and consumed no rotation turn.
