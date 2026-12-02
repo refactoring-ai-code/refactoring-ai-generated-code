@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { LiveWorkspaceForm } from "./LiveWorkspaceForm";
+import { LiveAnalysisError, loadLiveWorkspace, prepareSelection, saveSelection } from "./liveAnalysis";
 import { SecurityScanPanel } from "./SecurityScanPanel";
 import { SourcePane } from "./SourcePane";
 import {
@@ -47,28 +49,38 @@ export function App({
   const [locationId, setLocationId] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [preview, setPreview] = useState(false);
+  const [liveId, setLiveId] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const draft = useRef<Awaited<ReturnType<typeof prepareSelection>> | null>(null);
+  const activeSave = useRef(false);
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
+    draft.current = null;
+    setSaveError(null);
     setWorkspace(null);
     setError(null);
     setChosen([]);
     setPreview(false);
     setActiveId(null);
     setLocationId(null);
-    loader(scenario)
-      .then((result) => {
+    const request = liveId ? loadLiveWorkspace(liveId, controller.signal) : loader(scenario);
+    request.then((result) => {
         if (!cancelled) setWorkspace(result);
       })
       .catch((reason: unknown) => {
         if (!cancelled)
           setError(
-            reason instanceof FixtureError ? reason.code : "INVALID_CONTRACT",
+            reason instanceof FixtureError || reason instanceof LiveAnalysisError
+              ? reason.code : "INVALID_CONTRACT",
           );
       });
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [scenario, attempt, loader]);
+  }, [scenario, attempt, loader, liveId]);
   const findings = workspace?.findings ?? [];
   const visible = useMemo(
     () =>
@@ -104,8 +116,14 @@ export function App({
   const eligibleCount = workspace
     ? findings.filter((finding) => !selectionBlocker(finding, workspace)).length
     : 0;
+  const saved = workspace?.live?.saved;
+  const baselineFailed = workspace?.bundle.records.some(
+    (record) => record.kind === "TestResult" && record.outcome === "FAILED",
+  );
   const toggle = (finding: Finding) => {
-    if (!workspace || selectionBlocker(finding, workspace)) return;
+    if (!workspace || saved || activeSave.current || selectionBlocker(finding, workspace)) return;
+    draft.current = null;
+    setSaveError(null);
     setChosen((ids) =>
       ids.includes(finding.id)
         ? ids.filter((id) => id !== finding.id)
@@ -113,6 +131,26 @@ export function App({
     );
     setPreview(false);
   };
+
+  async function approve() {
+    if (!workspace?.live || saved || activeSave.current) return;
+    activeSave.current = true;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      draft.current ??= await prepareSelection(workspace, selected);
+      const selection = await saveSelection(draft.current);
+      setWorkspace((current) => current === workspace && current.live
+        ? { ...current, live: { ...current.live, saved: selection } }
+        : current);
+    } catch (reason) {
+      setSaveError(reason instanceof LiveAnalysisError ? reason.code : "ANALYSIS_REQUEST_FAILED");
+    } finally {
+      activeSave.current = false;
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#findings">
@@ -132,7 +170,7 @@ export function App({
         </span>
         <span className="connection">
           <span className="status-dot" />
-          Approval fixture
+          {liveId ? "Live analysis" : "Approval fixture"}
         </span>
       </header>
       <main>
@@ -156,6 +194,16 @@ export function App({
             </div>
           </div>
         </section>
+        <LiveWorkspaceForm
+          active={liveId !== null}
+          disabled={saving}
+          onOpen={(id) => {
+            setLiveId(id);
+            setAttempt((value) => value + 1);
+          }}
+          onDemo={() => setLiveId(null)}
+        />
+        {!liveId && <>
         <section className="fixture-banner" aria-label="Fixture mode notice">
           <span className="fixture-badge">FIXTURE MODE</span>
           <p>
@@ -189,6 +237,7 @@ export function App({
           </span>
           <span>Source sample · tabs, Unicode &amp; CRLF</span>
         </div>
+        </>}
         {error ? (
           <section className="empty-state error-state" role="alert">
             <span className="empty-icon" aria-hidden="true">
@@ -198,7 +247,7 @@ export function App({
             <h2>
               {error === "STALE_SELECTION"
                 ? "These findings have changed."
-                : "This fixture could not be verified."}
+                : liveId ? "This analysis could not be opened." : "This fixture could not be verified."}
             </h2>
             <p>
               {error === "STALE_SELECTION"
@@ -208,16 +257,16 @@ export function App({
             <button
               className="primary-button"
               onClick={() => {
-                if (scenario === "error") setScenario("review");
+                if (!liveId && scenario === "error") setScenario("review");
                 else setAttempt((value) => value + 1);
               }}
             >
-              Reload fixture
+              {liveId ? "Reload analysis" : "Reload fixture"}
             </button>
           </section>
         ) : !workspace ? (
           <section className="empty-state" role="status">
-            <h2>Verifying fixture snapshot…</h2>
+            <h2>{liveId ? "Verifying analysis…" : "Verifying fixture snapshot…"}</h2>
             <p>Checking contract shape, source hashes and locations.</p>
           </section>
         ) : (
@@ -268,14 +317,15 @@ export function App({
                 <div
                   className={`baseline-card ${workspace.baselineReady ? "" : "unavailable"}`}
                 >
-                  <p className="panel-eyebrow">BASELINE · FIXTURE</p>
+                  <p className="panel-eyebrow">{liveId ? "SANDBOX BASELINE" : "BASELINE · FIXTURE"}</p>
                   <strong>
-                    {workspace.baselineReady ? "Passed" : "Unverified"}
+                    {workspace.baselineReady ? "Passed" : baselineFailed ? "Failed" : "Unverified"}
                   </strong>
                   <p>
                     {workspace.baselineReady
-                      ? "Synthetic passing test evidence."
-                      : "Unavailable test evidence. All selections are disabled."}
+                      ? liveId ? "Verified passing frozen tests." : "Synthetic passing test evidence."
+                      : baselineFailed ? "Baseline tests failed. All selections are disabled."
+                        : "Unavailable test evidence. All selections are disabled."}
                   </p>
                 </div>
               </aside>
@@ -289,7 +339,7 @@ export function App({
                     <h2>
                       Findings <span>{findings.length}</span>
                     </h2>
-                    <p>{eligibleCount} eligible for a fixture selection</p>
+                    <p>{eligibleCount} eligible for {liveId ? "selection" : "a fixture selection"}</p>
                   </div>
                   <span className="read-only-tag">V0</span>
                 </div>
@@ -334,10 +384,10 @@ export function App({
                               type="checkbox"
                               aria-label={`Select ${finding.rule_id}`}
                               aria-describedby={reasonId}
-                              disabled={!!blocker}
-                              checked={selected.some(
-                                (item) => item.id === finding.id,
-                              )}
+                              disabled={!!blocker || !!saved || saving}
+                              checked={saved
+                                ? saved.selected_finding_ids.includes(finding.id)
+                                : selected.some((item) => item.id === finding.id)}
                               onChange={() => toggle(finding)}
                             />
                             <span className="sr-only">Select finding</span>
@@ -405,7 +455,7 @@ export function App({
                     <h2>{title(active)}</h2>
                     <p className="detail-description">
                       {active.category === "DUPLICATION"
-                        ? "Inspect both source ranges before choosing this fixture finding."
+                        ? "Inspect both source ranges before choosing this finding."
                         : "Review the source-bound observation and its eligibility before making a choice."}
                     </p>
                     <div
@@ -458,7 +508,7 @@ export function App({
                         <dd>
                           {active.confidence.value === null
                             ? "Unknown"
-                            : `${Math.round(active.confidence.value * 100)}% · synthetic`}
+                            : `${Math.round(active.confidence.value * 100)}%${liveId ? "" : " · synthetic"}`}
                         </dd>
                       </div>
                       <div>
@@ -474,10 +524,9 @@ export function App({
                       <div>
                         <strong>Evidence stays attached.</strong>
                         <p>{active.evidence_ids.join(", ")}</p>
-                        <p>
-                          Synthetic evidence demonstrates the contract; it is
-                          not a real analyzer result.
-                        </p>
+                        {!liveId && (
+                          <p>Synthetic evidence demonstrates the contract.</p>
+                        )}
                       </div>
                     </div>
                   </>
@@ -489,7 +538,13 @@ export function App({
                 )}
               </section>
             </div>
-            <section className="selection-bar" aria-label="Fixture selection">
+            {saved ? (
+              <section className="selection-preview" aria-label="Saved selection" role="status">
+                <h2>Selection saved</h2>
+                <p>{saved.selected_finding_ids.length} findings recorded on immutable V0.</p>
+                <p>Approval <code>{saved.approval_ref}</code></p>
+              </section>
+            ) : <section className="selection-bar" aria-label={liveId ? "Issue selection" : "Fixture selection"}>
               <div>
                 <span className="selection-count">
                   {selected.length.toString().padStart(2, "0")}
@@ -500,14 +555,16 @@ export function App({
                       ? "finding selected"
                       : "findings selected"}
                   </strong>
-                  <p>Local choices only. No approval will be saved or sent.</p>
+                  <p>{liveId ? "Review and confirm your choices." : "Local choices only. No approval will be saved or sent."}</p>
                 </div>
               </div>
               <div>
                 <button
                   className="text-button"
-                  disabled={!selected.length}
+                  disabled={!selected.length || saving}
                   onClick={() => {
+                    draft.current = null;
+                    setSaveError(null);
                     setChosen([]);
                     setPreview(false);
                   }}
@@ -516,26 +573,24 @@ export function App({
                 </button>
                 <button
                   className="primary-button"
-                  disabled={!selected.length}
+                  disabled={!selected.length || saving}
                   onClick={() => setPreview((value) => !value)}
                   aria-expanded={preview}
                 >
                   Preview choices <span aria-hidden="true">→</span>
                 </button>
               </div>
-            </section>
-            {preview && (
+            </section>}
+            {preview && !saved && (
               <section
                 className="selection-preview"
-                aria-label="Fixture selection preview"
+                aria-label={liveId ? "Confirm issue selection" : "Fixture selection preview"}
               >
-                <p className="eyebrow">FIXTURE SELECTION PREVIEW</p>
+                <p className="eyebrow">{liveId ? "ISSUE SELECTION" : "FIXTURE SELECTION PREVIEW"}</p>
                 <h2>Your choices, before any changes.</h2>
-                <p>
-                  This is a local draft, not a saved IssueSelection or
-                  authenticated approval. API integration belongs to
-                  F08-INTEGRATE.
-                </p>
+                <p>{liveId
+                  ? "Confirm to save the selected findings against the verified baseline."
+                  : "This is a local draft, not a saved IssueSelection or authenticated approval."}</p>
                 <ul>
                   {selected.map((finding) => (
                     <li key={finding.id}>
@@ -553,6 +608,12 @@ export function App({
                     {workspace.bundle.scope.baseline_sha256}
                   </dd>
                 </dl>
+                {liveId && <>
+                  {saveError && <p role="alert">Selection could not be saved. {saveError}</p>}
+                  <button className="primary-button" disabled={saving} onClick={() => void approve()}>
+                    {saving ? "Saving…" : "Confirm and save"}
+                  </button>
+                </>}
               </section>
             )}
           </>
@@ -563,7 +624,7 @@ export function App({
             GENESIS <span aria-hidden="true">/</span> Secure refactoring,
             considered.
           </span>
-          <span>CIR 1.0.0 · Fixture workspace</span>
+          <span>CIR 1.0.0 · {liveId ? "Live workspace" : "Fixture workspace"}</span>
         </footer>
       </main>
     </div>

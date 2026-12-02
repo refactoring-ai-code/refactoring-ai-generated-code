@@ -1032,3 +1032,23 @@ h1 {
     scroll-behavior: auto !important;
   }
 }
+
+
+.live-workspace-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-block: 12px 20px;
+}
+.live-workspace-form label {
+  display: grid;
+  gap: 5px;
+  min-width: min(100%, 14rem);
+}
+.live-workspace-form input {
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 8px;
+  font: inherit;
+}

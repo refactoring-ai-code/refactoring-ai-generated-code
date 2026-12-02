@@ -6,6 +6,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     MetaData,
     String,
     Table,
@@ -89,4 +90,26 @@ events = Table(
     Column("actor_id", String, nullable=False),
     Column("created_at", String(27), nullable=False),
     Column("job_id", ForeignKey("genesis_jobs.id"), unique=True),
+)
+
+
+# Keep 0001's table inventory unchanged. Only migration 0003 uses this metadata.
+selection_metadata = MetaData()
+analysis_results = Table(
+    "genesis_analysis_results",
+    selection_metadata,
+    Column("run_id", ForeignKey(runs.c.id), primary_key=True),
+    Column("bundle", LargeBinary, nullable=False),
+    Column("bundle_sha256", String(64), nullable=False),
+    Column("baseline_receipt", LargeBinary, nullable=False),
+    Column("frozen_manifest", LargeBinary, nullable=False),
+)
+issue_selections = Table(
+    "genesis_issue_selections",
+    selection_metadata,
+    Column("run_id", ForeignKey(analysis_results.c.run_id), primary_key=True),
+    Column("approval_id", ForeignKey(approvals.c.id), nullable=False, unique=True),
+    Column("key_sha256", String(64), nullable=False),
+    Column("request_sha256", String(64), nullable=False),
+    Column("snapshot", LargeBinary, nullable=False),
 )

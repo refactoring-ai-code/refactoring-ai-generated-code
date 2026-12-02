@@ -8,6 +8,7 @@ const securityBackend = {
 
 const securityProxy = {
   "^/api/security/session$": securityBackend,
+  "^/api/analyses/": securityBackend,
   "^/api/versions/[^/]+/security-scan$": securityBackend,
 };
 

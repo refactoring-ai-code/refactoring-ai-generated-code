@@ -20,7 +20,7 @@ from backend.core.workflow import Mutation, _record_mutation, utc_now
 from backend.storage.database import state_write
 from backend.storage.input_schema import blobs, consents, files, snapshots
 from backend.storage.input_validation import Intake, relative_path
-from backend.storage.state_schema import versions
+from backend.storage.state_schema import analysis_results, issue_selections, runs, versions
 from sqlalchemy import Connection, Engine, exists, select
 from sqlalchemy.dialects.sqlite import insert
 
@@ -222,36 +222,42 @@ class SourceSnapshots:
     def _verified_files(self, actor_id: str, version_id: str) -> tuple[str, dict[str, bytes]]:
         with self.engine.begin() as db:
             db.exec_driver_sql("BEGIN")
-            row, manifest = self._snapshot(db, actor_id, version_id)
-            if row["original_zip_sha256"]:
-                archive = db.scalar(
-                    select(blobs.c.data).where(
-                        blobs.c.sha256 == row["original_zip_sha256"],
-                    )
+            return self.verify_files(db, actor_id, version_id)
+
+    def verify_files(
+        self, db: Connection, actor_id: str, version_id: str,
+    ) -> tuple[str, dict[str, bytes]]:
+        """Verify an owned snapshot using the caller's existing database transaction."""
+        row, manifest = self._snapshot(db, actor_id, version_id)
+        if row["original_zip_sha256"]:
+            archive = db.scalar(
+                select(blobs.c.data).where(
+                    blobs.c.sha256 == row["original_zip_sha256"],
                 )
-                if archive is None or sha256(archive).hexdigest() != row["upload_sha256"]:
-                    raise SnapshotCorrupt("Stored original archive differs from its hash.")
-            stored = {
-                path: (digest, data)
-                for path, digest, data in db.execute(
-                    select(files.c.path, files.c.sha256, blobs.c.data)
-                    .join(blobs, blobs.c.sha256 == files.c.sha256)
-                    .where(files.c.version_id == version_id)
-                )
-            }
-            expected = {item["path"]: item for item in manifest["files"]}
-            if set(stored) != set(expected):
-                raise SnapshotCorrupt("Stored paths differ from the manifest.")
-            for path, (digest, data) in stored.items():
-                item = expected[path]
-                if (
-                    relative_path(path) != path
-                    or len(data) != item["size"]
-                    or sha256(data).hexdigest() != digest
-                    or digest != item["sha256"]
-                ):
-                    raise SnapshotCorrupt("Stored file differs from the manifest.")
-            return row["manifest_sha256"], {path: item[1] for path, item in stored.items()}
+            )
+            if archive is None or sha256(archive).hexdigest() != row["upload_sha256"]:
+                raise SnapshotCorrupt("Stored original archive differs from its hash.")
+        stored = {
+            path: (digest, data)
+            for path, digest, data in db.execute(
+                select(files.c.path, files.c.sha256, blobs.c.data)
+                .join(blobs, blobs.c.sha256 == files.c.sha256)
+                .where(files.c.version_id == version_id)
+            )
+        }
+        expected = {item["path"]: item for item in manifest["files"]}
+        if set(stored) != set(expected):
+            raise SnapshotCorrupt("Stored paths differ from the manifest.")
+        for path, (digest, data) in stored.items():
+            item = expected[path]
+            if (
+                relative_path(path) != path
+                or len(data) != item["size"]
+                or sha256(data).hexdigest() != digest
+                or digest != item["sha256"]
+            ):
+                raise SnapshotCorrupt("Stored file differs from the manifest.")
+        return row["manifest_sha256"], {path: item[1] for path, item in stored.items()}
 
     def download(self, actor_id: str, version_id: str) -> tuple[str, bytes]:
         manifest_hash, payload = self._verified_files(actor_id, version_id)
@@ -294,6 +300,9 @@ class SourceSnapshots:
                 snapshots.c.expires_at <= now,
                 snapshots.c.purged_at.is_(None),
             )
+            expired_runs = select(runs.c.id).where(runs.c.v0_id.in_(expired))
+            db.execute(issue_selections.delete().where(issue_selections.c.run_id.in_(expired_runs)))
+            db.execute(analysis_results.delete().where(analysis_results.c.run_id.in_(expired_runs)))
             db.execute(files.delete().where(files.c.version_id.in_(expired)))
             result = db.execute(
                 snapshots.update()
