@@ -114,7 +114,9 @@ def check_paths(task, files, pr=None):
     for path in changed_paths(files):
         require(not governance_path(path.casefold()) or task['plan_id'] == 'F01-GOV',
                 'Governance policy changes require the governance task: ' + path)
-        continuity = {'report.md', 'docs/PROJECT_STATUS.md', 'docs/DEVELOPMENT_ROADMAP.md'}
+        continuity = {'report.md', 'docs/README.md', 'docs/PROJECT_STATUS.md',
+                      'docs/DEVELOPMENT_ROADMAP.md', 'README.md',
+                      f"docs/{task['plan_id']}.md"}
         require(path in continuity or any(
             path.startswith(p) if p.endswith('/') else path == p
             for p in task['allowed_paths']), 'Out-of-task path: ' + path)
@@ -170,12 +172,10 @@ def check_dependencies(task, ids, accepted, api, plan):
     for dependency in task['dependencies']:
         dep = ids[dependency]
         number = dep['issue_number']
-        if str(number) in accepted:
-            verify_acceptance(dep, accepted[str(number)], api, plan)
-        else:
-            issue = api.call(f'/issues/{number}')
-            require(issue.get('state') == 'closed' and issue.get('state_reason') == 'completed',
-                    f'Prerequisite #{number} is not completed on GitHub')
+        require(dep['actual_status'] == 'VERIFIED_COMPLETE',
+                f'Prerequisite #{number} is not VERIFIED_COMPLETE')
+        require(str(number) in accepted, f'#{number} missing trusted acceptance record')
+        verify_acceptance(dep, accepted[str(number)], api, plan)
     return len(expected)
 
 def evaluate(pr, plan, accepted, api):
@@ -190,8 +190,13 @@ def evaluate(pr, plan, accepted, api):
     issue = api.call(f"/issues/{number}")
     require('pull_request' not in issue and issue.get('state') == 'open',
             'Registered product issue must be open')
-    check_paths(task, api.pages(f"/pulls/{pr['number']}/files"), pr)
+    files = api.pages(f"/pulls/{pr['number']}/files")
+    check_paths(task, files, pr)
     count = check_dependencies(task, ids, accepted, api, plan)
+    if not pr.get('draft'):
+        delivered = {item['filename'] for item in files if item.get('status') != 'removed'}
+        for path in ('report.md', f"docs/{task['plan_id']}.md"):
+            require(path in delivered, 'Missing task delivery report in PR: ' + path)
     return f"{task['plan_id']}: all {count} mandatory prerequisites completed"
 
 def same_revision(pr, expected_head=None, policy_sha=None):

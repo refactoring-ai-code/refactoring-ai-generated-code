@@ -733,6 +733,17 @@
       "allowed_paths": [
         "frontend/",
         "backend/api/",
+        "backend/tests/",
+        "backend/app/main.py",
+        "backend/app/config.py",
+        "backend/core/workflow.py",
+        "backend/core/workflow_http.py",
+        "backend/storage/database.py",
+        "backend/storage/state_schema.py",
+        "backend/storage/source_snapshots.py",
+        "backend/storage/migrations/versions/0003_issue_selection.py",
+        "backend/Dockerfile",
+        "infrastructure/compose.dev.yml",
         "tests/",
         "docs/"
       ],

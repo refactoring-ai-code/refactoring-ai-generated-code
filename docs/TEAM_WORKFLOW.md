@@ -18,11 +18,10 @@ The 31 original technical issues and their 54 native dependencies were preserved
 
 ## 3. Develop and merge in GitHub
 
-1. Verify live main, current task, scope and native prerequisites.
-2. Work in an issue-numbered feature branch for a registered product task.
-3. Open a PR with the issue link, acceptance evidence and actual tests.
-4. Merge after the applicable CI and required reviews pass. Verify the merge and
-   the issue state. Governance maintenance does not advance product rotation.
+1. Run the fresh-clone TXT, then supply the previous developer's task-specific master prompt; verify main, active assignment, prerequisites and immediate predecessor reports/PR/push/CI evidence.
+2. Work in one issue-numbered feature branch. Include all implementation, tests, root report.md, technical report, docs index, status, roadmap and README Current state in one task PR.
+3. With authorization merge after applicable CI and required reviews pass, verify main CI, and stop.
+4. Only the separate closure TXT may verify pinned reports, publish the acceptance PR, advance rotation once, assign the next issue and prepare a short next master prompt. Governance maintenance does not consume a product turn.
 
 ## 4. Repo safety and repeatable checks
 Do not use destructive reset, clean, force-push, arbitrary local change discard, unaudited secret commits or premature paid API access. Maintain immutable V0 and frozen tests, isolated validation and two separate product approval gates. Existing governance checks on an eligible checkout:
@@ -38,7 +37,7 @@ On Windows the equivalent interpreter entry point may be `py -3`. These commands
 ## 5. Report and artifact reuse
 Use `AGENTS.md` only for stable instructions and `.agents/skills/development-handoff/SKILL.md` when supported. Reuse `docs/PROJECT_STATUS.md` as the human-readable project-state snapshot and `docs/DEVELOPMENT_ROADMAP.md` as the canonical roadmap: do not create competing files. Detailed history stays in Git and material decisions in `docs/DECISIONS/`.
 
-Keep verification and merge evidence in the PR or an existing task report.
+Keep real verification and merge evidence in the PR, mandatory task reports and separate acceptance record. Orchestrator v2/v2.1 is historical only; the native workflow controls all three stages.
 
 ## 6. No artificial schedule certainty
 The due date is **2027-01-01** (time UNKNOWN). Qwen3-Coder 30B-A3B, Python and JS/TS capabilities, PDF/HTML and mixed-language tests are first-delivery **P0**; lack of GPU/runtime/provider access is a release blocker, not approval to silently downgrade scope. Replan from evidence and actual available capacity, never from a speculative workload split.

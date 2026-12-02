@@ -58,6 +58,8 @@ class GateTests(unittest.TestCase):
   with self.assertRaises(Rejected):self.accept()
  def test_independent_branch_allowed(self):
   self.a.issue={'state':'open'}
+  self.a.files += [{'filename':'report.md'},{'filename':'docs/F00-PLAN.md'}]
+  self.a.pr['changed_files']=len(self.a.files)
   self.assertIn('all 0',evaluate(self.a.pr,self.p,{},self.a))
  def test_mandatory_dependency_blocks(self):
   self.p['sequential_execution']['active_task_plan_id']='F00-V0'
@@ -67,23 +69,22 @@ class GateTests(unittest.TestCase):
   self.p['sequential_execution']['active_task_plan_id']='F00-V0'
   pr=copy.deepcopy(self.a.pr);pr.update(body='Task: #9\nPlan: F00-V0',head={'ref':'feature/9-pilot','sha':'def'},number=102)
   original=self.a
+  pr['changed_files']=3
   class Complete(API):
    def call(self,path,**kw):return {'state':'open'} if path=='/issues/9' else original.call(path,**kw)
    def pages(self,path,key=None):
-    if path=='/pulls/102/files':return [{'filename':'experiments/pilot/Main.java'}]
+    if path=='/pulls/102/files':return [{'filename':'experiments/pilot/Main.java'},{'filename':'report.md'},{'filename':'docs/F00-V0.md'}]
     if '/dependencies/' in path:return [{'number':8}]
     return original.pages(path,key)
   self.assertIn('all 1',evaluate(pr,self.p,{'8':self.r},Complete()))
- def test_native_completed_dependency_without_legacy_record(self):
+ def test_native_completed_dependency_without_acceptance_rejected(self):
   pr=copy.deepcopy(self.a.pr)
   pr.update(body='Closes #11',head={'ref':'feature/11-contract','sha':'def'},number=102)
   self.a.files=[{'filename':'.github/workflows/contract-checks.yml'}]
   self.a.dependencies=[{'number':8}]
   completed={'state':'closed','state_reason':'completed'}
   self.a.call=lambda path: {'state':'open'} if path=='/issues/11' else completed
-  self.assertIn('all 1',evaluate(pr,self.p,{},self.a))
-  completed['state_reason']='not_planned'
-  with self.assertRaisesRegex(Rejected,'Prerequisite #8 is not completed'):
+  with self.assertRaisesRegex(Rejected,'missing trusted acceptance record'):
    evaluate(pr,self.p,{},self.a)
  def test_governance_maintenance_does_not_consume_product_turn(self):
   self.a.pr.update(body=None,head={'ref':'chore/1-governance-cleanup'})
@@ -123,5 +124,18 @@ class GateTests(unittest.TestCase):
   with self.assertRaisesRegex(Rejected,'rotation index'):validate_plan(self.p)
  def test_report_scope_is_allowed_without_bypassing_governance_policy(self):
   from gate import check_paths
-  self.assertIsNone(check_paths(self.t,[{'filename':'report.md'}]))
+  self.assertIsNone(check_paths(self.t,[{'filename':p} for p in ['report.md','README.md','docs/README.md','docs/F00-PLAN.md']]))
+  with self.assertRaisesRegex(Rejected,'Out-of-task path'):
+   check_paths(self.t,[{'filename':'docs/unrelated.md'}])
+ def test_non_draft_requires_task_reports(self):
+  self.a.issue={'state':'open'}
+  with self.assertRaisesRegex(Rejected,'Missing task delivery report'):
+   evaluate(self.a.pr,self.p,{},self.a)
+  self.a.files += [{'filename':'report.md'},{'filename':'docs/F00-PLAN.md','status':'removed'}]
+  self.a.pr['changed_files']=len(self.a.files)
+  with self.assertRaisesRegex(Rejected,'docs/F00-PLAN.md'):
+   evaluate(self.a.pr,self.p,{},self.a)
+ def test_draft_can_be_incomplete(self):
+  self.a.issue={'state':'open'};self.a.pr['draft']=True
+  self.assertIn('all 0',evaluate(self.a.pr,self.p,{},self.a))
 if __name__=='__main__':unittest.main()

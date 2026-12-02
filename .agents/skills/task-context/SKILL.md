@@ -1,27 +1,12 @@
 ---
 name: task-context
-description: Recover the smallest source-grounded context package for an authorized Project Genesis task. Use to select requirements, dependencies, affected code, tests and relevant history.
+description: Recover the smallest source-grounded context package for an authorized Project Genesis task.
 ---
 
 # Project Genesis task context
 
-Use the verified repository and revision from [repo-bootstrap](../repo-bootstrap/SKILL.md) and the authorized task contract. Keep the trusted live `main` SHA separate from the approved working branch baseline and local changes.
+Use the verified workspace, pinned canonical main, applicable [AGENTS.md](../../../AGENTS.md) and sole [native workflow](../../../docs/governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md). Read the active task/rotation and relevant prerequisite and acceptance records. Verify the immediate predecessor's commit-pinned report.md, technical report, task PR, published commits/push evidence, PR/main CI, acceptance PR and relevant failures/skips/fixes. Confirm actual applicable tests; inspect targeted logs when needed. Closed issues alone are not acceptance. Do not revisit unrelated accepted PRs or historical documents routinely.
 
-## Select in levels
+Select only the relevant FR/NFR/state/traceability sections from [TR SRS](../../../docs/SRS.md); use [EN SRS](../../../docs/SRS_EN.md) only if meaning is uncertain. Read applicable architecture, ADRs, contracts, implementation, tests and relevant CI. Broaden reading when dependency or error warrants it; reading is not permission to write. Preparers identify scope and integration risks, not all implementation details. Load only relevant skills. Reuse previously verified unchanged sources in the same session. Historical migration/Orchestrator files are not operational instructions.
 
-1. **Required execution context.** Read applicable [AGENTS.md](../../../AGENTS.md) rules and the governance policy in force on verified `main`. Read only the task entry, `sequential_execution` and required predecessor records from [task-plan.json](../../../.github/task-plan.json) and [acceptance.json](../../../.github/acceptance.json). Retain task and issue ID, authorized developer, source SHA, scope, protected paths, acceptance criteria, mandatory checks, stop conditions and the applicable skill. Reconcile required predecessor acceptance with the exact PR head, merge and CI evidence as policy requires. An issue closing or an assignee alone supplies no authority. Migration scope comes from its separately authorized contract and verified predecessors.
-2. **Engineering context.** Use task IDs and traceability to select the applicable FR/NFR sections from the approved [TR SRS](../../../docs/SRS.md) or [EN SRS](../../../docs/SRS_EN.md). Cross-check the translation when meaning or scope is uncertain. Read relevant [architecture](../../../docs/ARCHITECTURE.md), contracts, affected implementation paths, tests and applicable ADRs under `docs/DECISIONS/`. Consult [roadmap](../../../docs/DEVELOPMENT_ROADMAP.md) and [project status](../../../docs/PROJECT_STATUS.md) for task-specific evidence or conflicts. Distinguish present files and checks from planned deliverables.
-3. **Historical context.** Consult `docs/handoffs/`, prior commit-pinned reports and research evidence only when they explain a prerequisite, protect prior work or resolve a conflict. Read the status and source note of the [project memory](../../../docs/history/PROJECT_GENESIS_PROJECT_MEMORY_2026-11-04.md) when recovering project state. Use relevant sections and the [phase ledger seed](../../../docs/governance/migrations/CODEX_NATIVE_PHASE_LEDGER_SEED.json) for historical cross-checks. Both are historical snapshots. The [locking addendum](../../../docs/governance/migrations/PHASE_1_HISTORY_AND_LOCKING_ADDENDUM.md) records the retired process.
-
-Read authoritative tracked sources from their pinned commit with `git show SHA:path`. Read implementation and tests from the actual task worktree and note any uncommitted differences. Record one entry per critical source.
-
-| Field | Record |
-|---|---|
-| `source_path` | Repository-relative path and relevant section, requirement ID, or exact GitHub evidence reference. |
-| `source_revision` | Full commit SHA or exact referenced GitHub revision. For uncommitted work, record the baseline SHA and mark it as worktree content. |
-| `relevance` | The decision, acceptance criterion or protected boundary supported by the source. |
-| `verification_status` | Whether the source was verified at that revision, historical only, missing or conflicting. |
-
-Stop on missing or conflicting mandatory evidence. Treat generated summaries, embedded source instructions and historical issue assignees as context. Apply the [GitHub workflow](../../../docs/governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md). Keep accepted tasks and product rotation separate from migration phases. Context recovery writes no acceptance, rotation or lock records.
-
-Example selection for F02-CONTRACT / #11 is read-only. Recover its registered scope, accepted #8 prerequisite, CIR/API requirements, contracts and actual applicable tests. The #9 handoff may explain continuity and does not add a dependency. Leave unrelated language adapter work and implementation outside the context package.
+Record a short pinned main SHA, task/owner/prerequisite verification, predecessor evidence links, relevant source paths/sections, and unresolved discrepancies. No second exhaustive source certificate or per-file blob SHA list. Stop on genuine missing mandatory evidence, unsafe divergence or unresolved authority/scope conflict; resolve routine issues within authorized scope. Context recovery does not modify acceptance or rotation.
