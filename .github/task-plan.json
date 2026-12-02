@@ -728,7 +728,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 22,
       "allowed_paths": [
         "frontend/",
@@ -787,7 +787,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 23,
       "allowed_paths": [
         "backend/refactoring/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "Yaman-A-E",
-    "active_task_plan_id": "F08-INTEGRATE",
-    "last_confirmed_task_id": "F07A-SCAN",
-    "last_confirmed_commit": "eab4867ddb4392b1609aa4892120f066fb9bcd6b",
-    "rotation_index": 2,
+    "active_owner": "ismail-cevik",
+    "active_task_plan_id": "F09-CONTEXT",
+    "last_confirmed_task_id": "F08-INTEGRATE",
+    "last_confirmed_commit": "9f0048034103061ea24b6d731d432b1c436eb291",
+    "rotation_index": 3,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "ismail-cevik",
-    "last_accepted_handoff_key": "F07A-SCAN:72aa62fb7c0a86985fa01f765511ed67ed23d0b2",
+    "next_owner_if_accepted": "tahaugurtoyran",
+    "last_accepted_handoff_key": "F08-INTEGRATE:47e540277b9a09b0f22d073793dd79ace37abe53",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-01 — F07A-SCAN #18 PR #84 merged with eight passing PR checks and seven passing main checks. Hosted tests for Gitleaks, Semgrep and OSV-Scanner passed with zero skips. Independent review was requested. No review was submitted by merge. The acceptance record advances the rotation once from index 1 to 2 and selects Yaman-A-E for F08-INTEGRATE #22 after verification of prerequisites #21, #15, #17 and #18. The GitHub issue still listed tahaugurtoyran when verified. #19 remains BLOCKED in the registry pending GPU access and acceptance evidence."
+    "note": "2026-12-02 — F08-INTEGRATE #22 PR #88 merged with nine passing PR checks and eight passing main checks. All three F08 sandbox scenarios passed without skips. The Maven Central 429 cleared on one PR rerun. Review was requested and no review was submitted by the task merge. Acceptance advances rotation once from index 2 to 3 and selects ismail-cevik for F09-CONTEXT #23 after verification of #11 and #14."
   },
   "assignment_migration": {
     "status": "PARTIAL",

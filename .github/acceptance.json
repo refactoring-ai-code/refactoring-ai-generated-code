@@ -252,6 +252,24 @@
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/43626456481",
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/43626456628"
       ]
+    },
+    "22": {
+      "pr": 88,
+      "head_sha": "47e540277b9a09b0f22d073793dd79ace37abe53",
+      "ci_sha": "9f0048034103061ea24b6d731d432b1c436eb291",
+      "evidence": [
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/22",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/88",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/47e540277b9a09b0f22d073793dd79ace37abe53/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/9f0048034103061ea24b6d731d432b1c436eb291/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/9f0048034103061ea24b6d731d432b1c436eb291/report.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/9f0048034103061ea24b6d731d432b1c436eb291/docs/F08-INTEGRATE.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46794136561/job/143163989483",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46794136815/job/143164831328",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46794136353/job/143163873012",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46794810905/job/143166161908",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46794810963/job/143166161116"
+      ]
     }
   }
 }

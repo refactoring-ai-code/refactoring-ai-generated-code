@@ -4,11 +4,11 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS and F07A-SCAN are accepted (13 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN and F08-INTEGRATE are accepted (14 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
-> [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`. The task registry assigns [F08-INTEGRATE / #22](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/22) to Alperen Enes Yaman (@Yaman-A-E).
-> **2026-12-02:** [F08-INTEGRATE #22](F08-INTEGRATE.md) delivers live issue selection on immutable V0 and server-side approval policy. Acceptance is pending. The active registry owner is @Yaman-A-E.
+> [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
+> **2026-12-02 — F08-INTEGRATE #22 accepted.** The registry assigns [F09-CONTEXT #23](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/23) to İsmail Çevik (@ismail-cevik).
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
 > The phase table and dated sections below are historical snapshots in chronological order.
@@ -523,3 +523,20 @@ upload integration checks repeated requests, missing consent and a broken
 baseline without writing a refactoring job. The [task report](../report.md)
 records the local and published evidence. The task remains assigned to
 @Yaman-A-E pending a separate acceptance record. Release remains NOT_READY.
+
+## 2026-12-02 — F08-INTEGRATE acceptance and F09-CONTEXT assignment
+
+[F08-INTEGRATE #22](F08-INTEGRATE.md) was delivered in [PR #88](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/88)
+and merged at 9f0048034103061ea24b6d731d432b1c436eb291. Nine PR checks and eight main checks passed.
+The real upload and selection scenario and the baseline refusal cases passed
+on both revisions with zero skips. The first PR backend attempt received
+HTTP 429 from Maven Central. Its single rerun passed. Independent review was
+requested, with no submission by the task merge. See the
+[pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/9f0048034103061ea24b6d731d432b1c436eb291/report.md) and
+[main sandbox results](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/46794810905/job/143166161908).
+
+The [acceptance registry](../.github/acceptance.json) records #22. Rotation
+advances once from index 2 to 3. The registry assigns
+[F09-CONTEXT #23](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/23) to İsmail Çevik (@ismail-cevik)
+after verification of native prerequisites #11 and #14. Fourteen of the
+34 tasks are accepted. Release remains NOT_READY.
