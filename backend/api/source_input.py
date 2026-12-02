@@ -217,14 +217,15 @@ def _snapshot_error(error: Exception) -> HTTPException:
     return HTTPException(503, "Source snapshot is unavailable.", headers=_NO_CACHE)
 
 
-async def _request_body(request: Request) -> bytearray:
+async def _request_body(request: Request, *, limit: int | None = None) -> bytearray:
     if request.headers.get("content-type", "").split(";", 1)[0].lower() != "application/json":
         raise HTTPException(415, "A JSON request is required.", headers=_NO_CACHE)
     if request.headers.get("content-encoding", "identity").lower() != "identity":
         raise HTTPException(415, "Unsupported request encoding.", headers=_NO_CACHE)
+    limit = MAX_BODY_BYTES if limit is None else limit
     body = bytearray()
     async for chunk in request.stream():
-        if len(body) + len(chunk) > MAX_BODY_BYTES:
+        if len(body) + len(chunk) > limit:
             raise HTTPException(413, "Upload exceeds the request size limit.", headers=_NO_CACHE)
         body.extend(chunk)
     return body
@@ -387,19 +388,29 @@ async def exchange_security_grant(request: Request) -> Response:
     if session is None:
         raise HTTPException(401, "Browser grant is invalid or expired.", headers=_NO_CACHE)
     response = Response(status_code=204, headers=_NO_CACHE)
-    response.set_cookie(
-        _BROWSER_COOKIE, session, max_age=SESSION_SECONDS, httponly=True, secure=secure,
-        samesite="strict", path="/api/versions/",
-    )
+    for path in ("/api/versions/", "/api/analyses/"):
+        response.set_cookie(
+            _BROWSER_COOKIE, session, max_age=SESSION_SECONDS, httponly=True, secure=secure,
+            samesite="strict", path=path,
+        )
     return response
 
 
-def _scan_identity(request: Request) -> tuple[InputService, str]:
+def _scan_identity(
+    request: Request, *, browser_read: bool = False,
+) -> tuple[InputService, str]:
     _secure_transport(request)
     if request.headers.getlist("Authorization"):
         return _identity(request)
     service = _service(request)
-    _same_origin(request)
+    if browser_read:
+        # This header requires a CORS preflight from a cross-origin page.
+        if request.headers.getlist("X-Genesis-Explorer") != ["1"]:
+            raise HTTPException(403, "Browser origin did not verify.", headers=_NO_CACHE)
+        if request.headers.getlist("Origin"):
+            _same_origin(request)
+    else:
+        _same_origin(request)
     token = request.cookies.get(_BROWSER_COOKIE)
     actor = (
         service.browser_sessions.actor(token) if token and _TEMP_TOKEN.fullmatch(token) else None

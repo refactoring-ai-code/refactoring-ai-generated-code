@@ -1,0 +1,190 @@
+"""Trusted operator command for source-bound Java pilot findings and baseline evidence."""
+
+import argparse
+import json
+import sys
+from hashlib import sha256
+from pathlib import Path
+from uuid import uuid4
+
+from sqlalchemy.exc import SQLAlchemyError
+
+from backend.analyzers.security.snapshot import snapshot_scope
+from backend.api.issue_selection import PILOT_SUITE_SHA256, IssueSelections
+from backend.app.config import Settings
+from backend.core.schemas.models import ContractBundle, Evidence, Finding, TestSuite
+from backend.core.schemas.validation import check, validate_bundle
+from backend.core.workflow import Mutation, State, Workflow
+from backend.language_adapters.analysis import SnapshotIntegrityError, analyze_version
+from backend.storage.database import state_engine
+from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
+from backend.validation.sandbox.docker import DockerSandbox
+from backend.validation.sandbox.service import FrozenTests, SandboxOutcome, SandboxWorker
+from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM
+
+_SEAL = Path(__file__).resolve().parents[2] / "tests/validation/characterization"
+
+
+def _pilot_inputs(seal_directory: Path) -> tuple[FrozenTests, bytes]:
+    manifest = (seal_directory / "frozen-suite.json").read_bytes()
+    characterization = (seal_directory / "InventoryCharacterizationTest.java").read_bytes()
+    if sha256(manifest).hexdigest() != PILOT_SUITE_SHA256:
+        raise SnapshotCorrupt("The Java pilot suite seal differs from the accepted record.")
+    suite = TestSuite(
+        id=f"suite:{PILOT_SUITE_SHA256}",
+        sha256=PILOT_SUITE_SHA256,
+        case_ids=json.loads(manifest)["case_ids"],
+    )
+    return FrozenTests(suite, manifest), characterization
+
+
+def _gate_bundle(
+    quality: ContractBundle,
+    baseline: SandboxOutcome,
+) -> ContractBundle:
+    """Expose finding metadata, source identities and closed evidence references."""
+    findings = [record for record in quality.records if isinstance(record, Finding)]
+    evidence_ids = {identifier for finding in findings for identifier in finding.evidence_ids}
+    evidence = [
+        record
+        for record in quality.records
+        if isinstance(record, Evidence)
+        and (record.id in evidence_ids or record.tool.tool_id in {"pmd", "cpd"})
+    ]
+    location_ids = {
+        identifier for record in [*findings, *evidence] for identifier in record.location_ids
+    }
+    artifact_ids = {record.artifact_id for record in evidence}
+    records = [
+        *findings,
+        *evidence,
+        *(record for record in quality.records if record.id in location_ids),
+    ]
+    artifacts = [artifact for artifact in quality.artifacts if artifact.id in artifact_ids]
+    baseline_bundle = baseline.evidence
+    if baseline_bundle is not None:
+        check(baseline_bundle.scope == quality.scope, "SCOPE_MISMATCH", "scope")
+        records.extend(baseline_bundle.records)
+        artifacts.extend(baseline_bundle.artifacts)
+    if not records:
+        # Keep the adapter's explicit incomplete-capability records if there was no output.
+        return quality
+
+    return validate_bundle(
+        quality.model_copy(
+            update={
+                "files": [
+                    file.model_copy(
+                        update={"frozen": True, "protected_test": file.path == FIXED_TEST}
+                    )
+                    if file.path in {FIXED_TEST, POM}
+                    else file
+                    for file in quality.files
+                ],
+                "artifacts": artifacts,
+                "records": records,
+                "test_suites": baseline_bundle.test_suites if baseline_bundle else [],
+            }
+        )
+    )
+
+
+def run_analysis(
+    snapshots: SourceSnapshots,
+    actor: str,
+    version_id: str,
+    runtime: DockerSandbox,
+    consent_version: str,
+    *,
+    seal_directory: Path = _SEAL,
+) -> tuple[str, State]:
+    """Build one analysis from an authenticated owner's V0 and the accepted suite."""
+    frozen, characterization = _pilot_inputs(seal_directory)
+    description = snapshots.describe(actor, version_id)
+    with snapshots.engine.begin() as db:
+        db.exec_driver_sql("BEGIN")
+        _, sources = snapshots.verify_files(db, actor, version_id)
+    scope = snapshot_scope(description, sources)
+    workflow = Workflow(snapshots.engine)
+    mutation = Mutation(actor, f"analysis-{uuid4().hex}")
+    workflow.create_run(scope, mutation)
+    for source, target in (
+        (State.UPLOADED, State.BASELINE_CREATED),
+        (State.BASELINE_CREATED, State.LANGUAGE_ROUTED),
+        (State.LANGUAGE_ROUTED, State.ANALYZING),
+    ):
+        workflow.transition(scope.run_id, source, target, Mutation(actor, uuid4().hex))
+
+    try:
+        quality = analyze_version(snapshots, actor, version_id, scope)
+        if quality.bundle is None:
+            workflow.transition(
+                scope.run_id,
+                State.ANALYZING,
+                State.UNVERIFIED,
+                Mutation(actor, uuid4().hex),
+            )
+            return scope.analysis_id, State.UNVERIFIED
+        baseline = SandboxWorker(snapshots, runtime, consent_version).execute(
+            actor_id=actor,
+            scope=scope,
+            operation="test",
+            argv=(),
+            java_pilot=True,
+            frozen=frozen,
+            characterization=characterization,
+        )
+        bundle = _gate_bundle(quality.bundle, baseline)
+        state = IssueSelections(snapshots).publish(actor, bundle, baseline.receipt, frozen.manifest)
+        return scope.analysis_id, state
+    except (
+        OSError,
+        ValueError,
+        SnapshotCorrupt,
+        SnapshotUnavailable,
+        SnapshotIntegrityError,
+        SQLAlchemyError,
+    ):
+        workflow.transition(
+            scope.run_id,
+            State.ANALYZING,
+            State.UNVERIFIED,
+            Mutation(actor, uuid4().hex),
+        )
+        raise
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("actor_id", help="Actor that owns the uploaded snapshot")
+    parser.add_argument("version_id", help="The version: ID returned by authenticated upload")
+    parser.add_argument("--sandbox-image", required=True, help="Accepted local Docker image ID")
+    parser.add_argument("--consent-version", required=True, help="Current dynamic consent version")
+    args = parser.parse_args()
+    engine = state_engine(Settings.from_environment().database_path)
+    try:
+        analysis_id, state = run_analysis(
+            SourceSnapshots(engine),
+            args.actor_id,
+            args.version_id,
+            DockerSandbox(args.sandbox_image),
+            args.consent_version,
+        )
+    except (
+        OSError,
+        ValueError,
+        SnapshotCorrupt,
+        SnapshotUnavailable,
+        SnapshotIntegrityError,
+        SQLAlchemyError,
+    ):
+        print("Issue analysis could not be completed.", file=sys.stderr)
+        return 2
+    finally:
+        engine.dispose()
+    print(json.dumps({"analysis_id": analysis_id, "state": state}))
+    return 0 if state == State.AWAITING_ISSUE_SELECTION else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

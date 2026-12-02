@@ -191,6 +191,43 @@ def _apply_transition(
     )
 
 
+def record_gate_approval(
+    connection: Connection,
+    run_id: str,
+    gate: Gate,
+    approval_id: str,
+    fingerprint: str,
+    mutation: Mutation,
+) -> None:
+    """Record a gate in the caller's transaction, including its state and audit effect."""
+    _validate_id(approval_id, "approval")
+    _validate_hash(fingerprint)
+    if not isinstance(gate, Gate):
+        raise InvalidCommand("Unknown approval gate.")
+    expected, target = _APPROVAL_TRANSITIONS[gate]
+    now = utc_now()
+    source = _run_state(connection, run_id)
+    _record_mutation(connection, mutation, gate.value, run_id, now)
+    if source != expected:
+        raise InvalidTransition("The run is not awaiting this approval.")
+    result = connection.execute(
+        insert(approvals)
+        .values(
+            id=approval_id,
+            run_id=run_id,
+            gate=gate,
+            fingerprint=fingerprint,
+            actor_id=mutation.actor_id,
+            created_at=now,
+        )
+        .on_conflict_do_nothing()
+    )
+    if result.rowcount != 1:
+        raise RecordConflict("Approval already exists.")
+    _apply_transition(connection, run_id, source, target, mutation.actor_id, now)
+    Workflow._supersede_pending(connection, run_id, now)
+
+
 class Workflow:
     """Transaction boundary for metadata writes. Callers supply authorized inputs."""
 
@@ -291,33 +328,8 @@ class Workflow:
         fingerprint: str,
         mutation: Mutation,
     ) -> None:
-        _validate_id(approval_id, "approval")
-        _validate_hash(fingerprint)
-        if not isinstance(gate, Gate):
-            raise InvalidCommand("Unknown approval gate.")
-        expected, target = _APPROVAL_TRANSITIONS[gate]
         with state_write(self.engine) as connection:
-            now = utc_now()
-            source = _run_state(connection, run_id)
-            _record_mutation(connection, mutation, gate.value, run_id, now)
-            if source != expected:
-                raise InvalidTransition("The run is not awaiting this approval.")
-            result = connection.execute(
-                insert(approvals)
-                .values(
-                    id=approval_id,
-                    run_id=run_id,
-                    gate=gate,
-                    fingerprint=fingerprint,
-                    actor_id=mutation.actor_id,
-                    created_at=now,
-                )
-                .on_conflict_do_nothing()
-            )
-            if result.rowcount != 1:
-                raise RecordConflict("Approval already exists.")
-            _apply_transition(connection, run_id, source, target, mutation.actor_id, now)
-            self._supersede_pending(connection, run_id, now)
+            record_gate_approval(connection, run_id, gate, approval_id, fingerprint, mutation)
 
     def record_attempt(self, run_id: str, attempt_id: str, mutation: Mutation) -> None:
         _validate_id(attempt_id, "attempt")

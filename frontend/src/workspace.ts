@@ -9,6 +9,7 @@ import { sourceRange, type SourceRange } from "./coordinates";
 
 export type ResultEnvelope = UIContracts["result"];
 export type Bundle = ResultEnvelope["data"];
+export type IssueSelection = UIContracts["selection"];
 export type Record = Bundle["records"][number];
 export type Finding = Extract<Record, { kind: "Finding" }>;
 export type Location = Extract<Record, { kind: "SourceLocation" }>;
@@ -48,6 +49,8 @@ export interface Workspace {
   bundle: Bundle;
   findings: Finding[];
   baselineReady: boolean;
+  passingTestIds: string[];
+  live?: { actor: string; saved: IssueSelection | null };
   views: Map<string, SourceView>;
   unavailable: Map<string, string>;
 }
@@ -62,7 +65,7 @@ function current(record: Record, bundle: Bundle) {
     record.subject_sha256 === bundle.scope.baseline_sha256
   );
 }
-function independentEvidence(ids: string[], bundle: Bundle) {
+function independentEvidence(ids: string[], bundle: Bundle, ownerQuality = false) {
   return ids.some((id) =>
     bundle.records.some(
       (record) =>
@@ -71,11 +74,13 @@ function independentEvidence(ids: string[], bundle: Bundle) {
         current(record, bundle) &&
         record.verification === "VERIFIED" &&
         record.producer_kind !== "LLM" &&
-        ["MASKED", "NO_SENSITIVE_CONTENT"].includes(record.redaction) &&
+        (["MASKED", "NO_SENSITIVE_CONTENT"].includes(record.redaction) ||
+          (ownerQuality && record.redaction === "UNREVIEWED" &&
+            ["pmd", "cpd"].includes(record.tool.tool_id))) &&
         bundle.artifacts.some(
           (artifact) =>
             artifact.id === record.artifact_id &&
-            ["MASKED", "NO_SENSITIVE_CONTENT"].includes(artifact.redaction),
+            record.redaction === artifact.redaction,
         ),
     ),
   );
@@ -88,19 +93,19 @@ export async function fileHash(source: string) {
   ).join("");
 }
 
-/** Only fixture envelopes are accepted here. This is deliberately not a live API client. */
+export function readResult(payload: unknown, mode: Bundle["mode"]): ResultEnvelope {
+  if (!validateResult(payload) || payload.data.mode !== mode || payload.next_cursor !== null) {
+    throw new FixtureError("INVALID_CONTRACT");
+  }
+  return payload;
+}
+
 export async function buildWorkspace(
   payload: unknown,
   sources = fixtureSources,
+  mode: Bundle["mode"] = "FIXTURE",
 ): Promise<Workspace> {
-  if (
-    !validateResult(payload) ||
-    payload.data.mode !== "FIXTURE" ||
-    payload.next_cursor !== null
-  ) {
-    throw new FixtureError("INVALID_CONTRACT");
-  }
-  const bundle = payload.data;
+  const bundle = readResult(payload, mode).data;
   const allIds = [
     ...bundle.records,
     ...bundle.files,
@@ -169,7 +174,7 @@ export async function buildWorkspace(
       );
     }
   }
-  const baselineReady = bundle.records.some((record) => {
+  const passingTests = bundle.records.filter((record) => {
     if (record.kind !== "TestResult" || !current(record, bundle)) return false;
     const suite = bundle.test_suites.find(
       (item) =>
@@ -191,7 +196,8 @@ export async function buildWorkspace(
   return {
     bundle,
     findings: bundle.records.filter((r): r is Finding => r.kind === "Finding"),
-    baselineReady,
+    baselineReady: passingTests.length > 0,
+    passingTestIds: passingTests.map((test) => test.id).sort(),
     views,
     unavailable,
   };
@@ -212,7 +218,7 @@ export function selectionBlocker(
     return "A verified, passing baseline is required.";
   if (!current(finding, workspace.bundle))
     return "Finding belongs to a different source snapshot.";
-  if (!independentEvidence(finding.evidence_ids, workspace.bundle))
+  if (!independentEvidence(finding.evidence_ids, workspace.bundle, !!workspace.live))
     return "Independent verified evidence is unavailable.";
   if (
     finding.category === "DUPLICATION" &&
