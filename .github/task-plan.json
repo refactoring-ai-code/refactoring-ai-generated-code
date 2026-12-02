@@ -595,7 +595,7 @@
       ],
       "kind": "research",
       "priority": "P0",
-      "actual_status": "BLOCKED",
+      "actual_status": "NOT STARTED",
       "issue_number": 19,
       "allowed_paths": [
         "docs/DECISIONS/",
@@ -874,7 +874,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "BLOCKED",
+      "actual_status": "NOT STARTED",
       "issue_number": 25,
       "allowed_paths": [
         "backend/refactoring/",
