@@ -595,7 +595,7 @@
       ],
       "kind": "research",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 19,
       "allowed_paths": [
         "docs/DECISIONS/",
@@ -636,7 +636,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 20,
       "allowed_paths": [
         "backend/analyzers/local_llm/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "tahaugurtoyran",
-    "active_task_plan_id": "F07B-PILOT",
-    "last_confirmed_task_id": "F09-CONTEXT",
-    "last_confirmed_commit": "12c892c868344cf48f8d65be1c95f561ca457d46",
-    "rotation_index": 4,
+    "active_owner": "cakarburkayy",
+    "active_task_plan_id": "F07B-LOCAL",
+    "last_confirmed_task_id": "F07B-PILOT",
+    "last_confirmed_commit": "0db12f6081c0e7ec007edd324290608038ea118b",
+    "rotation_index": 0,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "cakarburkayy",
-    "last_accepted_handoff_key": "F09-CONTEXT:a866c28787b859507dc6a52e9c06acc75755d884",
+    "next_owner_if_accepted": "caferkilinc",
+    "last_accepted_handoff_key": "F07B-PILOT:bf61997924c0033c5467ab67e2fdc59740f95db4",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-03 — F09-CONTEXT #23 PR #91 merged with six passing product and repository checks on the PR and six on main, including 17 F09 tests on each revision. The original dependency audit failed at startup. GitHub recovery run 47164985674 verified the exact merge and both native prerequisites. Review was requested and no review was submitted before task merge. Rotation advances once from index 3 to 4 for tahaugurtoyran and F07B-PILOT #19 after verification of #8."
+    "note": "2026-12-03 — F07B-PILOT #19 PR #94 merged with passing task checks and main CI. Review was requested and no review was submitted before merge. The developer approved archived RX 9070 XT results for this pilot as an explicit exception. Live measurement remains NOT_RUN. Rotation advances once from index 4 to 0 for cakarburkayy and F07B-LOCAL #20 after verification of native prerequisites #19 and #18."
   },
   "assignment_migration": {
     "status": "PARTIAL",

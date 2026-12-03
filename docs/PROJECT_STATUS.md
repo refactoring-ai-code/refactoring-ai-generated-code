@@ -4,13 +4,13 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE and F09-CONTEXT are accepted (15 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT and F07B-PILOT are accepted (16 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
 > **2026-12-02 — [F08-INTEGRATE #22](F08-INTEGRATE.md) accepted.**
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
-> **2026-12-03 — [F07B-PILOT archived evidence review](F07B-PILOT.md).** The model and runtime identities and the archived 8K and 16K results are documented. Live pilot verification and acceptance remain pending.
+> **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-02 resource update:** [Local AI/Groq readiness evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) resolved the resource-only blocks for #19 and #25. #19 is now assigned and #25 remains NOT STARTED. #20 awaits #19 acceptance and #25 awaits #24. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) is planned for #20.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
@@ -586,3 +586,21 @@ GGUF and llama.cpp identities and links the
 8K and 16K loading, memory and latency evidence. The task owner requested use of
 existing evidence only. Live target verification and pilot acceptance remain
 pending. F07B-PILOT remains the active assigned task.
+
+## 2026-12-03 — F07B-PILOT acceptance and F07B-LOCAL assignment
+
+[Task PR #94](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/94) merged at `0db12f6081c0e7ec007edd324290608038ea118b` from head `bf61997924c0033c5467ab67e2fdc59740f95db4`. The
+[PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/bf61997924c0033c5467ab67e2fdc59740f95db4/checks) and [main CI](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/0db12f6081c0e7ec007edd324290608038ea118b/checks)
+passed, including the original task dependency audit on the PR head. Review was
+requested and no review was submitted before merge.
+
+The [acceptance registry](../.github/acceptance.json) records the developer-approved
+exception for [#19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19). Taha Uğur Toyran approved the existing
+2026-12-02 Windows/Vulkan RX 9070 XT loading, 8K and 16K memory and latency
+evidence for this pilot. Live measurement remains NOT_RUN. Current device access,
+local binaries, exact timeout thresholds and peak process RAM were not established
+by this review. The exception is limited to #19.
+
+After [native prerequisites #18 and #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) were verified, rotation
+advanced once from index 4 to 0. The registry assigns F07B-LOCAL #20 to Burkay
+Çakar (@cakarburkayy). Sixteen of 34 tasks are accepted. Release remains NOT_READY.
