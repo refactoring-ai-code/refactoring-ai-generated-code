@@ -1,8 +1,22 @@
 name: Task dependency audit
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Merged task PR number
+        type: string
+        required: true
+      head_sha:
+        description: Final task PR head SHA
+        type: string
+        required: true
+      merge_sha:
+        description: Actual task merge SHA on main
+        type: string
+        required: true
 permissions:
   contents: read
   issues: read
@@ -10,15 +24,15 @@ permissions:
   checks: read
 jobs:
   task-dependency-audit:
-    if: github.event.pull_request.state == 'open'
+    if: github.event_name == 'pull_request' && github.event.pull_request.state == 'open'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      # Refresh trusted main on reruns; never checkout or execute PR head code.
+      # Only execute the trusted main base recorded by GitHub for this event.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ${{ github.repository }}
-          ref: main
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Audit registered task scope and GitHub prerequisites
         env:
@@ -26,3 +40,22 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/governance/gate.py --pr "$PR_NUMBER" --expected-head "$EXPECTED_HEAD" --policy-sha "$(git rev-parse HEAD)"
+
+  merged-task-dependency-audit:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Recover evidence for an exact task merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr }}
+          EXPECTED_HEAD: ${{ inputs.head_sha }}
+          EXPECTED_MERGE: ${{ inputs.merge_sha }}
+        run: |
+          python3 scripts/governance/gate.py --pr "$PR_NUMBER" --expected-head "$EXPECTED_HEAD" \
+            --merged-sha "$EXPECTED_MERGE" --policy-sha "$(git rev-parse HEAD)"

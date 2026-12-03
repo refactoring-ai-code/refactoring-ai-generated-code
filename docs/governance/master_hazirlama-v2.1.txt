@@ -1,0 +1,22 @@
+PROJECT GENESIS — KESİLEN DEVİR İŞLEMİNİ SÜRDÜR
+Native v3.2 | Repo ID 1391020028 | main
+
+Bu TXT, görev PR’ı merge edilmiş ve devir adımı yarıda kalmışsa kullanılır.
+Yürürlükteki AGENTS.md ve Native v3.2 §4–5’i uygula. Başlangıç yetkisi devri
+kapsıyorsa kullan. Önceden verilen açık yetkiyi tekrar isteme. Kapanış yetkisi
+bulunmuyorsa commit/push, kabul PR’ı ve merge, tamamlanan issue’yu kapatma,
+sıradaki uygun issue’yu atama ve master prompt hazırlama için tek onay al.
+
+1. Güncel main’i doğrula. Görev PR’ı numarası, son head, gerçek merge, görev
+   raporları, çalıştırılmış testler, uygulanabilir GitHub kontrolleri ve review
+   durumunu aynı revizyonlara bağla. Onay ancak yürürlükteki kural gerektiriyorsa
+   koşuldur. Var olmayan incelemeyi kayda geçirme.
+2. Merge edilmiş PR’ın orijinal dependency audit sonucu yoksa güvenilen main
+   üzerinden Task dependency audit workflow’unu PR numarası, PR head ve merge
+   SHA ile çalıştır. Gerçek merged-task-dependency-audit sonucunu kaydet.
+   Diğer uygulanabilir kontrol veya eksik raporlar için aynı protokol geçerlidir.
+3. Ayrı kabul PR’ı yoksa kendin aç. Varsa onu kullan. Gerekli kontrolleri ve
+   merge başlığını doğrula, merge et ve gerçek main CI’ını bekle. Aynı görev
+   head’i main’de zaten kabul edilmişse rotasyonu bir daha ilerletme.
+4. Kapanışı ve yeni issue atamasını GitHub’da tamamla. Güncel kayıtla eşleştir.
+   Sıradaki geliştirici için tek Türkçe master prompt üret ve dur.

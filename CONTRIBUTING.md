@@ -5,9 +5,9 @@
 2. Work from a feature branch. Use an issue-numbered branch for registered product
    tasks so the dependency audit can identify the issue.
 3. Open a GitHub PR with the issue link, acceptance evidence and actual test results.
-   Link an issue for automatic closure when the change completes its criteria.
-4. Merge through GitHub once applicable CI and required reviews pass. Verify the
-   merge and the issue state in GitHub.
+   For product tasks use an issue link. Close the completed issue after the separate acceptance PR passes.
+4. Merge through GitHub once applicable CI and required reviews pass. Verify main CI.
+   With full task authorization, continue through acceptance, issue assignment and the next prompt.
 
 Preserve the immutable V0, frozen tests, task graph and historical acceptance
 records. Use [security guidance](SECURITY.md) and the [team workflow](docs/TEAM_WORKFLOW.md)

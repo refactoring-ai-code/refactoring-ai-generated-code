@@ -1,5 +1,6 @@
 """Fail-closed prerequisite verification using policy checked out from trusted base."""
 import argparse
+import base64
 import json
 import re
 import math
@@ -133,14 +134,14 @@ def required_checks(task, files):
         names.add('contract-checks')
     return names
 
-def successful_checks(task, pr, files, api, ci_sha=None):
+def successful_checks(task, pr, files, api, ci_sha=None, *, extra_checks=()):
     sha = ci_sha or pr['head']['sha']
     allowed = {pr['head']['sha']}
     if pr.get('merged_at') and pr.get('merge_commit_sha'):
         allowed.add(pr['merge_commit_sha'])
     require(sha in allowed, 'CI revision is unrelated to the accepted PR')
     checks = api.pages(f'/commits/{sha}/check-runs?filter=latest', key='check_runs')
-    for name in required_checks(task, files):
+    for name in sorted(required_checks(task, files) | set(extra_checks)):
         selected = [c for c in checks if c['name'] == name and c.get('app', {}).get('slug') == 'github-actions']
         require(selected and all(c['status'] == 'completed' and c['conclusion'] == 'success'
                                  for c in selected), 'Missing/failed GitHub Actions check: ' + name)
@@ -178,13 +179,14 @@ def check_dependencies(task, ids, accepted, api, plan):
         verify_acceptance(dep, accepted[str(number)], api, plan)
     return len(expected)
 
-def evaluate(pr, plan, accepted, api):
+def evaluate(pr, plan, accepted, api, *, merged_ci=False):
     ids = validate_plan(plan)
     require(pr['base']['repo']['full_name'] == plan['repository'] and pr['base']['ref'] == 'main',
             'Wrong integration target')
     number = branch_issue(pr)
     task = next((entry for entry in ids.values() if entry['issue_number'] == number), None)
     if task is None or task['plan_id'] == 'F01-GOV':
+        require(not merged_ci, 'Recovery requires a registered product task')
         return 'No registered product task to audit'
     linked_task(pr, plan)
     issue = api.call(f"/issues/{number}")
@@ -197,6 +199,10 @@ def evaluate(pr, plan, accepted, api):
         delivered = {item['filename'] for item in files if item.get('status') != 'removed'}
         for path in ('report.md', f"docs/{task['plan_id']}.md"):
             require(path in delivered, 'Missing task delivery report in PR: ' + path)
+    if merged_ci:
+        # Record both sides of the actual merge. The dependency audit itself is this run.
+        for sha in (pr['head']['sha'], pr['merge_commit_sha']):
+            successful_checks(task, pr, files, api, sha, extra_checks=('pilot-checks',))
     return f"{task['plan_id']}: all {count} mandatory prerequisites completed"
 
 def same_revision(pr, expected_head=None, policy_sha=None):
@@ -205,10 +211,37 @@ def same_revision(pr, expected_head=None, policy_sha=None):
     if policy_sha:
         require(pr['base']['sha'] == policy_sha, 'Trusted main moved; rerun against current main')
 
+def verify_merged_revision(pr, head, merge, policy_sha, api):
+    """Authenticate the original task PR and its merge on the trusted main history."""
+    require(all(isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha)
+                for sha in (head, merge, policy_sha)), 'Recovery requires full head and merge SHAs')
+    require(pr['state'] == 'closed' and pr.get('merged_at')
+            and pr.get('merge_commit_sha') == merge, 'PR is not merged at the requested SHA')
+    same_revision(pr, head)
+    base = pr['base']['sha']
+    require(re.fullmatch(r'[0-9a-f]{40}', base) and pr['base']['ref'] == 'main'
+            and pr['base']['repo']['full_name'] == api.repo, 'Wrong historical base')
+    commit = api.call(f'/git/commits/{merge}')
+    require([parent['sha'] for parent in commit['parents']] == [base, head],
+            'Merge parents differ from original base and head')
+    comparison = api.call(f'/compare/{merge}...{policy_sha}')
+    require(comparison['status'] in ('identical', 'ahead')
+            and comparison['merge_base_commit']['sha'] == merge,
+            'Task merge is outside current main history')
+    return base
+
+
+def historical_json(api, path, base):
+    file = api.call(f'/contents/{path}?ref={base}')
+    require(file.get('encoding') == 'base64', 'Historical registry content unavailable')
+    return json.loads(base64.b64decode(''.join(file['content'].split()), validate=True))
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Read-only PR dependency and scope audit')
+    parser = argparse.ArgumentParser(description='Read-only pull request dependency and scope audit')
     parser.add_argument('--pr', required=True, type=int)
     parser.add_argument('--expected-head')
+    parser.add_argument('--merged-sha', help='Audit an already merged task at this exact SHA')
     parser.add_argument('--policy-sha', required=True)
     args = parser.parse_args()
     try:
@@ -217,14 +250,26 @@ def main():
             return api.call('/git/ref/heads/main')['object']['sha']
         require(current_main() == args.policy_sha, 'Trusted main moved; rerun against current main')
         pr = api.call(f'/pulls/{args.pr}')
-        same_revision(pr, args.expected_head, args.policy_sha)
-        plan = json.loads(Path('.github/task-plan.json').read_text(encoding='utf-8'))
+        if args.merged_sha:
+            base = verify_merged_revision(
+                pr, args.expected_head, args.merged_sha, args.policy_sha, api)
+            plan = historical_json(api, '.github/task-plan.json', base)
+            accepted = historical_json(api, '.github/acceptance.json', base)['accepted']
+        else:
+            same_revision(pr, args.expected_head, args.policy_sha)
+            plan = json.loads(Path('.github/task-plan.json').read_text(encoding='utf-8'))
+            accepted = json.loads(Path('.github/acceptance.json').read_text(encoding='utf-8'))['accepted']
         plan = effective_plan(plan, api, api.repo)
-        accepted = json.loads(Path('.github/acceptance.json').read_text(encoding='utf-8'))['accepted']
-        result = evaluate(pr, plan, accepted, api)
-        same_revision(api.call(f'/pulls/{args.pr}'), pr['head']['sha'], args.policy_sha)
+        result = evaluate(pr, plan, accepted, api, merged_ci=bool(args.merged_sha))
+        final = api.call(f'/pulls/{args.pr}')
+        same_revision(final, pr['head']['sha'], pr['base']['sha'])
+        if args.merged_sha:
+            require(final.get('merge_commit_sha') == args.merged_sha, 'Task merge changed')
         require(current_main() == args.policy_sha, 'Trusted main moved during audit')
         print(result)
+        if args.merged_sha:
+            print(f'PR #{args.pr}, base {base}, head {args.expected_head}, '
+                  f'merge {args.merged_sha}, trusted main {args.policy_sha}')
     except (Rejected, RuntimeError, KeyError, TypeError, ValueError, OSError) as exc:
         raise SystemExit('TASK DEPENDENCY AUDIT: ' + str(exc)) from None
 

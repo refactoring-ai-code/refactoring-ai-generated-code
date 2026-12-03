@@ -6,7 +6,8 @@
       { "context": "governance-tests", "app_id": 15368 },
       { "context": "documentation-checks", "app_id": 15368 },
       { "context": "security-checks", "app_id": 15368 },
-      { "context": "pilot-checks", "app_id": 15368 }
+      { "context": "pilot-checks", "app_id": 15368 },
+      { "context": "task-dependency-audit", "app_id": 15368 }
     ]
   },
   "enforce_admins": true,

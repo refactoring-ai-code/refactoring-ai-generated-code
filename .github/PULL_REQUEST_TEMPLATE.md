@@ -1,7 +1,6 @@
 ## Issue and scope
 
-Link the GitHub issue if applicable. Use a closing keyword when this PR completes
-the issue. Describe the change and the relevant acceptance criteria.
+Link the GitHub issue and describe the change and acceptance criteria. For product work, close the issue after its separate acceptance PR is verified.
 
 ## Verification
 
