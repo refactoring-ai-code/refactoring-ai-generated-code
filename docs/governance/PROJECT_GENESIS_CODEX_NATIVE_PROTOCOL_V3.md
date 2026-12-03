@@ -46,7 +46,9 @@ base/head/merge in its output. It checks the original base registry, scope,
 prerequisites, merge ancestry, and the required task and pilot checks on the
 head and merge. Keep the original run result and the recovery run URL in the
 acceptance evidence. The recovery is for an already merged PR. For an open PR,
-use the regular task-dependency-audit check required by merge policy. Continue
+use the regular task-dependency-audit check required by merge policy. This job
+runs read-only on the exact main base supplied by GitHub and runs only that
+base's audit code. Continue
 to verify every other applicable hosted check and the delivery reports.
 
 

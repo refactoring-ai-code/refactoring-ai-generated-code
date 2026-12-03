@@ -1,6 +1,6 @@
 name: Task dependency audit
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_dispatch:
@@ -24,15 +24,15 @@ permissions:
   checks: read
 jobs:
   task-dependency-audit:
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.state == 'open'
+    if: github.event_name == 'pull_request' && github.event.pull_request.state == 'open'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      # Refresh trusted main on reruns; never checkout or execute PR head code.
+      # Only execute the trusted main base recorded by GitHub for this event.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ${{ github.repository }}
-          ref: main
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Audit registered task scope and GitHub prerequisites
         env:
