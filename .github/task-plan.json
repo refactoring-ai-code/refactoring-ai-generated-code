@@ -595,7 +595,7 @@
       ],
       "kind": "research",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 19,
       "allowed_paths": [
         "docs/DECISIONS/",
@@ -787,7 +787,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 23,
       "allowed_paths": [
         "backend/refactoring/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "ismail-cevik",
-    "active_task_plan_id": "F09-CONTEXT",
-    "last_confirmed_task_id": "F08-INTEGRATE",
-    "last_confirmed_commit": "9f0048034103061ea24b6d731d432b1c436eb291",
-    "rotation_index": 3,
+    "active_owner": "tahaugurtoyran",
+    "active_task_plan_id": "F07B-PILOT",
+    "last_confirmed_task_id": "F09-CONTEXT",
+    "last_confirmed_commit": "12c892c868344cf48f8d65be1c95f561ca457d46",
+    "rotation_index": 4,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "tahaugurtoyran",
-    "last_accepted_handoff_key": "F08-INTEGRATE:47e540277b9a09b0f22d073793dd79ace37abe53",
+    "next_owner_if_accepted": "cakarburkayy",
+    "last_accepted_handoff_key": "F09-CONTEXT:a866c28787b859507dc6a52e9c06acc75755d884",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-02 — F08-INTEGRATE #22 PR #88 merged with nine passing PR checks and eight passing main checks. All three F08 sandbox scenarios passed without skips. The Maven Central 429 cleared on one PR rerun. Review was requested and no review was submitted by the task merge. Acceptance advances rotation once from index 2 to 3 and selects ismail-cevik for F09-CONTEXT #23 after verification of #11 and #14."
+    "note": "2026-12-03 — F09-CONTEXT #23 PR #91 merged with six passing product and repository checks on the PR and six on main, including 17 F09 tests on each revision. The original dependency audit failed at startup. GitHub recovery run 47164985674 verified the exact merge and both native prerequisites. Review was requested and no review was submitted before task merge. Rotation advances once from index 3 to 4 for tahaugurtoyran and F07B-PILOT #19 after verification of #8."
   },
   "assignment_migration": {
     "status": "PARTIAL",
