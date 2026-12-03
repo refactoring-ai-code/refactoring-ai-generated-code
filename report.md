@@ -60,7 +60,7 @@ two pytest suites, along with both named governance errors. The baseline had
 while reproducing the same eight pre-existing failures or errors across all suites.
 
 Windows Application Control blocked execution of both utilities needed to start
-the local Ubuntu test machine. The required Ubuntu run remains pending.
+the local Ubuntu test machine. The required Ubuntu run is tracked on [task PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91).
 `LOCAL_VERIFIED` is blocked on the broader checks in the supported environment.
 `HOSTED_VERIFIED` is pending the task PR checks.
 `HANDOFF_ACCEPTED` is pending the separate acceptance process. Taha Uğur Toyran

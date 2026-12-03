@@ -73,7 +73,7 @@ uv run --project backend --locked python -m pytest -c backend/pyproject.toml \
 The fixture counter verifies routing and budget behavior deterministically. The
 real Java helper test checks overload selection, source caller resolution and
 the retained external call. See the [delivery report](../report.md) for local
-results, limitations and the pending GitHub review.
+results and limitations. [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91) tracks GitHub review and CI.
 
 The SQLite cases exercise actual F08 persistence and the F09 Gate 1 read adapter
 with deterministic seal-shaped sandbox evidence. They cover owner isolation,
