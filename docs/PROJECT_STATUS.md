@@ -10,6 +10,7 @@
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
 > **2026-12-02 — [F08-INTEGRATE #22](F08-INTEGRATE.md) accepted.**
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
+> **2026-12-03 — [F07B-PILOT archived evidence review](F07B-PILOT.md).** The model and runtime identities and the archived 8K and 16K results are documented. Live pilot verification and acceptance remain pending.
 > **2026-12-02 resource update:** [Local AI/Groq readiness evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) resolved the resource-only blocks for #19 and #25. #19 is now assigned and #25 remains NOT STARTED. #20 awaits #19 acceptance and #25 awaits #24. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) is planned for #20.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
@@ -576,3 +577,12 @@ advances once from index 3 to 4. The [task plan](../.github/task-plan.json)
 assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran
 (@tahaugurtoyran) after verification of its accepted native prerequisite #8.
 Fifteen of the 34 tasks are accepted. Release remains NOT_READY.
+
+## 2026-12-03 — F07B-PILOT archived evidence review
+
+The [F07B-PILOT technical report](F07B-PILOT.md) records the Qwen3-Coder source,
+GGUF and llama.cpp identities and links the
+[compatibility record](DECISIONS/LOCAL_MODEL_PILOT_2026-12-03.md) with archived
+8K and 16K loading, memory and latency evidence. The task owner requested use of
+existing evidence only. Live target verification and pilot acceptance remain
+pending. F07B-PILOT remains the active assigned task.

@@ -15,6 +15,7 @@
 - [F07A-SCAN deterministic security review](F07A-SCAN.md)
 - [F08-INTEGRATE first approval on immutable V0](F08-INTEGRATE.md)
 - [F09-CONTEXT source-bound context builder](F09-CONTEXT.md)
+- [F07B-PILOT local model compatibility evidence](F07B-PILOT.md)
 - [Local AI/Groq resource readiness](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)
 - [Local AI context packaging and dispatch (planned #20)](LOCAL_AI_CONTEXT_PACKAGING.md)
 - [Decisions](DECISIONS/0001-scope-and-governance.md)
