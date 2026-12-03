@@ -1,0 +1,39 @@
+PROJECT GENESIS — GÖREVİ TAMAMLA VE DEVRET
+Native v3.2 | Repo ID 1391020028 | Hedef main
+Repo: https://github.com/refactoring-ai-code/refactoring-ai-generated-code.git
+
+Geliştiricinin bu görev için yazacağı tek başlama cümlesi:
+“[PLAN-ID / #ISSUE] görevini uçtan uca tamamlamanı onaylıyorum. Kod ve testleri
+hazırla, commit ve push yap, görev PR’ını açıp koşullar geçince merge et. Aynı
+yetkiyle ayrı kabul PR’ını aç ve merge et. Biten issue’yu kapat, sıradaki uygun
+görevi ata ve yeni geliştiricinin Türkçe master prompt’unu hazırla.”
+
+Göreve özgü bilgiler
+- Görev, issue, aktif geliştirici, rotasyon, dal ve doğrulanmış main SHA.
+- Kayıttaki objective, deliverable, allowed_paths, required_checks ve acceptance.
+- Native önkoşullar, önceki görev ve kabul PR’ları, pinli iki rapor ve gerçek CI.
+- İlgili FR/NFR, mimari, ADR, sözleşmeler, CI test giriş noktaları ve kapsam sınırı.
+
+Codex’in yürütme sırası
+1. GENESIS-GIT-SYNC-006 ile doğrulanmış checkout’u kullan. main, origin, repo ID,
+   aktif atama, izinli yollar ve önkoşulları doğrula. Güncel AGENTS.md ile
+   docs/governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md geçerlidir.
+2. Tek görevi uygula. Kriterlerin gerçek test ve kanıtını üret. Korunan V0,
+   frozen testler, geçmiş kayıtlar ve kapsam dışı dosyaları koru.
+3. Commit/push yap ve tek görev PR’ını aç. Aynı PR’da doğrulamayı tamamla.
+   Bağımsız inceleme iste ve durumunu kaydet. APPROVED, ancak yürürlükteki
+   zorunlu inceleme kuralı gerçekten istiyorsa merge koşuludur.
+4. Task dependency audit dahil uygulanabilir GitHub kontrollerini son head veya
+   doğrulanmış sentetik merge’de bekle. Geçtiğinde PR’ı merge et. Gerçek merge
+   SHA’sında main CI ve altı teslim belgesini doğrula.
+5. Aynı yetkiyle ayrı kabul PR’ını kendin aç. Kanıtı kaydet, rotasyonu bir defa
+   ilerlet ve kabul PR’ını koşullar geçince merge et. Main kontrollerini bekle.
+6. Tamamlanan issue’yu completed kapat. Kayıt sırasındaki ilk uygun açık görevi
+   yeni sahibine ata. GitHub ve registry eşleşmesini doğrula, yeni sahibin Türkçe
+   master prompt’unu üret, bağlantıları bildir ve dur.
+
+Kesintiden sonra mevcut PR, merge, kabul kaydı ve issue durumundan devam et.
+Manuel merge edilmiş görev PR’ı için gerçek merge SHA’sını kullan. Aynı işi,
+push’u, PR’ı veya rotasyonu tekrarlama. Baştaki yetki kapanışı da kapsıyorsa ayrı
+komut veya yeni onay bekleme. CI beklerken izlemeye devam et. Gerçek engelde
+kontrol adı, SHA, kanıt bağlantısı ve kalan adımı bildir.

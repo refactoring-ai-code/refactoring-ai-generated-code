@@ -20,8 +20,8 @@ The 31 original technical issues and their 54 native dependencies were preserved
 
 1. Run the fresh-clone TXT, then supply the previous developer's task-specific master prompt; verify main, active assignment, prerequisites and immediate predecessor reports/PR/push/CI evidence.
 2. Work in one issue-numbered feature branch. Include all implementation, tests, root report.md, technical report, docs index, status, roadmap and README Current state in one task PR.
-3. With authorization merge after applicable CI and required reviews pass, verify main CI, and stop.
-4. Only the separate closure TXT may verify pinned reports, publish the acceptance PR, advance rotation once, assign the next issue and prepare a short next master prompt. Governance maintenance does not consume a product turn.
+3. Request independent review and record its result. Merge after applicable CI and any required review pass, then verify main CI.
+4. With the original full authorization, open and merge the separate acceptance PR, verify its CI, update the two issues, prepare the next prompt and stop. Resume from the same GitHub records if interrupted. Governance maintenance consumes no product turn.
 
 ## 4. Repo safety and repeatable checks
 Do not use destructive reset, clean, force-push, arbitrary local change discard, unaudited secret commits or premature paid API access. Maintain immutable V0 and frozen tests, isolated validation and two separate product approval gates. Existing governance checks on an eligible checkout:

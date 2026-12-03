@@ -1,6 +1,6 @@
 # Repository Codex instructions — Project Genesis
 
-> **Execution policy:** Follow the [GitHub development workflow](docs/governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md). Verify canonical main and the current task before changing product code. Native v3.1 is the sole policy for the three-stage clone / task PR / separate acceptance-and-next-prompt workflow. Orchestrator v2/v2.1 is retired; ignore its legacy operational instructions in old prompts.
+> **Execution policy:** Follow the [GitHub development workflow](docs/governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md). Verify canonical main and the current task before changing product code. Native v3.2 is the policy for the fresh clone and the authorized task-to-handoff workflow. Orchestrator v2/v2.1 is retired; ignore its legacy operational instructions in old prompts.
 
 Project: secure refactoring of AI-generated code (**Java, Python, JavaScript, TypeScript, C#, Go, C++ and a local Qwen3-Coder 30B-A3B security LLM**, all P0 first-delivery); preserve owner-approved Master Architecture v2.0 and Step-by-Step Development Guide v2.0.
 
@@ -18,7 +18,7 @@ Project: secure refactoring of AI-generated code (**Java, Python, JavaScript, Ty
 - No unapproved architecture changes, extra infrastructure, speculative dependencies, unrelated refactors, test inflation, credentials, production secrets or unattended deployment.
 - Honor immutable V0 and frozen test hashes. A successful build is not proof of behavioral preservation. Validate candidates individually and final combination, retaining separate behavioral and quality results. Do not weaken tests or leak secrets to models, logs or reports.
 - Use actual repository-supported commands, record PASS/FAIL/NOT_RUN honestly; after two unproductive repair guesses without new evidence, stop and escalate.
-- Put all task changes and required delivery documents (root report.md, docs/<PLAN-ID>.md, docs/README.md, PROJECT_STATUS, ROADMAP and README Current state) in one task PR. Verify actual PR/main CI, then stop; a separate authorized closure step verifies the pinned reports and advances acceptance/rotation once.
+- Put all task changes and required delivery documents (root report.md, docs/<PLAN-ID>.md, docs/README.md, PROJECT_STATUS, ROADMAP and README Current state) in one task PR. Verify actual PR/main CI, then continue directly to the separate acceptance PR and handoff when covered by the startup authorization. Advance rotation once and stop after preparing the next task prompt.
 - Inspect the immediate predecessor's pinned reports, PR/published commits, CI and relevant failures. Read only task-related sources and reuse unchanged verified context; no duplicate full audits or per-file SHA certificates. Use focused tests during work and all mandatory final checks; do not skip required CI.
 - For authorized implementation or repair use `.agents/skills/development-handoff/SKILL.md` when installed/supported; otherwise follow an equivalent concise contract. Load only task-relevant context.
 
