@@ -9,6 +9,7 @@
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
 > **2026-12-02 — F08-INTEGRATE #22 accepted.** The registry assigns [F09-CONTEXT #23](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/23) to İsmail Çevik (@ismail-cevik).
+> **2026-12-03 — F09-CONTEXT #23 implementation.** The [Context Builder](F09-CONTEXT.md) is in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). Review and acceptance are pending.
 > **2026-12-02 resource update:** [Local AI/Groq readiness evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) resolves the resource-only blocks for #19 and #25; both are NOT STARTED, not accepted. #20 still awaits #19 acceptance, and #25 awaits #24. The active #23 assignment and rotation remain unchanged. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) is planned for #20.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
@@ -545,3 +546,11 @@ after verification of native prerequisites #11 and #14. Fourteen of the
 ## 2026-12-02 — Resource readiness and local context packaging
 
 The developer's reviewed measurement archive and Groq model-discovery output are recorded in [resource readiness](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md). #19 and #25 are returned to NOT STARTED; the earlier BLOCKED notes above are historical. Neither task is accepted. #23 remains assigned to İsmail Çevik. The [local review context contract](LOCAL_AI_CONTEXT_PACKAGING.md) defines token-aware, dependency-aware unit construction and one-slot inference for #20; implementation and representative local review tests remain pending. No product code, acceptance, rotation or graph changes.
+
+## 2026-12-03 — F09-CONTEXT implementation
+
+[F09-CONTEXT #23](F09-CONTEXT.md) connects the persisted Gate 1 approval,
+immutable V0 and F04 symbol evidence to a masked and token-bounded CIR package.
+Missing symbol links, external calls and unreviewed effects remain visible in
+incomplete context. The [delivery report](../report.md) records local results.
+See [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91) for independent review and hosted checks. Separate acceptance is pending.
