@@ -287,6 +287,31 @@
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47148078886",
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47164985674/job/144462507599"
       ]
+    },
+    "19": {
+      "pr": 94,
+      "head_sha": "bf61997924c0033c5467ab67e2fdc59740f95db4",
+      "ci_sha": "0db12f6081c0e7ec007edd324290608038ea118b",
+      "evidence": [
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/94",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/bf61997924c0033c5467ab67e2fdc59740f95db4/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/0db12f6081c0e7ec007edd324290608038ea118b/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/0db12f6081c0e7ec007edd324290608038ea118b/report.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/0db12f6081c0e7ec007edd324290608038ea118b/docs/F07B-PILOT.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/0db12f6081c0e7ec007edd324290608038ea118b/docs/DECISIONS/LOCAL_MODEL_PILOT_2026-12-03.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/0db12f6081c0e7ec007edd324290608038ea118b/experiments/local-ai-readiness/2026-12-02.json",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47187140773/job/144542143078"
+      ],
+      "exception": {
+        "type": "geliştirici onaylı istisna",
+        "approved_by": "tahaugurtoyran",
+        "approved_on": "2026-12-03",
+        "scope": "F07B-PILOT #19",
+        "live_measurement": "NOT_RUN",
+        "reason": "Görev geliştiricisi, 2026-12-02 tarihli Windows/Vulkan RX 9070 XT arşivindeki yükleme ve 8K/16K bellek ve gecikme ölçümlerini bu pilotun kabulü için yeterli gördü ve canlı ölçümün tekrarlanmamasına karar verdi.",
+        "limitations": "Güncel GPU erişimi, yerel ikili dosyalar ve eşik bazında zaman aşımı yeniden doğrulanmadı. Arşiv süreç tepe RAM değerini içermiyor. İstisna başka donanıma, F07B-LOCAL #20 doğrulamasına veya 16 GiB garantisine uzanmaz."
+      }
     }
   }
 }
