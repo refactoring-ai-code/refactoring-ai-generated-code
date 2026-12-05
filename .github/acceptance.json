@@ -312,6 +312,25 @@
         "reason": "Görev geliştiricisi, 2026-12-02 tarihli Windows/Vulkan RX 9070 XT arşivindeki yükleme ve 8K/16K bellek ve gecikme ölçümlerini bu pilotun kabulü için yeterli gördü ve canlı ölçümün tekrarlanmamasına karar verdi.",
         "limitations": "Güncel GPU erişimi, yerel ikili dosyalar ve eşik bazında zaman aşımı yeniden doğrulanmadı. Arşiv süreç tepe RAM değerini içermiyor. İstisna başka donanıma, F07B-LOCAL #20 doğrulamasına veya 16 GiB garantisine uzanmaz."
       }
+    },
+    "20": {
+      "pr": 96,
+      "head_sha": "5447011f1bfe75116f2cbac29ec3858619146367",
+      "ci_sha": "1e68fd85cb75af5ec8ee490a882b03623e4071e1",
+      "evidence": [
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/5447011f1bfe75116f2cbac29ec3858619146367/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/1e68fd85cb75af5ec8ee490a882b03623e4071e1/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/1e68fd85cb75af5ec8ee490a882b03623e4071e1/report.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/1e68fd85cb75af5ec8ee490a882b03623e4071e1/docs/F07B-LOCAL.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/1e68fd85cb75af5ec8ee490a882b03623e4071e1/metrics/f07b_local_live_2026-12-05.json",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/1e68fd85cb75af5ec8ee490a882b03623e4071e1/metrics/f07b_local_evaluation_2026-12-05.json",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47525556701/job/145691209358",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47525595555/job/145691328491",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47525818942/job/145692008752",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47525818935/job/145692008704"
+      ]
     }
   }
 }
