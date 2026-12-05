@@ -874,7 +874,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 25,
       "allowed_paths": [
         "backend/refactoring/",
@@ -921,7 +921,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 26,
       "allowed_paths": [
         "backend/validation/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "Yaman-A-E",
-    "active_task_plan_id": "F10-PATCH",
-    "last_confirmed_task_id": "F09-SCHED",
-    "last_confirmed_commit": "dc474b5664897d048daea38a0dd10208926e14a8",
-    "rotation_index": 2,
+    "active_owner": "ismail-cevik",
+    "active_task_plan_id": "F11-VALIDATE",
+    "last_confirmed_task_id": "F10-PATCH",
+    "last_confirmed_commit": "78c23df42d6f85d91cf871f5eb0081b2005fefcd",
+    "rotation_index": 3,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "ismail-cevik",
-    "last_accepted_handoff_key": "F09-SCHED:fc819b865425fd59f2196827c612666e3103aaa6",
+    "next_owner_if_accepted": "tahaugurtoyran",
+    "last_accepted_handoff_key": "F10-PATCH:ab876b9547908fbfbb119b5bc4a06e59852f7d43",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-05 — F09-SCHED #24 PR #98 merged with passing required PR and main checks. Independent review was requested from İsmail Çevik and no review was submitted before merge. Six concurrent workers, conflict serialization, cancellation and V0 workspace integrity were verified. Rotation advances once from index 1 to 2 for Yaman-A-E and F10-PATCH #25 after verifying native prerequisites #13, #22 and #24."
+    "note": "2026-12-05 — F10-PATCH #25 PR #100 merged with passing PR and main CI. A real masked Groq request produced a scope-valid unified diff and passed Git apply check. Independent review was requested. No review was submitted before merge and main required zero approvals. Rotation advances once from index 2 to 3 for ismail-cevik and F11-VALIDATE #26 after verification of native prerequisites #17, #25 and #18."
   },
   "assignment_migration": {
     "status": "PARTIAL",
