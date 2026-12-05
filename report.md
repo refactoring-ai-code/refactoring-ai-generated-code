@@ -1,40 +1,37 @@
-# F10-PATCH #25 delivery report
+# F11-VALIDATE #26 delivery report
 
-F10-PATCH is the active task for Alperen Enes Yaman (@Yaman-A-E), rotation index 2. The working branch is `feature/25-f10-patch` and its verified base is `5043b309fb3e4653e41bae01670118e09f4816f8`. This report records the implementation, real-provider verification and the applicable CI gates. [Issue #25](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/25)
+- Developer İsmail Çevik (@ismail-cevik), rotation index 3
+- Branch `feature/26-f11-validate`
+- Canonical baseline `80a4ba839b879a9a65efedd4c5a9f9d9674dd860`, repository ID `1391020028`
+- [Issue #26](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/26) · [Task PR search](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pulls?q=is%3Apr+head%3Afeature%2F26-f11-validate)
+- Accepted predecessors [F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77), [F07A-SCAN #18](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) and [F10-PATCH #25](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/100). Live parent is #6 and live dependencies are #17, #18 and #25. See the [pinned patch delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/78c23df42d6f85d91cf871f5eb0081b2005fefcd/report.md) and [pinned acceptance records](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/80a4ba839b879a9a65efedd4c5a9f9d9674dd860/.github/acceptance.json).
 
-## Baseline
+## Candidate validation
 
-The canonical repository ID is 1391020028. GitHub confirmed the parent #5, open issue #25, its registry assignee and closed dependencies #13, #22 and #24. Their registry states and acceptance records were checked on the pinned base. F09-SCHED task PR #98 and acceptance PR #99 were merged, and their required workflow runs succeeded. The Java pilot on the task merge passed after the initial Maven Central rate limit. The task PR had no submitted independent review at merge. [Pinned predecessor report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/dc474b5664897d048daea38a0dd10208926e14a8/report.md) · [PR #98](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/98) · [PR #99](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/99)
+`backend/validation/candidates/` validates the F10 CIR graph and scoped artifact against trusted `PatchPolicy`, then checks and applies the exact diff to a dedicated verified derivative. The baseline remains in a separate verified workspace. Dynamic execution reuses the frozen Java inventory pilot and the F06 Docker boundary. Existing PMD/CPD and deterministic F07A scanners provide static evidence. Every materialized validation returns an evidence-linked CIR `ValidationResult` with artifacts and a resulting `PatchCandidate`. See the [technical report](docs/F11-VALIDATE.md).
 
-## Implementation and evidence
-
-- `backend/workers/patch_requests.py` loads persisted Gate 1 approval and cloud consent, builds the approved DAG, and dispatches within the provider's slot limit. Existing snapshot materialization and exit checks preserve V0.
-- `backend/refactoring/providers/` defines the registry and a Free-plan Groq adapter. `backend/refactoring/patch_manager.py` masks the approved input and admits only independently verified patch files and change metadata. `backend/refactoring/patch_scope.py` parses unified-diff hunks against approved source bytes and derives before/after hashes locally.
-- The candidate carries provider provenance and an attempt record. Applicability and behavior remain `UNVERIFIED` until F11-VALIDATE. Transport timeout and HTTP 429 produce separate outcomes without an automatic call or correction retry.
-
-| Acceptance criterion | Result and evidence |
+| Acceptance criterion | Evidence |
 | --- | --- |
-| Real provider evidence separate from mocks | LOCAL_VERIFIED. A single authorized Free-plan Groq request returned structured edit lines. The worker produced a one-file unified diff that passed V0, scope and Git apply checks. Earlier flat diff responses were rejected. The last flat response had no hunk header. |
-| Schema, path allowlist and scope enforced | LOCAL_VERIFIED. Strict proposal validation, exact alias and V0 hunk checks, file/line/byte caps and generated hash validation ran with synthetic responses. The bounded candidate passed `git apply --check` on a disposable copy. |
-| Tests and rules are protected | LOCAL_VERIFIED. Tests cover protected names, rules, frozen or linked identities, invalid paths and mask tampering. The protected repository inputs were compared to the baseline. |
-| Timeout and 429 separate from patch retry, with no unapproved spending | LOCAL_VERIFIED on controlled transport. Missing consent, unverified Free-plan configuration and token overflow are rejected before egress. Controlled HTTP 429 and timeout cases ran separately from the live generation test. |
+| Separate behavior, quality, applicability and security states | Local F11 matrix covers successful behavior with unchanged/incomparable quality, incomplete scanning, new findings and a regression despite improved quality. |
+| Build success requires independent frozen regression proof | Local missing-report and failed-test cases. The real Docker F11 case in `f06-tests-acceptance` compiles the candidate, runs V0 and candidate against the same 11-case suite, and requires a regression result. |
+| Re-measure the target under the same rule set | Real PMD 7.29.0 test passed on two copies of the same scope. The selected rule count was 1 on V0 and 0 on the candidate. The fixture matrix also verifies rule changes produce NOT_COMPARABLE. |
+| Report and gate new risks and coverage loss | The fixture matrix checks linked new security findings and a comparable JaCoCo coverage decrease. It also verifies malformed diff, unauthorized paths, output hash mismatch, V0 mismatch and workspace isolation. |
 
-## Local checks
+## Verification
 
-Commands were run in the task worktree based on the pinned SHA, with Windows, CPython 3.13.17, uv 0.13.8 and the unchanged backend lockfile.
+Windows, CPython 3.13.17, uv 0.13.7, locked backend environment. Revision under test is the F11 working tree on the canonical baseline above. Tests use synthetic patch data with no provider calls.
 
-| Check | Result |
+| Check | Outcome |
 | --- | --- |
-| F10 focused tests | 30 focused cases passed for the structured-hunk revision. The independently selected real Free-plan smoke invocation passed once. |
-| Backend and language lint | PASS when run with the respective workflow configurations. The broad combined exploratory invocation had import-classification differences. |
-| Governance suite | 89 passed, 2 errors. Windows did not grant symbolic-link creation to the two hygiene fixtures. |
-| Backend suite | 40 passed, 1 failed. The existing Windows ZIP fixture normalized the backslash path, and the expected rejection was not observed. |
-| Language-adapter suite | 125 passed, 3 failed, 2 setup errors. The failures were in the existing F07A scanner suite. The local Windows run lacked Gitleaks, Semgrep, the offline scanner database and the required no-follow facilities. |
-| Frozen/V0 path comparison and Git whitespace check | PASS. The V0, pilot manifests/provenance and frozen test paths matched the pinned baseline. |
-| Linux hosted CI and merge CI | The original PR head passed all its checks. The structured-hunk head and its merge require their own checks. |
+| Ruff on candidate modules, validation tests and PMD integration test | PASS |
+| F11 focused candidate tests, excluding the Docker-only case | PASS, 13 cases, zero skips |
+| Real PMD selected-rule re-measurement | PASS, 1 case, zero skips |
+| Expanded backend and validation run | FAIL, 57 passed, 1 source-intake failure (`src/A.py` with `SRC/B.py`), 3 F08 setup errors for missing Docker, 1 F11 Docker case deselected. The source-intake implementation and its tests remain outside F11's diff. |
+| Local governance discovery | FAIL, 91 cases with 2 Windows symlink privilege errors (WinError 1314). The Linux governance workflow supplies the applicable hosted check. |
+| Documentation and repository security checks | PASS |
+| V0 and fixed-test SHA-256 integrity and diff whitespace | PASS. V0 manifest `1650a915ea6516e52ac27c1a4c98a11d0ddd62155f41ec6a21835b0195311376`, fixed manifest `d5f17c053d0e9d6f0e7e6a7b2a51c8039edbb42d8a0b025a46a9193740b63028`. The F11 tests also check the workspace snapshot on every attempt. |
+| Real Linux Docker, hosted backend/PMD/security and dependency checks | NOT_RUN locally for Docker. Hosted evidence will be recorded at the task PR and actual main merge. |
 
-[Technical notes and reproduction](docs/F10-PATCH.md) · [Task PR #100](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/100)
+The deterministic security rules retain their existing language and advisory scope. An unavailable scanner, unsupported scope or missing advisory database leaves security incomplete and prevents applicability. The Java dynamic execution path is restricted to the sealed inventory pilot. Predecessor F10's failed flat-format provider responses and passing structured-hunk result remain documented in its pinned report.
 
-The live acceptance gate passed with Groq GPT OSS 20B. The operator confirmed the Free plan. The request was 2,557 bytes, with 598 reported prompt tokens and 187 completion tokens. The 207-byte diff had SHA-256 20e361275a1beb10cb065908c3726169f4d90346b55a4d06e45759fdc59cd9ec. The response ID SHA-256 was a78bb16b2fa33747d47a6de703990678ddad98eb14e15eb1cb0ea94d4dd7697b. The fixture verified redaction, recorded Gate 1 and cloud consent, unchanged V0 and Git apply check.
-
-Independent review was requested from İsmail Çevik. GitHub reports zero required approving reviews on main. At this verification snapshot there was no submitted review. Separate acceptance and handoff require the final task PR and merge checks.
+Independent review is tracked on the task PR. After applicable checks pass on the final PR head and actual main merge, the separate acceptance PR records the pinned delivery evidence before any issue closure or rotation change.
