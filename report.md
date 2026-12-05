@@ -30,7 +30,7 @@ the existing deterministic scanner result remains independently usable.
 
 | Criterion | Result |
 | --- | --- |
-| Real file/line, evidence and valid response schema | Local transport, owned V0 and CIR tests PASS. The first RTX 4070 attempt measured 10,577 input tokens and timed out at 300 seconds. The second produced 565 output tokens for 10,701 input tokens and failed scope validation. The updated schema binds the response IDs and allowed references to the request; live validation is ongoing. |
+| Real file/line, evidence and valid response schema | Local transport, owned V0 and CIR tests PASS. The first RTX 4070 attempt timed out. The second failed scope validation. The third failed deterministic-evidence validation. The revised grammar constrains all three identity fields and cited scanner evidence. A small diagnostic produced three validated findings. The final 10–12K run is in progress. |
 | Model crash preserves deterministic results | PASS in focused tests using a real loopback connection that closes during inference. Offline, timeout, truncation and cancellation preserve the original scan as well. |
 | 30 benign labelled examples with independent Burkay and İsmail labels | 30 examples prepared. Burkay approved an author-assisted label list before viewing predictions. İsmail’s blind labels are pending. |
 | Precision/recall and FP/FN denominators | Scoring and failure denominators tested. Final metrics await both label records and measured predictions. The sample provides no standalone security guarantee. |
@@ -50,7 +50,7 @@ validated using the repository’s pinned scanner installer.
 | Backend analyzer, adapter and evaluation Ruff checks | PASS on Ubuntu WSL. |
 | F07A pinned scanner smoke tests | PASS, 4 real tool cases, 0 skipped. |
 | Pinned Java helper and PMD/CPD setup | PASS. Maven built the helper and the PMD/CPD 7.29.0 archive hash verified. |
-| `pytest -c backend/pyproject.toml --rootdir . tests/language_adapters -ra` | PASS on the initial implementation, 91 adapter tests and 0 skips. The updated focused F07B suite passed on Windows with 30 tests, including the new owned V0 entry-point test. |
+| `pytest -c backend/pyproject.toml --rootdir . tests/language_adapters -ra` | PASS on the initial implementation, 91 adapter tests and 0 skips, including 11 PMD/CPD cases. The updated focused F07B suite passed on Windows and Ubuntu WSL with 31 tests, including an owned V0 entry-point test. |
 | Documentation, security, frozen-input and final staged diff checks | PASS. Documentation and security scripts returned exit 0. Raw protected bytes matched the baseline, and the pilot verified five V0 files and one frozen test. |
 
 ## Publication and handoff

@@ -31,9 +31,13 @@ SYSTEM = (
     "Use the given line number and a short exact quote inside each cited range. Cite only "
     "supplied deterministic evidence that overlaps the "
     "cited ranges, or give an empty list when there is none. Use multiple locations if a concern "
-    "depends on multiple files. Report missing context explicitly. Return up to three distinct "
-    "findings with short quotes. Empty findings are permitted."
+    "depends on multiple files. Report missing context explicitly. "
 )
+FINDING_INSTRUCTION = {
+    3: "Return up to three distinct findings with short quotes. Empty findings are permitted.",
+    1: "Return one specific finding with a short quote if the source violates its stated security "
+       "policy. Return an empty array if no concrete violation is visible.",
+}
 
 TokenString = Annotated[str, Field(min_length=1, max_length=256)]
 
@@ -64,7 +68,7 @@ class Response(WireModel):
     missing_context: Annotated[list[TokenString], Field(max_length=40)]
 
 
-def request_for(context: Context, unit: Unit) -> dict:
+def request_for(context: Context, unit: Unit, *, max_findings: int = 3) -> dict:
     observations = {}
     for excerpt in unit.excerpts:
         for first, last, proof in context.observations[excerpt.location.path]:
@@ -87,12 +91,19 @@ def request_for(context: Context, unit: Unit) -> dict:
     properties["analysis_id"]["const"] = context.scope.analysis_id
     properties["unit_id"]["const"] = unit.id
     properties["missing_context"]["items"]["enum"] = [*unit.missing, "MORE_CONTEXT_REQUIRED"]
+    properties["findings"]["maxItems"] = max_findings
     citation = schema["$defs"]["Citation"]["properties"]
     citation["path"]["enum"] = sorted({item.location.path for item in unit.excerpts})
     citation["symbol_id"]["enum"] = sorted({item.symbol_id for item in unit.excerpts})
+    evidence = schema["$defs"]["Candidate"]["properties"]["evidence_ids"]
+    if observations:
+        evidence["items"]["enum"] = sorted(observations)
+    else:
+        evidence["const"] = []
     return {
         "model": MODEL, "stream": False, "temperature": 0, "seed": 0, "max_tokens": OUTPUT_TOKENS,
-        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
+        "messages": [{"role": "system", "content": SYSTEM + FINDING_INSTRUCTION[max_findings]},
+                     {"role": "user", "content": user}],
         "response_format": {"type": "json_schema", "json_schema": {
             "name": "genesis_local_review", "strict": True, "schema": schema,
         }},
@@ -124,13 +135,16 @@ class LocalReview:
     """One loopback client per worker, with FIFO admission and bounded waiting."""
 
     def __init__(self, runtime: Runtime | None = None, *, queue_size: int = 8,
-                 deadline: float = 240):
+                 deadline: float = 240, max_findings: Literal[1, 3] = 3):
         if type(queue_size) is not int or not 1 <= queue_size <= 32:
             raise ValueError("The local review queue must admit between 1 and 32 callers.")
         if not math.isfinite(deadline) or not 0 < deadline <= 1800:
             raise ValueError("The local review deadline must be between zero and 1800 seconds.")
+        if type(max_findings) is not int or max_findings not in FINDING_INSTRUCTION:
+            raise ValueError("Select a one- or three-finding review.")
         self.runtime = runtime
         self.deadline = deadline
+        self.max_findings = max_findings
         self._lock = asyncio.Lock()
         self._queue_size = queue_size
         self._admitted = 0
@@ -237,7 +251,7 @@ class LocalReview:
                 check_deadline()
                 if sum(len(item.text) for item in unit.excerpts) > MAX_SOURCE_CHARS:
                     raise ReviewError("REQUEST_SIZE")
-                request = request_for(ctx, unit)
+                request = request_for(ctx, unit, max_findings=self.max_findings)
                 used = self.runtime.measure(request)
                 if used > profile.hard_limit:
                     raise ReviewError("CONTEXT_LIMIT")
@@ -250,6 +264,8 @@ class LocalReview:
                 content, produced = self.runtime.generate(request, used)
                 check_deadline()
                 response = Response.model_validate(strict_json(content))
+                if len(response.findings) > self.max_findings:
+                    raise ReviewError("FINDING_LIMIT")
                 if response.analysis_id != ctx.scope.analysis_id or response.unit_id != unit.id:
                     raise ReviewError("RESPONSE_ID_MISMATCH")
                 if not set(response.missing_context) <= {*missing, "MORE_CONTEXT_REQUIRED"}:

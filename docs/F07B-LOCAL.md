@@ -72,8 +72,9 @@ is a plausible security issue under its stated policy and `false` otherwise.
 Each reviewer submits the corpus SHA-256, their GitHub username, an explicit
 `model_outputs_seen: false` and a `labels` map covering L01 through L30. Label
 the cases separately before looking at the other review or model predictions.
-This evaluation measures case-level classification. It reports each reviewer
-separately, records disagreement IDs, and keeps failed runs separate from true
+This evaluation measures case-level classification with one finding allowed per
+example. It reports each reviewer separately, records disagreement IDs, and
+keeps failed runs separate from true
 negatives. Precision uses TP/(TP+FP) and completed-case recall uses TP/(TP+FN).
 Completed-case FP and FN rates use all completed negative and positive examples
 respectively. Planned-positive recall includes failed and missing positives in
@@ -85,9 +86,11 @@ memory as reported by NVIDIA-SMI. The verified loopback profile uses Windows
 Vulkan0, llama.cpp b12774 (`171527522`), the pinned Q4_K_M GGUF, 16,384 context,
 one slot, all GPU-capable layers and 42 CPU expert layers. The launcher verified
 the installed model SHA-256 before it started. The initial 10,577-token request
-timed out at 300 seconds. The second attempt returned a schema-shaped response
-with 565 output tokens and failed the scope check. The narrower request schema
-is undergoing live validation.
+timed out at 300 seconds. The second attempt returned 565 output tokens and
+failed the scope check. The third returned 597 output tokens and cited scanner
+evidence that was absent from the request. The earlier narrow schema passed a
+small diagnostic. The final schema constrains scanner evidence to the supplied
+identifiers as well. A new live run is in progress.
 Burkay reviewed all 30 cases and approved an
 author-assisted label list before viewing model predictions. İsmail’s blind
 labels and final precision/recall are pending.

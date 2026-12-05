@@ -159,9 +159,11 @@ def scores(results: dict, labels: dict) -> dict:
 
 async def run(args, cases, corpus_sha):
     runtime = Runtime(f"http://127.0.0.1:{args.port}/v1", timeout=args.timeout)
-    service = LocalReview(runtime, deadline=args.deadline)
+    max_findings = 3 if args.mode == "benchmark" else 1
+    service = LocalReview(runtime, deadline=args.deadline, max_findings=max_findings)
     profile = runtime.profile()
     results = {"corpus_sha256": corpus_sha, "profile": asdict(profile),
+               "max_findings": max_findings,
                "transport_timeout_seconds": args.timeout, "review_deadline_seconds": args.deadline}
     if args.mode == "benchmark":
         if profile.context != 16384:

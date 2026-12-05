@@ -92,6 +92,7 @@ async def test_masked_scoped_valid_finding_and_deduplication():
     schema = runtime.generated[0]["response_format"]["json_schema"]["schema"]
     assert schema["properties"]["unit_id"]["const"] == result.units[0].unit_id
     assert schema["$defs"]["Citation"]["properties"]["path"]["enum"] == ["review.py"]
+    assert schema["$defs"]["Candidate"]["properties"]["evidence_ids"]["const"] == []
     assert len(result.evidence_receipts) == 1
     finding, = (r for r in result.bundle.records if isinstance(r, Finding))
     proof, = (r for r in result.bundle.records if isinstance(r, Evidence)
@@ -102,6 +103,14 @@ async def test_masked_scoped_valid_finding_and_deduplication():
     assert proof.verification == "UNCONFIRMED"
     assert result.evidence_receipts[0]["locations"][0]["start_line"] == 4
     assert "role ==" not in json.dumps(result.evidence_receipts)
+
+
+async def test_case_scoring_limits_each_review_to_one_finding():
+    runtime = FakeRuntime(make_response=lambda req: response(req, [proposal(req)] * 2))
+    result = await review(LocalReview(runtime, max_findings=1))
+    schema = runtime.generated[0]["response_format"]["json_schema"]["schema"]
+    assert schema["properties"]["findings"]["maxItems"] == 1
+    assert result.units[0].reason == "FINDING_LIMIT"
 
 
 @pytest.mark.parametrize("malformation,reason", [
@@ -264,9 +273,13 @@ async def test_cross_file_evidence_and_unresolved_dynamic_dependency():
         assert "return 1" not in json.dumps(packaged)
         assert len(packaged["deterministic_observations"]) == 1
         assert packaged["missing_context"] == ["dependency:dynamic"]
+        proof_id = packaged["deterministic_observations"][0]["id"]
+        schema = request["response_format"]["json_schema"]["schema"]
+        evidence_schema = schema["$defs"]["Candidate"]["properties"]["evidence_ids"]
+        assert evidence_schema["items"]["enum"] == [proof_id]
         return response(request, [{
             "category": "SECRET_EXPOSURE",
-            "evidence_ids": [packaged["deterministic_observations"][0]["id"]],
+            "evidence_ids": [proof_id],
             "locations": [
                 {"path": "Policy.java", "symbol_id": "symbol:check", "start_line": 2, "end_line": 2,
                  "quote": "[REDACTED]"},
