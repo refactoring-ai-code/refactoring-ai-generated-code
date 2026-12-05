@@ -17,7 +17,7 @@ from backend.analyzers.quality.normalize import (
 )
 from backend.analyzers.quality.runner import QualityAnalyzer, ToolRun
 from backend.core.schemas.models import Capability, Evidence, Finding, Metric, SourceLocation
-from backend.core.schemas.validation import validate_bundle
+from backend.core.schemas.validation import canonical_sha256, validate_bundle
 from backend.core.workflow import Mutation
 from backend.language_adapters.analysis import analyze_version
 from backend.language_adapters.coordinates import SourceText, scalar_slice
@@ -25,6 +25,7 @@ from backend.language_adapters.java.adapter import JavaSymbolAdapter
 from backend.storage.database import migrate_state, state_engine
 from backend.storage.input_validation import Intake
 from backend.storage.source_snapshots import Policy, SourceSnapshots
+from backend.validation.candidates.analysis import Measurements, measure_quality
 
 SOURCES = Path(__file__).with_name("sources")
 PREFIX = "src/main/java/example/"
@@ -225,3 +226,38 @@ def test_report_requires_verified_version():
                   raw=b'<pmd-cpd pmdVersion="0.0.0"/>')
     with pytest.raises(InvalidQualityReport, match="format or version"):
         parse_report(run, set())
+
+
+def test_f11_remeasures_the_selected_rule_with_real_pmd(analyze, quality_analyzer, tmp_path):
+    analyzer, libraries = quality_analyzer
+    path = PREFIX + "BadQuality.java"
+    before = (SOURCES / "BadQuality.java").read_bytes()
+    after = before.replace(b"int spare = 42;", b"")
+    result = analyze({path: before}, analyzer, libraries)
+    bundle = result.bundle
+    target = next(item for item in records(result, Finding)
+                  if item.rule_id == "pmd/java/bestpractices/UnusedLocalVariable")
+    locations = [item for item in records(result, SourceLocation)
+                 if item.id in target.location_ids]
+    prior = records(result, Metric)
+    before_root, after_root = tmp_path / "before", tmp_path / "after"
+    for root, data in ((before_root, before), (after_root, after)):
+        source = root / path
+        source.parent.mkdir(parents=True)
+        source.write_bytes(data)
+    identity = {
+        "schema_version": bundle.schema_version, "scope": bundle.scope,
+        "subject_sha256": canonical_sha256([path, hashlib.sha256(after).hexdigest()]),
+        "recorded_at": target.recorded_at,
+    }
+    evidence = Measurements()
+    comparison = measure_quality(
+        evidence, analyzer, before_root, after_root, (path,), target, locations,
+        {path: before}, identity, prior,
+    )
+    assert comparison.outcome == "IMPROVED", comparison.reason
+    assert comparison.new_findings == 0
+    metrics = [item for item in evidence.records if isinstance(item, Metric)]
+    assert [(item.phase, item.value) for item in metrics] == [("BASELINE", 1), ("CANDIDATE", 0)]
+    assert compare_quality_metrics(*metrics) == "IMPROVED"
+    assert (before_root / path).read_bytes() == before
