@@ -1,67 +1,80 @@
-# F07B-LOCAL #20 delivery report
+# F09-SCHED #24 delivery report
 
-Burkay Çakar (@cakarburkayy), rotation index 0. Branch `feature/20-f07b-local`
-starts at canonical `main` `4ab111a04742079c029353c3531b573a90c01478`, repository
-1391020028. The working tree was clean at startup. The GitHub assignment,
-[task #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20),
-its native parent #4 and hard prerequisites #18 and #19 agree with the registry.
+Cafer Tayyar Kılınç (@caferkilinc), rotation index 1.
+Branch `feature/24-f09-sched` starts from canonical `main`
+`8e27139a1c8665d20781eb789bfd8f3d7af2964d`, repository ID 1391020028.
+The initial worktree was clean and the live GitHub assignment matched the
+registry. [Issue #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24)
+has native parent #5 and one hard dependency, #23. Its historical body lists
+three concurrent jobs. The registry, current SRS and ADR 0007 set the limit at six.
 
-[F07A-SCAN #18](docs/F07A-SCAN.md) was accepted in the record linked to
-[PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84).
-[F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/94)
-published task head `bf61997924c0033c5467ab67e2fdc59740f95db4` and merged at
-`0db12f6081c0e7ec007edd324290608038ea118b`. The
-[pinned predecessor report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/0db12f6081c0e7ec007edd324290608038ea118b/report.md),
-[technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/0db12f6081c0e7ec007edd324290608038ea118b/docs/F07B-PILOT.md),
-PR CI and main CI were verified. Separate
-[PR #95](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/95)
-accepted the archived 8K and 16K results under an exception limited to #19.
-The results document a marker and sampled memory on the RX 9070 XT. #20
-requires its own live structured result on the approved RTX 4070 target.
+## Prerequisite and previous delivery
 
-## Implementation and acceptance evidence
+[F09-CONTEXT #23](docs/F09-CONTEXT.md) is verified in
+[acceptance PR #93](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/93).
+[Task PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91)
+merged at `12c892c868344cf48f8d65be1c95f561ca457d46` from
+`a866c28787b859507dc6a52e9c06acc75755d884`. Required technical checks passed.
+The initial dependency audit had a failure and the
+[merged-revision recovery audit](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47164985674/job/144462507599)
+passed.
 
-The [technical report](docs/F07B-LOCAL.md) documents the new
-`backend/analyzers/local_llm/` worker-side entry point and CIR validation,
-`infrastructure/local_review_server.py` pinned one-slot launcher and
-`metrics/f07b_local.py` evaluation. Source data enters only under explicit
-path authorization and line masking. Local claims are manual review only and
-the existing deterministic scanner result remains independently usable.
+The immediate predecessor [F07B-LOCAL PR #96](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96)
+published head `5447011f1bfe75116f2cbac29ec3858619146367` and merged at
+`1e68fd85cb75af5ec8ee490a882b03623e4071e1`. The
+[pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/1e68fd85cb75af5ec8ee490a882b03623e4071e1/report.md)
+and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/1e68fd85cb75af5ec8ee490a882b03623e4071e1/docs/F07B-LOCAL.md)
+record the RTX 4070 benchmark, three incomplete attempts out of 30, and
+precision 13/22. PR and main CI passed after the transient Maven Central
+HTTP 429. Independent review was requested and no review was submitted before
+merge. Separate [acceptance PR #97](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/97)
+and its main checks passed at the F09-SCHED baseline. The local security
+review queue retains its one-slot policy.
 
-| Criterion | Result |
+## Scope and acceptance evidence
+
+The [technical report](docs/F09-SCHED.md) describes the Gate 1 entry point,
+CIR footprint, task DAG, and async dispatcher in
+`backend/refactoring/conflicts/`. The protected scope and two product approval
+gates remain in force. The scheduler allocates disposable candidates with the
+existing source snapshot API.
+
+| Criterion | Local result |
 | --- | --- |
-| Real file/line, evidence and valid response schema | PASS. The final [live RTX 4070 benchmark](metrics/f07b_local_live_2026-12-05.json) produced three validated unconfirmed findings from 10,700 input tokens and 564 output tokens in 259.95 s. The record retains the three failed attempts and the measured RAM and GPU memory peaks. |
-| Model crash preserves deterministic results | PASS in focused tests using a real loopback connection that closes during inference. Offline, timeout, truncation and cancellation preserve the original scan as well. The post-shutdown live client returned `UNAVAILABLE` and preserved the original scan. |
-| 30 benign labelled examples with independent Burkay and İsmail labels | All 30 real model runs were attempted. 27 passed response validation, two produced fabricated source references and one reported missing context. Burkay approved an author-assisted label list before receiving model predictions and later relayed İsmail Çevik’s independent labels in the task conversation. The two lists agree on all 30 cases. |
-| Precision/recall and FP/FN denominators | Both lists give precision 13/22, completed-case recall 13/13, planned-positive recall 13/14, FP rate 9/14 and FN rate 0/13. The [case evaluation record](metrics/f07b_local_evaluation_2026-12-05.json) retains the labels, per-case outcomes and the incomplete positive and negative denominators. The sample provides no standalone security guarantee. |
+| Six independent jobs run with `max_parallel=6` | PASS. Six real async workers enter their independent V0 copies before release. A seventh waits for a slot and observed peak concurrency is six. |
+| Two conflict pairs and an unknown relationship are serialized | PASS. One pair shares a write file and one pair reaches a common public contract. Each pair runs in order. A real unresolved Java call creates a barrier. Its incomplete job returns `CONTEXT_REQUIRED`, and routine Gate 1 also withholds unreviewed work. |
+| Cycle rejection and cancellation | PASS. Cycles and foreign prerequisites are rejected before dispatch. Failed or cancelled prerequisites block their dependents and unrelated tasks finish. Caller cancellation and persisted workflow cancellation release workspaces and discard late values. |
+| Unique jobs, inputs and workspaces | PASS. Seven jobs have seven input digests and separate paths. Rebuilding the same inputs reproduces the digests. Changing the budget changes them. Candidate writes leave V0 and its frozen test bytes intact. |
 
-## Local repository checks
+## Local verification
 
-The Windows model runner uses Python 3.13.17. Repository verification uses
-Ubuntu WSL, the locked backend environment, Temurin 21.0.4+7, Maven 3.9.11
-and Node 24.22.2. Scanner binaries and test advisory data were downloaded and
-validated using the repository’s pinned scanner installer.
+Verification used macOS arm64, locked Python 3.13.17 for backend tests, Python
+3.14.3 for the governance and pilot scripts, uv 0.13.10, Temurin 21.0.4+7,
+checksum-verified Maven 3.9.11 and Node 26.8.2.
 
 | Check | Result |
 | --- | --- |
-| `python -B -m unittest discover -s tests/governance -v` | PASS, 91 tests on Ubuntu WSL. |
-| `uv run --project backend --locked ruff check backend/app backend/tests` | PASS on Ubuntu WSL. |
-| `uv run --project backend --locked python -m pytest backend/tests` | PASS, 41 tests. An existing Starlette test-client deprecation warning was emitted. |
-| Backend analyzer, adapter and evaluation Ruff checks | PASS on Ubuntu WSL. |
-| F07A pinned scanner smoke tests | PASS, 4 real tool cases, 0 skipped. |
-| Pinned Java helper and PMD/CPD setup | PASS. Maven built the helper and the PMD/CPD 7.29.0 archive hash verified. |
-| `pytest -c backend/pyproject.toml --rootdir . tests/language_adapters -ra` | PASS on the initial implementation, 91 adapter tests and 0 skips, including 11 PMD/CPD cases. The updated focused F07B suite passed on Windows and Ubuntu WSL with 31 tests, including an owned V0 entry-point test. |
-| Documentation, security, frozen-input and final staged diff checks | PASS. Documentation and security scripts returned exit 0. Raw protected bytes matched the baseline, and the pilot verified five V0 files and one frozen test. |
+| `python3 -B -m unittest discover -s tests/governance -v` | PASS, 91 tests and zero skips. |
+| `python3 scripts/governance/check_docs.py` and `python3 scripts/governance/security_check.py` | PASS on the delivery tree. |
+| Backend CI Ruff commands for the scaffold, language adapters and analyzers, plus `backend/refactoring/conflicts` | PASS. An initial combined command applied the explicit config to the scaffold and reported five pre-existing import-order diagnostics. The actual CI commands pass with their respective configurations. |
+| `uv run --project backend --locked python -m pytest backend/tests` | PASS, 41 tests and zero skips. The existing Starlette test-client deprecation warning was emitted. |
+| Focused F09 scheduler, Gate 1 and context cases using the command in the technical report | PASS, 28 tests including 11 scheduler cases and zero skips. |
+| `python3 -B experiments/java-pilot/reproduce.py` and `verify_integrity.py` | PASS, 10 JUnit tests and zero skips. The sealed V0 and fixed-suite manifest digests passed before and after. The protected V0, test fixtures and characterization paths have no changes against the baseline. |
+| Other language-adapter and PMD/CPD cases | PASS, 100 tests and zero skips after excluding four scanner-dependent cases. One preliminary run errored during scanner fixture setup because the pinned Linux advisory database was unavailable locally. |
+| Pinned Linux x86-64 scanner smoke tests and four scanner-dependent product cases | NOT_RUN locally on macOS arm64. The full backend CI is required on GitHub. |
+| `git diff --cached --check` | PASS on the task delivery diff. |
+
+Side-effect evidence in the scheduler tests is synthetic and target-bound. The
+worker scheduling, SQLite state, Java CIR and V0 verification are exercised
+directly. The scheduler has an in-process dispatcher and a replay-stable job
+identity. Multi-process candidate publication and real provider calls belong
+to later integration.
 
 ## Publication and handoff
 
-The [task PR #96](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96)
-references #20 and requests İsmail’s independent review. The first PR head
-passed the four task checks and the task dependency audit. Its
-[Java pilot CI attempt](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47522224093/job/145680884951)
-failed when Maven Central returned HTTP 429 for `maven-clean-plugin` 3.4.1.
-Frozen input checks passed before and after the failed step. The failed pilot
-job [passed on retry](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47522224093/attempts/2). Current [PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96/checks)
-and main CI are verified during publication. Acceptance and issue updates
-depend on the verified task merge and separate acceptance PR. The conditional next active
-developer is Cafer Tayyar Kılınç (@caferkilinc) after verified separate acceptance.
+[Task PR #98](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/98)
+tracks hosted checks and independent review. Final PR and main check outcomes
+are pending at delivery. They will be verified on
+the real revisions and recorded in the separate acceptance PR. F09-SCHED #24
+and its owner remain active pending that acceptance. The next eligible task
+and owner are confirmed only from the accepted registry and native graph.
