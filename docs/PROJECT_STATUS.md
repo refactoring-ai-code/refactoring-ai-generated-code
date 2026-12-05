@@ -4,7 +4,7 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH and F11-VALIDATE are accepted (20 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE and F11-RETRY are accepted (21 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
@@ -12,6 +12,7 @@
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
+> **2026-12-05 — [F11-RETRY #27](F11-RETRY.md) accepted.** [PR #104](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/104) passed PR and main CI. The registry assigns [F12-REVIEW #28](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/28) to Burkay Çakar (@cakarburkayy), rotation index 0.
 > **2026-12-05 — [F11-RETRY #27](F11-RETRY.md) delivered.** The worker persists a three-proposal budget, records transport failures and gates exhausted candidates. Hosted verification and separate acceptance are pending.
 > **2026-12-05 — [F11-VALIDATE #26](F11-VALIDATE.md) accepted.** [PR #102](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102) passed its final checks and the checks on main. The registry assigns [F11-RETRY #27](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/27) to Taha Uğur Toyran (@tahaugurtoyran), rotation index 4.
 > **2026-12-05 — [F11-VALIDATE #26](F11-VALIDATE.md) candidate validation delivered.** Isolated build and frozen regression, target-rule comparison and deterministic security evidence produce independent candidate states. Hosted verification and separate acceptance are pending.
@@ -681,3 +682,15 @@ The task adapter now requires a structured first edit and derives the unified hu
 ## 2026-12-05 — F11-RETRY delivery
 
 The [retry worker](F11-RETRY.md) uses the approved Gate 1 target for an initial proposal and up to two corrections. The durable SQLite history retains sanitized failure evidence and independent transport events. The active registry task remains F11-RETRY #27. Hosted verification and the separate acceptance are pending. [Delivery evidence](../report.md)
+
+## 2026-12-05 — F11-RETRY acceptance and F12-REVIEW assignment
+
+[Task PR #104](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/104) merged at `dacdf96e49bfb77134abcec51175e7c910103259` from `0f32102076fd611aca2e87f0f523969cfb469e3b`.
+The [pinned delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/dacdf96e49bfb77134abcec51175e7c910103259/report.md) and
+[technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/dacdf96e49bfb77134abcec51175e7c910103259/docs/F11-RETRY.md) record the retry worker.
+The Linux Java acceptance job ran the sealed 11-case regression suite through a rejected
+proposal and a passing correction. PR and actual main CI passed. Independent review was requested from @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews.
+The first main backend run reached 41 passing backend tests and 4 passing scanner smoke tests. Maven Central then returned HTTP 429. [Attempt 1](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47563047404/attempts/1) records the failure. [Attempt 2](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47563047404/attempts/2) passed on the same merge, with 135 adapter tests and 12 executed PMD/CPD cases.
+The registry advances once from rotation index 4 to 0 for
+[F12-REVIEW #28](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/28), assigned to Burkay Çakar. Its native prerequisites
+are #11 and #21. Release remains NOT_READY.
