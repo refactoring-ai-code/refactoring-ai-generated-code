@@ -6,7 +6,7 @@ Owner decision (2026-10-27): 31 existing technical issues and 54 original depend
 
 # Development Roadmap — PROJECT GENESIS v2.0
 
-**Status:** Owner-approved implementation roadmap. Sequential execution IN_PROGRESS, native 34-task/69-edge graph VERIFIED and 16 of 34 tasks accepted. F09-CONTEXT #23 is accepted after [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91) merged. [F07B-PILOT #19](F07B-PILOT.md) was accepted with archived evidence under a developer-approved exception. Live pilot measurement remains NOT_RUN. [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) is assigned to Burkay Çakar. **Original planning date:** 2026-10-27. **Delivery target:** 2027-01-01, exact time UNKNOWN.
+**Status:** Owner-approved implementation roadmap. Sequential execution IN_PROGRESS, native 34-task/69-edge graph VERIFIED and 16 of 34 tasks accepted. F09-CONTEXT #23 is accepted after [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91) merged. [F07B-PILOT #19](F07B-PILOT.md) was accepted with archived evidence under a developer-approved exception. Live pilot measurement remains NOT_RUN. [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) is assigned to Burkay Çakar. The [local review implementation](F07B-LOCAL.md) is under review. **Original planning date:** 2026-10-27. **Delivery target:** 2027-01-01, exact time UNKNOWN.
 
 **2026-12-02 resource update:** #19 and #25 resource-only blockers have been resolved ([evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)); formal task acceptance and all prerequisite checks remain mandatory. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) specifies implementation for #20. No change to the current #23 assignment or task graph.
 
@@ -48,7 +48,7 @@ Only ONE active implementation developer at a time: Burkay → Cafer → Alperen
 | F06-TESTS | #17 | P0 | Freeze baseline tests and parse build/test/coverage evidence | F00-V0, F04-JAVA, F06-SANDBOX | VERIFIED_COMPLETE (PR #77) |
 | F07A-SCAN | #18 | P0 | Integrate deterministic security scans and redaction | F05-QUALITY, F03-INPUT | VERIFIED_COMPLETE |
 | F07B-PILOT | #19 | P0 | Verify GPU access, model variant and runtime compatibility | F00-PLAN | VERIFIED_COMPLETE ([archived evidence](F07B-PILOT.md), developer-approved exception, live pilot NOT_RUN) |
-| F07B-LOCAL | #20 | P0 | Serve Local AI review and evaluate labelled security examples | F07B-PILOT, F07A-SCAN | ASSIGNED |
+| F07B-LOCAL | #20 | P0 | Serve Local AI review and evaluate labelled security examples | F07B-PILOT, F07A-SCAN | ASSIGNED ([implementation under review](F07B-LOCAL.md), acceptance pending) |
 | F08-UI | #21 | P0 | Build first approval UI against approved API fixtures | F02-CONTRACT, F01-ENV | VERIFIED_COMPLETE (PR #57) |
 | F08-INTEGRATE | #22 | P0 | Integrate real issue selection and approval snapshot | F08-UI, F05-QUALITY, F06-TESTS, F07A-SCAN | VERIFIED_COMPLETE |
 | F09-CONTEXT | #23 | P0 | Build dependency-aware context and symbol/test references | F02-CONTRACT, F04-JAVA | VERIFIED_COMPLETE |

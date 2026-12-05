@@ -1,6 +1,6 @@
 # Local AI AST/SAST context packaging and dispatch
 
-**Status: planned implementation contract, not delivered functionality.** Scope is the AST/SAST-derived LLM input and local API dispatch within F07B-LOCAL #20 (FR-055/056; FR-054 hardware evidence in #19), consistent with FR-027/028 and #23. Existing adapter/CIR, deterministic scanners, immutable V0, security eligibility, approvals, cloud patch generation, independent evaluation and fallback requirements remain unchanged. Reuse the existing symbol/dependency resolver and language-neutral context abstractions where available; do not create a separate refactoring pipeline or require #23 to implement a local API client. Existing task authority and 34-task/69-edge graph are unchanged.
+**Status: implementation contract for [F07B-LOCAL #20](F07B-LOCAL.md).** Scope is the AST/SAST-derived LLM input and local API dispatch within F07B-LOCAL #20 (FR-055/056; FR-054 hardware evidence in #19), consistent with FR-027/028 and #23. Existing adapter/CIR, deterministic scanners, immutable V0, security eligibility, approvals, cloud patch generation, independent evaluation and fallback requirements remain unchanged. Reuse the existing symbol/dependency resolver and language-neutral context abstractions where available; do not create a separate refactoring pipeline or require #23 to implement a local API client. Existing task authority and 34-task/69-edge graph are unchanged.
 
 ## Input construction
 

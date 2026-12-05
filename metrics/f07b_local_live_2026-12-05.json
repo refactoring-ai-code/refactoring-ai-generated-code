@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "issue": 20,
+  "benchmark_code_revision": "95f6a06fea9f39fd556e6a273f8b1b8a29a9a962",
+  "source_scope": "Generated synthetic Java policy method. The deterministic scanner is marked unavailable in this model-only run.",
+  "model": {
+    "name": "Qwen3-Coder-30B-A3B-Instruct",
+    "upstream_revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+    "gguf_revision": "ef85c7f175f00be8af4e1de0c14e59ce7e5d0db3",
+    "gguf_sha256": "f6050b4da22869aa3fb9d94bb3314e9fc5a027d4741c1f97761c387d6b2b2335",
+    "quantization": "Q4_K_M",
+    "byte_length": 17988419552
+  },
+  "runtime": {
+    "name": "llama.cpp",
+    "build": "b12774",
+    "revision": "171527522610996f5f0acf12334e185156ca8f44",
+    "verified_windows_vulkan_archive_sha256": "d29a16265d26ef7598209caaf1a544cbfa6abe2858c24b0ce4ae6bff87a76f22",
+    "os": "Windows 11 x64 build 26300",
+    "backend": "Vulkan0",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "driver": "555.97",
+    "reported_vram_mib": 8188,
+    "installed_ram_bytes": 33959702528,
+    "context_tokens": 16384,
+    "slots": 1,
+    "cpu_expert_layers": 42,
+    "gpu_layers": "all supported",
+    "batch": 512,
+    "microbatch": 256,
+    "key_value_cache": "f16/f16",
+    "flash_attention": "on",
+    "context_shift": false
+  },
+  "measurement": {
+    "tokens": "Pinned server chat template and tokenizer reconciled with completed generation usage.",
+    "elapsed": "Client monotonic from start of unit processing through validated output or failure.",
+    "memory": "Windows PeakWorkingSet64 since server launch and per-process Windows GPU memory plus system free physical memory counters. GPU peaks are sampled and the RAM high-water mark is cumulative."
+  },
+  "attempts": [
+    {
+      "attempt": "initial",
+      "status": "INCOMPLETE",
+      "failure_reason": "TIMEOUT",
+      "input_tokens": 10577,
+      "output_tokens": null,
+      "requested_output_limit_tokens": 3072,
+      "safety_margin_tokens": 512,
+      "transport_timeout_seconds": 300,
+      "review_deadline_seconds": 450,
+      "elapsed_unit_seconds": 300.0558,
+      "validated_findings": 0,
+      "memory": {
+        "process_samples": 264,
+        "process_gpu_samples": 264,
+        "process_peak_working_set_bytes": 17842778112,
+        "process_peak_sampled_dedicated_gpu_bytes": 5177950208,
+        "process_peak_sampled_shared_gpu_bytes": 85393408,
+        "min_sampled_system_free_ram_bytes": 269778944
+      },
+      "synthetic_citations": []
+    },
+    {
+      "attempt": "numbered-lines",
+      "status": "INCOMPLETE",
+      "failure_reason": "RESPONSE_SCOPE",
+      "input_tokens": 10701,
+      "output_tokens": 565,
+      "requested_output_limit_tokens": 3072,
+      "safety_margin_tokens": 512,
+      "transport_timeout_seconds": 600.0,
+      "review_deadline_seconds": 720.0,
+      "elapsed_unit_seconds": 202.8078,
+      "validated_findings": 0,
+      "memory": {
+        "process_samples": 159,
+        "process_gpu_samples": 159,
+        "process_peak_working_set_bytes": 21254795264,
+        "process_peak_sampled_dedicated_gpu_bytes": 5180108800,
+        "process_peak_sampled_shared_gpu_bytes": 2254671872,
+        "min_sampled_system_free_ram_bytes": 1196597248
+      },
+      "synthetic_citations": []
+    },
+    {
+      "attempt": "request-bound-identifiers",
+      "status": "INCOMPLETE",
+      "failure_reason": "FABRICATED_EVIDENCE",
+      "input_tokens": 10701,
+      "output_tokens": 597,
+      "requested_output_limit_tokens": 3072,
+      "safety_margin_tokens": 512,
+      "transport_timeout_seconds": 600.0,
+      "review_deadline_seconds": 720.0,
+      "elapsed_unit_seconds": 218.4435,
+      "validated_findings": 0,
+      "memory": {
+        "process_samples": 196,
+        "process_gpu_samples": 196,
+        "process_peak_working_set_bytes": 22367911936,
+        "process_peak_sampled_dedicated_gpu_bytes": 4111568896,
+        "process_peak_sampled_shared_gpu_bytes": 2256769024,
+        "min_sampled_system_free_ram_bytes": 331898880
+      },
+      "synthetic_citations": []
+    },
+    {
+      "attempt": "request-bound-evidence",
+      "status": "COMPLETED",
+      "failure_reason": null,
+      "input_tokens": 10700,
+      "output_tokens": 564,
+      "requested_output_limit_tokens": 3072,
+      "safety_margin_tokens": 512,
+      "transport_timeout_seconds": 600.0,
+      "review_deadline_seconds": 720.0,
+      "elapsed_unit_seconds": 259.9501,
+      "validated_findings": 3,
+      "memory": {
+        "process_samples": 240,
+        "process_gpu_samples": 240,
+        "process_peak_working_set_bytes": 22367911936,
+        "process_peak_sampled_dedicated_gpu_bytes": 4111568896,
+        "process_peak_sampled_shared_gpu_bytes": 4230057984,
+        "min_sampled_system_free_ram_bytes": 4485120
+      },
+      "synthetic_citations": [
+        {
+          "category": "CONFIGURATION",
+          "locations": [
+            {
+              "path": "SyntheticPolicy.java",
+              "start_line": 2,
+              "end_line": 2
+            }
+          ]
+        },
+        {
+          "category": "INPUT_VALIDATION",
+          "locations": [
+            {
+              "path": "SyntheticPolicy.java",
+              "start_line": 4,
+              "end_line": 4
+            }
+          ]
+        },
+        {
+          "category": "INPUT_VALIDATION",
+          "locations": [
+            {
+              "path": "SyntheticPolicy.java",
+              "start_line": 14,
+              "end_line": 14
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

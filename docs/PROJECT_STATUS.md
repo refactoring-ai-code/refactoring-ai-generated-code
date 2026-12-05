@@ -11,6 +11,7 @@
 > **2026-12-02 — [F08-INTEGRATE #22](F08-INTEGRATE.md) accepted.**
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
+> **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) implementation delivered for review.** The live 16K benchmark passed on the approved RTX 4070 target and the 30-case evaluation has both label lists. Burkay Çakar remains assigned pending separate acceptance.
 > **2026-12-02 resource update:** [Local AI/Groq readiness evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) resolved the resource-only blocks for #19 and #25. #19 is now assigned and #25 remains NOT STARTED. #20 awaits #19 acceptance and #25 awaits #24. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) is planned for #20.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
@@ -604,3 +605,11 @@ by this review. The exception is limited to #19.
 After [native prerequisites #18 and #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) were verified, rotation
 advanced once from index 4 to 0. The registry assigns F07B-LOCAL #20 to Burkay
 Çakar (@cakarburkayy). Sixteen of 34 tasks are accepted. Release remains NOT_READY.
+
+## 2026-12-05 — F07B-LOCAL implementation and evaluation
+
+The [F07B-LOCAL report](F07B-LOCAL.md) describes the optional review worker,
+source-bound unconfirmed evidence, loopback transport and deterministic fallback.
+The [delivery report](../report.md) tracks the real model and independent-label
+results required for acceptance. Burkay Çakar (@cakarburkayy) remains the
+assigned developer for #20. Release remains NOT_READY.
