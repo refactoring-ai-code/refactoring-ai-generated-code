@@ -965,7 +965,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 27,
       "allowed_paths": [
         "backend/refactoring/",
@@ -1008,7 +1008,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 28,
       "allowed_paths": [
         "frontend/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "tahaugurtoyran",
-    "active_task_plan_id": "F11-RETRY",
-    "last_confirmed_task_id": "F11-VALIDATE",
-    "last_confirmed_commit": "1f77a7898ac38eb08b24f5360168583406559d87",
-    "rotation_index": 4,
+    "active_owner": "cakarburkayy",
+    "active_task_plan_id": "F12-REVIEW",
+    "last_confirmed_task_id": "F11-RETRY",
+    "last_confirmed_commit": "dacdf96e49bfb77134abcec51175e7c910103259",
+    "rotation_index": 0,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "cakarburkayy",
-    "last_accepted_handoff_key": "F11-VALIDATE:8885621460b41e26e84ae93b446bb7c8443bfcba",
+    "next_owner_if_accepted": "caferkilinc",
+    "last_accepted_handoff_key": "F11-RETRY:0f32102076fd611aca2e87f0f523969cfb469e3b",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-05 — F11-VALIDATE #26 PR #102 passed PR and main CI, including the real frozen Java candidate regression case and the same-rule PMD measurement. Independent review was requested from caferkilinc. No review was submitted at merge and main required zero approving reviews. Rotation advances once from index 3 to 4 for tahaugurtoyran and F11-RETRY #27. Its native prerequisite is #26."
+    "note": "2026-12-05 — F11-RETRY #27 PR #104 passed PR and main CI, including the sealed Java regression and passing correction. Independent review was requested from @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews. Rotation advances once from index 4 to 0 for cakarburkayy and F12-REVIEW #28. Its native prerequisites are #11 and #21."
   },
   "assignment_migration": {
     "status": "PARTIAL",
