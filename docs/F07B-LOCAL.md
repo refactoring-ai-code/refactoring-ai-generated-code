@@ -13,13 +13,13 @@ An unconfigured worker reports `DISABLED`.
 ## Evidence and dispatch
 
 - The package reuses the CIR symbol index, dependency graph, scalar coordinates
-  and source-hash checks. Authenticated V0 reads use F07A's existing no-follow
-  snapshot verifier. The Windows evaluation uses only generated in-memory
-  examples. Platforms without the no-follow primitive cannot run the V0 entry
-  point. The existing Java adapter emits declaration ranges. Python source with
-  existing CIR symbols also supports splits at AST statement boundaries.
-- Each request carries its own scope, primary excerpt, related source-backed
-  symbols, masked observations and unresolved dependency identifiers. Large
+  and source-hash checks. Authenticated V0 reads use F03's existing database
+  ownership and manifest verifier. The Windows evaluation uses generated
+  in-memory examples. The existing Java adapter emits declaration ranges.
+  Python source with existing CIR symbols also supports splits at AST statement
+  boundaries.
+- Each request carries its own scope, numbered primary excerpt, related
+  source-backed symbols, masked observations and unresolved dependency identifiers. Large
   declarations can split at contained symbol boundaries with the enclosing
   header and references. Any oversized fragment without a supported split
   receives `CONTEXT_LIMIT`. Cross-file evidence must appear inside the same
@@ -36,8 +36,9 @@ An unconfigured worker reports `DISABLED`.
   crashed transport, timeout, cancellation, invalid JSON, output truncation or a
   budget failure leave the original deterministic `Scan` object intact. Only
   the readiness check has a retry. Inference is loopback-only.
-- The schema requires immutable unit and analysis IDs, exact masked quotes,
-  scoped file and symbol references and real line ranges. Scanner evidence must
+- The schema binds unit and analysis IDs and allowed references per request.
+  Validation also requires exact masked quotes, scoped file and symbol pairs
+  and real line ranges. Scanner evidence must
   overlap an admitted citation. Stable receipt digests deduplicate findings.
   Validated local evidence is `UNCONFIRMED`, `SECURITY_REVIEW` and `INELIGIBLE`
   for quality refactoring. Receipts retain typed descriptions and source
@@ -79,8 +80,15 @@ respectively. Planned-positive recall includes failed and missing positives in
 the denominator. Ratios with zero denominator are undefined. Results from the
 sample provide no standalone security guarantee.
 
-The approved target is a Windows RTX 4070 Laptop GPU. The real 16K structured
-benchmark is in progress. Burkay reviewed all 30 cases and approved an
+The approved target is a Windows RTX 4070 Laptop GPU with 8,188 MiB device
+memory as reported by NVIDIA-SMI. The verified loopback profile uses Windows
+Vulkan0, llama.cpp b12774 (`171527522`), the pinned Q4_K_M GGUF, 16,384 context,
+one slot, all GPU-capable layers and 42 CPU expert layers. The launcher verified
+the installed model SHA-256 before it started. The initial 10,577-token request
+timed out at 300 seconds. The second attempt returned a schema-shaped response
+with 565 output tokens and failed the scope check. The narrower request schema
+is undergoing live validation.
+Burkay reviewed all 30 cases and approved an
 author-assisted label list before viewing model predictions. İsmail’s blind
 labels and final precision/recall are pending.
 

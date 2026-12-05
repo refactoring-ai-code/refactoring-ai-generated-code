@@ -30,7 +30,7 @@ the existing deterministic scanner result remains independently usable.
 
 | Criterion | Result |
 | --- | --- |
-| Real file/line, evidence and valid response schema | Local transport and CIR tests PASS. RTX 4070 live 16K structured generation is in progress. |
+| Real file/line, evidence and valid response schema | Local transport, owned V0 and CIR tests PASS. The first RTX 4070 attempt measured 10,577 input tokens and timed out at 300 seconds. The second produced 565 output tokens for 10,701 input tokens and failed scope validation. The updated schema binds the response IDs and allowed references to the request; live validation is ongoing. |
 | Model crash preserves deterministic results | PASS in focused tests using a real loopback connection that closes during inference. Offline, timeout, truncation and cancellation preserve the original scan as well. |
 | 30 benign labelled examples with independent Burkay and İsmail labels | 30 examples prepared. Burkay approved an author-assisted label list before viewing predictions. İsmail’s blind labels are pending. |
 | Precision/recall and FP/FN denominators | Scoring and failure denominators tested. Final metrics await both label records and measured predictions. The sample provides no standalone security guarantee. |
@@ -50,12 +50,18 @@ validated using the repository’s pinned scanner installer.
 | Backend analyzer, adapter and evaluation Ruff checks | PASS on Ubuntu WSL. |
 | F07A pinned scanner smoke tests | PASS, 4 real tool cases, 0 skipped. |
 | Pinned Java helper and PMD/CPD setup | PASS. Maven built the helper and the PMD/CPD 7.29.0 archive hash verified. |
-| `pytest -c backend/pyproject.toml --rootdir . tests/language_adapters -ra` | PASS, 91 adapter tests and 0 skips, including 29 focused F07B cases. |
+| `pytest -c backend/pyproject.toml --rootdir . tests/language_adapters -ra` | PASS on the initial implementation, 91 adapter tests and 0 skips. The updated focused F07B suite passed on Windows with 30 tests, including the new owned V0 entry-point test. |
 | Documentation, security, frozen-input and final staged diff checks | PASS. Documentation and security scripts returned exit 0. Raw protected bytes matched the baseline, and the pilot verified five V0 files and one frozen test. |
 
 ## Publication and handoff
 
-The task PR references #20 and tracks independent review. Acceptance, rotation
-and issue updates require the remaining evaluation evidence and passing PR and
-main CI. The conditional next active developer is Cafer Tayyar Kılınç
-(@caferkilinc), after verified separate acceptance.
+The [task PR #96](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96)
+references #20 and requests İsmail’s independent review. The first PR head
+passed the four task checks and the task dependency audit. Its
+[Java pilot CI attempt](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47522224093/job/145680884951)
+failed when Maven Central returned HTTP 429 for `maven-clean-plugin` 3.4.1.
+Frozen input checks passed before and after the failed step. The failed pilot
+job [passed on retry](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47522224093/attempts/2). Current [PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96/checks)
+and main CI are verified during publication. Acceptance, rotation and issue
+updates require the remaining evaluation evidence. The conditional next active
+developer is Cafer Tayyar Kılınç (@caferkilinc) after verified separate acceptance.

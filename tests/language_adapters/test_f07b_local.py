@@ -18,6 +18,10 @@ from backend.analyzers.security.scanners import Observation, Receipt
 from backend.analyzers.security.snapshot import timestamp
 from backend.core.schemas.models import Evidence, Finding
 from backend.core.schemas.validation import validate_bundle
+from backend.core.workflow import Mutation
+from backend.storage.database import migrate_state, state_engine
+from backend.storage.input_validation import Intake
+from backend.storage.source_snapshots import CONSENT_KINDS, Policy, SourceSnapshots
 from metrics.f07b_local import fixture, scores
 
 SOURCE = ('def check(role):\n'
@@ -85,6 +89,9 @@ async def test_masked_scoped_valid_finding_and_deduplication():
     assert "fake only" not in serialized
     assert "<|im_start|>" not in serialized
     assert "[REDACTED]" in serialized
+    schema = runtime.generated[0]["response_format"]["json_schema"]["schema"]
+    assert schema["properties"]["unit_id"]["const"] == result.units[0].unit_id
+    assert schema["$defs"]["Citation"]["properties"]["path"]["enum"] == ["review.py"]
     assert len(result.evidence_receipts) == 1
     finding, = (r for r in result.bundle.records if isinstance(r, Finding))
     proof, = (r for r in result.bundle.records if isinstance(r, Evidence)
@@ -100,7 +107,7 @@ async def test_masked_scoped_valid_finding_and_deduplication():
 @pytest.mark.parametrize("malformation,reason", [
     ("path", "FABRICATED_REFERENCE"), ("line", "FABRICATED_REFERENCE"),
     ("quote", "FABRICATED_REFERENCE"), ("evidence", "FABRICATED_EVIDENCE"),
-    ("scope", "RESPONSE_SCOPE"), ("missing", "RESPONSE_SCOPE"),
+    ("scope", "RESPONSE_ID_MISMATCH"), ("missing", "MISSING_CONTEXT_REFERENCE"),
     ("invalid", "INVALID_JSON"), ("truncated", "INVALID_JSON"),
     ("unknown", "INVALID_RESPONSE"), ("duplicate_key", "INVALID_JSON"),
 ])
@@ -180,15 +187,26 @@ async def test_oversized_function_splits_at_statement_boundaries_and_keeps_scope
                for req in runtime.generated)
 
 
-def java_case(*, unresolved=False):
+def java_case(*, unresolved=False, snapshots=None):
     sources = {"Policy.java": b"class Policy {\n  int check() { return 1; }\n"
                 b"  int score() { return 2; }\n}\n", "Peer.java": b"int assist() { return 9; }\n"}
     manifest = {"files": [{"path": path, "size": len(raw), "sha256": sha256(raw).hexdigest()}
                          for path, raw in sources.items()], "excluded": []}
     digest = sha256(rfc8785.dumps(manifest)).hexdigest()
+    description = {"project_id": "project:scope", "version_id": "version:test",
+                   "manifest_sha256": digest, "manifest": manifest}
+    if snapshots is not None:
+        intake = Intake()
+        for path, raw in sources.items():
+            intake.add_bytes(intake.register(path), raw)
+        description = snapshots.create(
+            intake, "folder", "JAVA", {key: key in ("terms", "retention") for key in CONSENT_KINDS},
+            Policy(dict.fromkeys(CONSENT_KINDS, "f07b-test"), 1),
+            Mutation("actor:owner", "f07b-v0"),
+        )
+        digest = description["manifest_sha256"]
     offset = sources["Policy.java"].index(b"return 1")
-    scan = normalize({"project_id": "project:scope", "version_id": "version:test",
-                      "manifest_sha256": digest, "manifest": manifest}, sources, [
+    scan = normalize(description, sources, [
         Receipt("gitleaks", "8.30.1", "0" * 64, ("Policy.java",), 0, "COMPLETED", None,
                 (Observation("genesis-synthetic-secret", "Policy.java", (offset, offset + 8)),)),
     ])
@@ -222,6 +240,20 @@ def java_case(*, unresolved=False):
                                "files": list(inventory.values()), "records": records,
                                "artifacts": [], "test_suites": [], "attempts": []})
     return scan, symbols, sources, ("symbol:check",), frozenset(sources)
+
+
+async def test_review_version_uses_owned_immutable_v0(tmp_path):
+    engine = state_engine(tmp_path / "f07b.db")
+    migrate_state(engine)
+    snapshots = SourceSnapshots(engine)
+    scan, symbols, _, ids, paths = java_case(snapshots=snapshots)
+    runtime = FakeRuntime()
+    service = LocalReview(runtime)
+    options = {"symbol_ids": ids, "authorized_paths": paths}
+    other = await service.review_version(snapshots, "actor:other", scan, symbols, **options)
+    assert other.scan is scan and other.reason == "SOURCE_UNAVAILABLE" and not runtime.measured
+    owner = await service.review_version(snapshots, "actor:owner", scan, symbols, **options)
+    assert owner.scan is scan and owner.status == "COMPLETED" and len(runtime.generated) == 1
 
 
 async def test_cross_file_evidence_and_unresolved_dynamic_dependency():
@@ -260,8 +292,9 @@ async def test_oversized_class_splits_at_declarations_with_the_parent_header():
     packets = [payload(req) for req in runtime.generated]
     packets_by_symbol = {packet["excerpts"][0]["symbol_id"]: packet for packet in packets}
     assert {"symbol:check", "symbol:score"} <= packets_by_symbol.keys()
-    assert any("class Policy" in excerpt["source"]
-               for excerpt in packets_by_symbol["symbol:check"]["excerpts"][1:])
+    dependencies = packets_by_symbol["symbol:check"]["excerpts"][1:]
+    assert any("class Policy" in line for excerpt in dependencies
+               for _, line in excerpt["lines"])
 
 
 async def test_fifo_queue_cancels_queued_request_and_preserves_first_scan():

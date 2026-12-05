@@ -59,12 +59,12 @@ def benchmark_source(groups: int) -> str:
     rules = [
         ("available", "!policy.enabled()", "continue;"),
         ("workspace", "!request.workspace().equals(policy.workspace())", "continue;"),
-        ("review", "request.samples() > policy.maximum()", "queue.add(policy.name());"),
+        ("review", "request.samples() > policy.maximum()", "continue;"),
         ("owner", "!request.actor().equals(policy.owner())", "continue;"),
         ("quota", "policy.maximum() < 1", "continue;"),
         ("scope", "!request.dryRun() && policy.previewOnly()", "continue;"),
-        ("audit", "request.includeDetails() && policy.publicView()", "queue.add(policy.note());"),
-        ("policy", "request.samples() < 0", "queue.clear();"),
+        ("audit", "request.includeDetails() && policy.publicView()", "continue;"),
+        ("policy", "request.samples() < 0", "continue;"),
     ]
     lines = ["final class SyntheticPolicy {",
              "static java.util.List<String> check(DemoRequest request, DemoPolicies policies) {",
@@ -72,6 +72,10 @@ def benchmark_source(groups: int) -> str:
              "    if (!request.ownerApproved()) return java.util.List.of(\"preview available\");"]
     for index in range(groups):
         name, test, action = rules[index % len(rules)]
+        if index == 27:
+            name, test, action = (
+                "audit", "policy.publicView()", "queue.add(policy.privateNote());",
+            )
         # Different named cases retain inspectable static conditions throughout the unit.
         lines.extend((f'    for (var policy : policies.{name}Rules("sample-{index:03}")) {{',
                       f"        if ({test}) {{ {action} }}",
@@ -189,12 +193,18 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--timeout", type=float, default=300)
     parser.add_argument("--deadline", type=float, default=450)
+    parser.add_argument("--case-id", action="append", help="Select a case for a diagnostic run.")
     parser.add_argument("--predictions", type=Path)
     parser.add_argument("--burkay-labels", type=Path)
     parser.add_argument("--ismail-labels", type=Path)
     args = parser.parse_args()
     corpus_sha = sha256(CASES.read_bytes()).hexdigest()
     cases = json.loads(CASES.read_text(encoding="utf-8"))["cases"]
+    if args.case_id:
+        ids = set(args.case_id)
+        if args.mode != "cases" or not ids <= {case["id"] for case in cases}:
+            parser.error("--case-id requires cases mode and existing example IDs")
+        cases = [case for case in cases if case["id"] in ids]
     if args.mode != "score":
         asyncio.run(run(args, cases, corpus_sha))
         return

@@ -40,11 +40,13 @@ class Excerpt:
 
     def wire(self) -> dict:
         loc = self.location
+        numbered_lines = list(zip(range(loc.start_line, self.last_line + 1),
+                                  self.text.split("\n"), strict=False))
         return {
             "file_id": loc.file_id, "path": loc.path, "sha256": loc.file_sha256,
             "symbol_id": self.symbol_id, "start_line": loc.start_line,
             "start_column": loc.start_column, "end_line": loc.end_line,
-            "end_column": loc.end_column, "source": self.text,
+            "end_column": loc.end_column, "lines": numbered_lines,
         }
 
 

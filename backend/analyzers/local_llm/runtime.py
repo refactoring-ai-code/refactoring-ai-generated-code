@@ -55,8 +55,8 @@ class Runtime:
                 or url.path != "/v1" or url.query or url.fragment
                 or url.username is not None or url.password is not None):
             raise ValueError("The model endpoint must be an explicit loopback address.")
-        if not math.isfinite(timeout) or not 0 < timeout <= 300:
-            raise ValueError("The model timeout must be between zero and 300 seconds.")
+        if not math.isfinite(timeout) or not 0 < timeout <= 900:
+            raise ValueError("The model timeout must be between zero and 900 seconds.")
         self._host = url.hostname
         self._port = url.port or 80
         self._timeout = timeout
