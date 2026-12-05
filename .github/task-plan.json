@@ -636,7 +636,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 20,
       "allowed_paths": [
         "backend/analyzers/local_llm/",
@@ -830,7 +830,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 24,
       "allowed_paths": [
         "backend/refactoring/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "cakarburkayy",
-    "active_task_plan_id": "F07B-LOCAL",
-    "last_confirmed_task_id": "F07B-PILOT",
-    "last_confirmed_commit": "0db12f6081c0e7ec007edd324290608038ea118b",
-    "rotation_index": 0,
+    "active_owner": "caferkilinc",
+    "active_task_plan_id": "F09-SCHED",
+    "last_confirmed_task_id": "F07B-LOCAL",
+    "last_confirmed_commit": "1e68fd85cb75af5ec8ee490a882b03623e4071e1",
+    "rotation_index": 1,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "caferkilinc",
-    "last_accepted_handoff_key": "F07B-PILOT:bf61997924c0033c5467ab67e2fdc59740f95db4",
+    "next_owner_if_accepted": "Yaman-A-E",
+    "last_accepted_handoff_key": "F07B-LOCAL:5447011f1bfe75116f2cbac29ec3858619146367",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-03 — F07B-PILOT #19 PR #94 merged with passing task checks and main CI. Review was requested and no review was submitted before merge. The developer approved archived RX 9070 XT results for this pilot as an explicit exception. Live measurement remains NOT_RUN. Rotation advances once from index 4 to 0 for cakarburkayy and F07B-LOCAL #20 after verification of native prerequisites #19 and #18."
+    "note": "2026-12-05 — F07B-LOCAL #20 PR #96 merged with passing required PR and main checks. Independent GitHub review was requested. No GitHub review was submitted before merge. The RTX 4070 structured benchmark and both label sets were recorded. Rotation advances once from index 0 to 1 for caferkilinc and F09-SCHED #24 after verifying prerequisite #23."
   },
   "assignment_migration": {
     "status": "PARTIAL",

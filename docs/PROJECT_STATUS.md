@@ -4,14 +4,14 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT and F07B-PILOT are accepted (16 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT and F07B-LOCAL are accepted (17 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
 > **2026-12-02 — [F08-INTEGRATE #22](F08-INTEGRATE.md) accepted.**
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
-> **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) implementation delivered for review.** The live 16K benchmark passed on the approved RTX 4070 target and the 30-case evaluation has both label lists. Burkay Çakar remains assigned pending separate acceptance.
+> **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
 > **2026-12-02 resource update:** [Local AI/Groq readiness evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) resolved the resource-only blocks for #19 and #25. #19 is now assigned and #25 remains NOT STARTED. #20 awaits #19 acceptance and #25 awaits #24. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) is planned for #20.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
@@ -613,3 +613,20 @@ source-bound unconfirmed evidence, loopback transport and deterministic fallback
 The [delivery report](../report.md) tracks the real model and independent-label
 results required for acceptance. Burkay Çakar (@cakarburkayy) remains the
 assigned developer for #20. Release remains NOT_READY.
+
+## 2026-12-05 — F07B-LOCAL acceptance and F09-SCHED assignment
+
+[Task PR #96](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96) merged at
+`1e68fd85cb75af5ec8ee490a882b03623e4071e1` from head `5447011f1bfe75116f2cbac29ec3858619146367`.
+[PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/5447011f1bfe75116f2cbac29ec3858619146367/checks) and
+[main CI](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/1e68fd85cb75af5ec8ee490a882b03623e4071e1/checks) passed. Independent GitHub review
+was requested and no GitHub review was submitted before merge.
+
+The [technical report](F07B-LOCAL.md) records the live 10,700-token RTX 4070 run
+and the 30-case evaluation. The two label lists agree on all cases. The shipped
+review remains unconfirmed and the reported precision is 13/22.
+
+The registry advances once from Burkay Çakar (index 0) to Cafer Tayyar Kılınç
+(index 1) for [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24), whose verified native prerequisite
+is [F09-CONTEXT #23](F09-CONTEXT.md). Seventeen of 34 tasks are accepted.
+Release remains NOT_READY.
