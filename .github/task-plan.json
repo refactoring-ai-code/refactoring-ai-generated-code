@@ -921,7 +921,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 26,
       "allowed_paths": [
         "backend/validation/",
@@ -965,7 +965,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 27,
       "allowed_paths": [
         "backend/refactoring/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "ismail-cevik",
-    "active_task_plan_id": "F11-VALIDATE",
-    "last_confirmed_task_id": "F10-PATCH",
-    "last_confirmed_commit": "78c23df42d6f85d91cf871f5eb0081b2005fefcd",
-    "rotation_index": 3,
+    "active_owner": "tahaugurtoyran",
+    "active_task_plan_id": "F11-RETRY",
+    "last_confirmed_task_id": "F11-VALIDATE",
+    "last_confirmed_commit": "1f77a7898ac38eb08b24f5360168583406559d87",
+    "rotation_index": 4,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "tahaugurtoyran",
-    "last_accepted_handoff_key": "F10-PATCH:ab876b9547908fbfbb119b5bc4a06e59852f7d43",
+    "next_owner_if_accepted": "cakarburkayy",
+    "last_accepted_handoff_key": "F11-VALIDATE:8885621460b41e26e84ae93b446bb7c8443bfcba",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-05 — F10-PATCH #25 PR #100 merged with passing PR and main CI. A real masked Groq request produced a scope-valid unified diff and passed Git apply check. Independent review was requested. No review was submitted before merge and main required zero approvals. Rotation advances once from index 2 to 3 for ismail-cevik and F11-VALIDATE #26 after verification of native prerequisites #17, #25 and #18."
+    "note": "2026-12-05 — F11-VALIDATE #26 PR #102 passed PR and main CI, including the real frozen Java candidate regression case and the same-rule PMD measurement. Independent review was requested from caferkilinc. No review was submitted at merge and main required zero approving reviews. Rotation advances once from index 3 to 4 for tahaugurtoyran and F11-RETRY #27. Its native prerequisite is #26."
   },
   "assignment_migration": {
     "status": "PARTIAL",
