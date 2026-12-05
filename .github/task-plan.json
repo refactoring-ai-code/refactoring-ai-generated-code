@@ -830,7 +830,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 24,
       "allowed_paths": [
         "backend/refactoring/",
@@ -874,7 +874,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 25,
       "allowed_paths": [
         "backend/refactoring/",
@@ -1638,16 +1638,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "caferkilinc",
-    "active_task_plan_id": "F09-SCHED",
-    "last_confirmed_task_id": "F07B-LOCAL",
-    "last_confirmed_commit": "1e68fd85cb75af5ec8ee490a882b03623e4071e1",
-    "rotation_index": 1,
+    "active_owner": "Yaman-A-E",
+    "active_task_plan_id": "F10-PATCH",
+    "last_confirmed_task_id": "F09-SCHED",
+    "last_confirmed_commit": "dc474b5664897d048daea38a0dd10208926e14a8",
+    "rotation_index": 2,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "Yaman-A-E",
-    "last_accepted_handoff_key": "F07B-LOCAL:5447011f1bfe75116f2cbac29ec3858619146367",
+    "next_owner_if_accepted": "ismail-cevik",
+    "last_accepted_handoff_key": "F09-SCHED:fc819b865425fd59f2196827c612666e3103aaa6",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-05 — F07B-LOCAL #20 PR #96 merged with passing required PR and main checks. Independent GitHub review was requested. No GitHub review was submitted before merge. The RTX 4070 structured benchmark and both label sets were recorded. Rotation advances once from index 0 to 1 for caferkilinc and F09-SCHED #24 after verifying prerequisite #23."
+    "note": "2026-12-05 — F09-SCHED #24 PR #98 merged with passing required PR and main checks. Independent review was requested from İsmail Çevik and no review was submitted before merge. Six concurrent workers, conflict serialization, cancellation and V0 workspace integrity were verified. Rotation advances once from index 1 to 2 for Yaman-A-E and F10-PATCH #25 after verifying native prerequisites #13, #22 and #24."
   },
   "assignment_migration": {
     "status": "PARTIAL",
