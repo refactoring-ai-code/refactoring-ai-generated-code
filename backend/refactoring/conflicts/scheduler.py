@@ -39,6 +39,14 @@ class JobResult[T]:
 type Worker[T] = Callable[[Job, Path], Awaitable[T]]
 
 
+class WorkerRejected(Exception):
+    """A worker rejection that retains a safe result and blocks prerequisites."""
+
+    def __init__(self, value):
+        super().__init__("The worker rejected the job.")
+        self.value = value
+
+
 class Scheduler:
     """One event-loop dispatcher. Workers return results from disposable workspaces."""
 
@@ -89,6 +97,8 @@ class Scheduler:
                     raise SnapshotCorrupt("The candidate workspace does not match Gate 1.")
                 try:
                     result = await worker(job, copy.path)
+                except WorkerRejected as rejected:
+                    return JobResult(job.id, job.input_sha256, Status.FAILED, rejected.value)
                 except Exception:
                     # Provider or tool exceptions may contain private workspace data.
                     return JobResult(job.id, job.input_sha256, Status.FAILED)

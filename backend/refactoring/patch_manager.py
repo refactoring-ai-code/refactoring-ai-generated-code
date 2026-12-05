@@ -1,0 +1,256 @@
+"""Produce a source-bound, unapplied patch candidate for a scheduled quality finding."""
+
+import json
+from dataclasses import dataclass, field
+from hashlib import sha256
+from pathlib import PurePosixPath
+from uuid import uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from backend.analyzers.local_llm.context import SENSITIVE
+from backend.analyzers.security.pipeline import MASK
+from backend.core.schemas.models import (
+    Artifact,
+    Attempt,
+    Finding,
+    ModelProvenance,
+    PatchCandidate,
+    SourceLocation,
+)
+from backend.core.schemas.validation import PatchPolicy, validate_bundle
+from backend.core.workflow import utc_now
+
+from .conflicts import Job
+from .context.gate1 import ApprovedSelection
+from .patch_scope import Limits, Source, redact_source, source_allowed, validate_diff
+from .providers import Failure, GenerationFailed, Provider
+
+
+class _Proposal(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    diff: str = Field(min_length=1, max_length=48_000)
+    explanation: str = Field(min_length=1, max_length=2048)
+
+
+@dataclass(frozen=True, slots=True)
+class Egress:
+    provider: str
+    max_prompt_tokens: int = 6_000
+    max_completion_tokens: int = 800
+
+    def __post_init__(self):
+        if any(
+            type(value) is not int or value <= 0
+            for value in (self.max_prompt_tokens, self.max_completion_tokens)
+        ):
+            raise ValueError("Provider token limits must be positive integers.")
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PatchDraft:
+    candidate: PatchCandidate
+    attempt: Attempt
+    artifact: Artifact
+    diff: bytes
+    explanation: str
+    prompt_tokens: int
+    completion_tokens: int
+    response_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class PatchOutcome:
+    failure: Failure | None = None
+    retry_after: int | None = None
+    http_status: int | None = None
+    draft: PatchDraft | None = field(default=None, repr=False)
+
+
+def _record_masks(
+    finding_records: dict, paths: set[str], reviewed_masks: dict[str, frozenset[int]],
+) -> dict[str, set[int]]:
+    masks = {path: set(reviewed_masks.get(path, ())) for path in paths}
+    for record in finding_records.values():
+        if not isinstance(record, Finding) or record.tool.tool_id != "gitleaks":
+            continue
+        for loc_id in record.location_ids:
+            loc = finding_records[loc_id]
+            if loc.path not in paths:
+                continue
+            if loc.resolution != "RESOLVED":
+                raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+            last_line = loc.end_line - int(loc.end_column == 1)
+            masks[loc.path].update(range(loc.start_line, last_line + 1))
+    return masks
+
+
+class PatchManager:
+    """Trusted, in-process generator. The provider never sets a repository path."""
+
+    def __init__(
+        self,
+        approval: ApprovedSelection,
+        provider: Provider,
+        egress: Egress,
+        *,
+        cloud_consent: bool,
+        limits: Limits,
+        protected_paths: tuple[str, ...],
+        reviewed_masks: dict[str, frozenset[int]],
+    ):
+        self._approval = approval
+        self._provider = provider
+        self._egress = egress
+        self._cloud_consent = cloud_consent is True
+        self._limits = limits
+        self._policy_protected = PatchPolicy(approval.bundle.scope, (), (), ()).protected_paths
+        self._policy_protected += protected_paths
+        self._masks = reviewed_masks
+
+    def _prepare(
+        self, job: Job, workspace_sources: dict[str, bytes],
+    ) -> tuple[str, dict[str, Source]]:
+        if not self._cloud_consent or self._provider.name != self._egress.provider:
+            raise GenerationFailed(Failure.EGRESS_DENIED)
+        if (
+            job.masked_payload is None
+            or job.finding_id not in self._approval.selection.selected_finding_ids
+        ):
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+
+        identities = {file.path: file for file in self._approval.bundle.files}
+        records = {record.id: record for record in self._approval.bundle.records}
+        finding = records[job.finding_id]
+        if not isinstance(finding, Finding) or finding.classification != "QUALITY_REFACTOR":
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        paths = set(job.read_paths) | set(job.write_paths)
+        included = {
+            path for path in paths
+            if path in identities and source_allowed(identities[path], self._policy_protected)
+        }
+        if not included or included != paths or not job.write_paths:
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        # Bounded workers never send frozen test bodies or policy files.
+        if len(included) > 18:
+            raise GenerationFailed(Failure.TOKEN_LIMIT)
+
+        masks = _record_masks(records, included, self._masks)
+        aliases, inputs, allowed = {}, [], {}
+        for number, path in enumerate(sorted(included)):
+            raw = workspace_sources.get(path)
+            if raw is None or raw != self._approval.sources.get(path):
+                raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+            source = redact_source(identities[path], raw, frozenset(masks[path]))
+            alias = f"source-{number}" + PurePosixPath(path).suffix.casefold()
+            aliases[path] = alias
+            writable = path in job.write_paths
+            inputs.append({"alias": alias, "lines": source.masked_lines, "writable": writable})
+            if writable:
+                allowed[alias] = source
+
+        targets = []
+        for loc_id in finding.location_ids:
+            loc = records[loc_id]
+            if (
+                not isinstance(loc, SourceLocation) or loc.resolution != "RESOLVED"
+                or aliases.get(loc.path) not in allowed
+            ):
+                raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+            targets.append({"alias": aliases[loc.path], "from": loc.start_line, "to": loc.end_line})
+        if not targets:
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+
+        # Registry rules are short IDs. Arbitrary rule text never goes to the provider.
+        rule = finding.rule_id
+        if not rule or not rule.isascii() or SENSITIVE.search(rule) or len(rule) > 96:
+            rule = "approved-quality-refactoring"
+        prompt = json.dumps({
+            "rule": rule,
+            "targets": targets,
+            "files": inputs,
+            "max_changed_lines": self._limits.changed_lines,
+            "max_changed_files": self._limits.files,
+        }, ensure_ascii=False, separators=(",", ":"))
+        if len(prompt.encode("utf-8")) > self._egress.max_prompt_tokens:
+            raise GenerationFailed(Failure.TOKEN_LIMIT)
+        return prompt, allowed
+
+    async def generate(self, job: Job, workspace_sources: dict[str, bytes]) -> PatchDraft:
+        prompt, allowed = self._prepare(job, workspace_sources)
+        response = await self._provider.generate(
+            prompt,
+            max_prompt_tokens=self._egress.max_prompt_tokens,
+            max_completion_tokens=self._egress.max_completion_tokens,
+        )
+        if (
+            type(response.prompt_tokens) is not int
+            or not 0 < response.prompt_tokens <= self._egress.max_prompt_tokens
+            or type(response.completion_tokens) is not int
+            or not 0 < response.completion_tokens <= self._egress.max_completion_tokens
+            or not isinstance(response.response_id, str) or not response.response_id
+        ):
+            raise GenerationFailed(Failure.INVALID_RESPONSE)
+        try:
+            proposal = _Proposal.model_validate_json(response.content)
+            if (
+                not proposal.explanation.strip() or SENSITIVE.search(proposal.explanation)
+                or MASK in proposal.explanation
+            ):
+                raise ValueError
+            proposal.explanation.encode("utf-8")
+        except (ValidationError, ValueError):
+            raise GenerationFailed(Failure.INVALID_RESPONSE) from None
+        diff, changes = validate_diff(proposal.diff, allowed, self._limits)
+        return self._draft(job, allowed, diff, changes, proposal, response)
+
+    def _draft(self, job, allowed, diff, changes, proposal, response) -> PatchDraft:
+        bundle = self._approval.bundle
+        nonce = uuid4().hex
+        attempt = Attempt(
+            id="attempt:" + nonce, job_id=job.id, number=1, started=True,
+            execution_status="COMPLETED", reason=None, failure_kind=None,
+            evidence_ids=[], artifact_ids=["artifact:" + nonce],
+        )
+        artifact = Artifact(
+            id="artifact:" + nonce, sha256=sha256(diff).hexdigest(),
+            media_type="text/x-diff", redaction="MASKED",
+        )
+        allowed_paths = sorted(source.file.path for source in allowed.values())
+        candidate = PatchCandidate(
+            id="patch:" + nonce, kind="PatchCandidate", schema_version="1.0.0",
+            scope=bundle.scope, subject_sha256=bundle.scope.baseline_sha256, recorded_at=utc_now(),
+            job_id=job.id, attempt_id=attempt.id, selection_id=self._approval.selection.id,
+            target_finding_id=job.finding_id, technique="QUALITY_REFACTOR",
+            diff_artifact_id=artifact.id, diff_sha256=artifact.sha256,
+            output_snapshot_sha256=None, output_manifest_artifact_id=None,
+            output_snapshot_reason="Candidate has not been materialized.",
+            allowed_paths=allowed_paths, changed_files=changes,
+            model=ModelProvenance(
+                provider=self._provider.name, model=self._provider.model, revision=None,
+                revision_reason="Provider did not publish an exact model revision.",
+                settings={
+                    "max_prompt_tokens": self._egress.max_prompt_tokens,
+                    "max_completion_tokens": self._egress.max_completion_tokens,
+                },
+                settings_reason=None,
+            ),
+            validation_ids=[], security_finding_ids=[], security_status="NOT_RUN",
+            behavior_status="UNVERIFIED", quality_outcome="NOT_COMPARABLE",
+            applicability="UNVERIFIED", rejection_reasons=["Candidate validation is pending."],
+            confidence={"value": None, "reason": "Candidate has not been independently validated."},
+        )
+        policy = PatchPolicy(
+            bundle.scope, tuple(allowed_paths), tuple(bundle.files),
+            tuple(bundle.test_suites), self._policy_protected,
+        )
+        validate_bundle(bundle.model_copy(update={
+            "records": [*bundle.records, candidate], "attempts": [*bundle.attempts, attempt],
+            "artifacts": [*bundle.artifacts, artifact],
+        }), patch_policy=policy)
+        return PatchDraft(
+            candidate, attempt, artifact, diff, proposal.explanation,
+            response.prompt_tokens, response.completion_tokens,
+            sha256(response.response_id.encode("utf-8")).hexdigest(),
+        )
