@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "issue": 20,
+  "evaluation_code_revision": "95f6a06fea9f39fd556e6a273f8b1b8a29a9a962",
+  "corpus_sha256": "3643f8109d45df38fb55858ca8901cdfc60cd68a8ff3668a672e20197c68a0a3",
+  "retained_predictions_sha256": "e044e291732c12011614bd87ba90b6cbd4d02348d24d5f6506c2e842028176d2",
+  "planned_cases": 30,
+  "attempted_cases": 30,
+  "completed_cases": 27,
+  "incomplete_cases": 3,
+  "incomplete_reasons": {
+    "FABRICATED_REFERENCE": 2,
+    "MISSING_CONTEXT": 1
+  },
+  "profile": {
+    "context_tokens": 16384,
+    "build": "b12774-171527522",
+    "max_findings": 1,
+    "transport_timeout_seconds": 180.0,
+    "review_deadline_seconds": 240.0
+  },
+  "labels": {
+    "cakarburkayy": {
+      "reviewed_cases": 30,
+      "origin": "Developer approved an author-assisted label list before receiving live model predictions."
+    },
+    "ismail-cevik": {
+      "status": "PENDING",
+      "request_url": "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96"
+    }
+  },
+  "final_scores": {
+    "status": "BLOCKED",
+    "reason": "Independent İsmail Çevik labels are pending."
+  }
+}

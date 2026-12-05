@@ -31,9 +31,9 @@ the existing deterministic scanner result remains independently usable.
 | Criterion | Result |
 | --- | --- |
 | Real file/line, evidence and valid response schema | PASS. The final [live RTX 4070 benchmark](metrics/f07b_local_live_2026-12-05.json) produced three validated unconfirmed findings from 10,700 input tokens and 564 output tokens in 259.95 s. The record retains the three failed attempts and the measured RAM and GPU memory peaks. |
-| Model crash preserves deterministic results | PASS in focused tests using a real loopback connection that closes during inference. Offline, timeout, truncation and cancellation preserve the original scan as well. |
-| 30 benign labelled examples with independent Burkay and İsmail labels | 30 examples prepared and live model runs in progress. Burkay approved an author-assisted label list before viewing predictions. İsmail’s blind labels are pending. |
-| Precision/recall and FP/FN denominators | Scoring and failure denominators tested. Final metrics await both label records and measured predictions. The sample provides no standalone security guarantee. |
+| Model crash preserves deterministic results | PASS in focused tests using a real loopback connection that closes during inference. Offline, timeout, truncation and cancellation preserve the original scan as well. The post-shutdown live client returned `UNAVAILABLE` and preserved the original scan. |
+| 30 benign labelled examples with independent Burkay and İsmail labels | All 30 real model runs completed their attempts. 27 passed response validation, two produced fabricated source references and one reported missing context. Burkay approved an author-assisted label list before viewing predictions. İsmail’s blind labels are pending. |
+| Precision/recall and FP/FN denominators | The [case evaluation record](metrics/f07b_local_evaluation_2026-12-05.json) retains the planned, attempted, completed and incomplete denominators. Preliminary one-reviewer scores and per-case model predictions remain private for blind review. Final metrics await İsmail’s labels. The sample provides no standalone security guarantee. |
 
 ## Local repository checks
 

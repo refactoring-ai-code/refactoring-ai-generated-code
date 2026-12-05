@@ -107,8 +107,14 @@ measured configuration and workload.
 
 ### Independent labels
 
+The [model evaluation record](../metrics/f07b_local_evaluation_2026-12-05.json)
+contains the 30-case denominator. All cases ran with the pinned local model.
+27 completed, two returned fabricated source references and one reported missing
+context. The three incomplete runs remain in the planned-case denominator.
+
 Burkay reviewed all 30 cases and approved an author-assisted label list before
-viewing model predictions. The 30-example model run is in progress.
-İsmail’s blind labels and final precision/recall are pending.
+viewing model predictions. The preliminary single-reviewer calculation and the
+case predictions remain private while İsmail’s blind review is pending. Final
+precision, recall, FP and FN await the second reviewer’s labels.
 
 See the [delivery report](../report.md) for repository and publication checks.
