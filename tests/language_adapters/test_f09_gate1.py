@@ -1,5 +1,6 @@
 """Run the F09 gate adapter against the persisted F08 approval and sealed CIR inputs."""
 
+from functools import partial
 from hashlib import sha256
 from itertools import pairwise
 
@@ -50,11 +51,20 @@ SOURCE_PATH = "Example.java"
 
 
 @pytest.fixture
-def approved_store(tmp_path, helper_jar, monkeypatch):
+def make_approved_store(tmp_path, helper_jar, monkeypatch):
+    return partial(_approved_store, tmp_path, helper_jar, monkeypatch)
+
+
+@pytest.fixture
+def approved_store(make_approved_store):
+    return make_approved_store({SOURCE_PATH: SOURCE}, {"gate": SOURCE_PATH})
+
+
+def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets):
     engine = state_engine(tmp_path / "ctx.sqlite")
     migrate_state(engine)
     store = SourceSnapshots(engine)
-    sources = {SOURCE_PATH: SOURCE, FIXED_TEST: (ROOT / FIXED_TEST).read_bytes()}
+    sources = {**sources, FIXED_TEST: (ROOT / FIXED_TEST).read_bytes()}
     intake = Intake()
     intake.files.extend(SourceFile(path, data) for path, data in sources.items())
     description = store.create(
@@ -81,7 +91,7 @@ def approved_store(tmp_path, helper_jar, monkeypatch):
         if file.path == FIXED_TEST else file
         for file in java.files
     ]
-    source = next(file for file in files if file.path == SOURCE_PATH)
+    by_path = {file.path: file for file in files}
     seal, _ = _pilot_inputs(ROOT / "tests/validation/characterization")
     base = {
         "schema_version": "1.0.0",
@@ -128,74 +138,86 @@ def approved_store(tmp_path, helper_jar, monkeypatch):
         reason=None,
         evidence_ids=[receipt_evidence.id],
     )
-    location = SourceLocation(
-        **base,
-        kind="SourceLocation",
-        id="location:gate-finding",
-        path=source.path,
-        file_id=source.id,
-        file_sha256=source.sha256,
-        resolution="RESOLVED",
-        reason=None,
-        start_line=2,
-        start_column=24,
-        end_line=2,
-        end_column=32,
-        symbol_id=None,
-    )
+    locations = {
+        target: SourceLocation(
+            **base,
+            kind="SourceLocation",
+            id=f"location:{target}-finding",
+            path=path,
+            file_id=by_path[path].id,
+            file_sha256=by_path[path].sha256,
+            resolution="RESOLVED",
+            reason=None,
+            start_line=2,
+            start_column=24,
+            end_line=2,
+            end_column=32,
+            symbol_id=None,
+        )
+        for target, path in targets.items()
+    }
     artifact = Artifact(
         id="artifact:gate-fixture",
         sha256=sha256(b"synthetic quality evidence").hexdigest(),
         media_type="application/json",
         redaction="NO_SENSITIVE_CONTENT",
     )
-    proof = Evidence(
-        **base,
-        kind="Evidence",
-        id="evidence:gate",
-        producer_kind="DETERMINISTIC_TOOL",
-        actor_id=None,
-        tool=receipt_evidence.tool,
-        rule_id="fixture/target",
-        model=None,
-        artifact_id=artifact.id,
-        location_ids=[location.id],
-        symbol_ids=[],
-        verification="VERIFIED",
-        confidence=Confidence(value=1.0, reason=None),
-        redaction=artifact.redaction,
-    )
-    finding = Finding(
-        **base,
-        kind="Finding",
-        id="finding:gate",
-        classification="QUALITY_REFACTOR",
-        category="QUALITY",
-        rule_id="fixture/target",
-        tool=proof.tool,
-        location_ids=[location.id],
-        evidence_ids=[proof.id],
-        confidence=proof.confidence,
-        eligibility="ELIGIBLE",
-        eligibility_reason=None,
-        status="OPEN",
-    )
+    proofs = {
+        target: Evidence(
+            **base,
+            kind="Evidence",
+            id=f"evidence:{target}",
+            producer_kind="DETERMINISTIC_TOOL",
+            actor_id=None,
+            tool=receipt_evidence.tool,
+            rule_id="fixture/target",
+            model=None,
+            artifact_id=artifact.id,
+            location_ids=[location.id],
+            symbol_ids=[],
+            verification="VERIFIED",
+            confidence=Confidence(value=1.0, reason=None),
+            redaction=artifact.redaction,
+        )
+        for target, location in locations.items()
+    }
+    findings = [
+        Finding(
+            **base,
+            kind="Finding",
+            id=f"finding:{target}",
+            classification="QUALITY_REFACTOR",
+            category="QUALITY",
+            rule_id="fixture/target",
+            tool=proofs[target].tool,
+            location_ids=[location.id],
+            evidence_ids=[proofs[target].id],
+            confidence=proofs[target].confidence,
+            eligibility="ELIGIBLE",
+            eligibility_reason=None,
+            status="OPEN",
+        )
+        for target, location in locations.items()
+    ]
     bundle = java.model_copy(update={
         "files": files,
         "artifacts": [artifact, *receipt.evidence.artifacts],
-        "records": [location, proof, finding, receipt_evidence, test],
+        "records": [*locations.values(), *proofs.values(), *findings, receipt_evidence, test],
         "test_suites": [seal.suite],
     })
     selections = IssueSelections(store)
     assert selections.publish(ACTOR, bundle, receipt.receipt, seal.manifest) == (
         State.AWAITING_ISSUE_SELECTION
     )
-    fingerprints = [{"finding_id": finding.id, "fingerprint": finding_fingerprint(finding)}]
+    fingerprints = [
+        {"finding_id": finding.id, "fingerprint": finding_fingerprint(finding)}
+        for finding in findings
+    ]
     proposal = IssueSelection(
         **base,
         kind="IssueSelection",
         id="selection:proposal",
-        selected_finding_ids=[finding.id],
+        selected_finding_ids=[finding.id for finding in findings],
         baseline_test_result_ids=[test.id],
         snapshots=fingerprints,
         fingerprint=selection_fingerprint(scope, fingerprints),

@@ -12,6 +12,7 @@
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
+> **2026-12-05 — [F09-SCHED #24](F09-SCHED.md) implemented.** The Gate 1 conflict DAG and bounded scheduler are ready for task verification and separate acceptance. Cafer Tayyar Kılınç remains the active owner.
 > **2026-12-02 resource update:** [Local AI/Groq readiness evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) resolved the resource-only blocks for #19 and #25. #19 is now assigned and #25 remains NOT STARTED. #20 awaits #19 acceptance and #25 awaits #24. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) is planned for #20.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
 > verified. The Turkish and English SRS v0.4.0 were approved on 2026-10-27 and amended to v0.4.1 by ADR 0007.
@@ -630,3 +631,11 @@ The registry advances once from Burkay Çakar (index 0) to Cafer Tayyar Kılın�
 (index 1) for [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24), whose verified native prerequisite
 is [F09-CONTEXT #23](F09-CONTEXT.md). Seventeen of 34 tasks are accepted.
 Release remains NOT_READY.
+
+## 2026-12-05 — F09-SCHED implementation
+
+The [technical report](F09-SCHED.md) describes the approved task DAG, conflict
+ordering and six-job scheduler. Real concurrent tests exercise isolated V0
+copies, shared-contract serialization, cancellation and late results. The
+[delivery report](../report.md) records the check outcomes. Separate acceptance
+is pending and the active task remains F09-SCHED #24.
