@@ -16,8 +16,9 @@
 - [F08-INTEGRATE first approval on immutable V0](F08-INTEGRATE.md)
 - [F09-CONTEXT source-bound context builder](F09-CONTEXT.md)
 - [F07B-PILOT local model compatibility evidence](F07B-PILOT.md)
+- [F07B-LOCAL bounded local security review](F07B-LOCAL.md)
 - [Local AI/Groq resource readiness](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)
-- [Local AI context packaging and dispatch (planned #20)](LOCAL_AI_CONTEXT_PACKAGING.md)
+- [Local AI context packaging and dispatch contract](LOCAL_AI_CONTEXT_PACKAGING.md)
 - [Decisions](DECISIONS/0001-scope-and-governance.md)
 
 The public documentation describes the approved technical plan without publishing the private academic DOCX or sensitive source material.
