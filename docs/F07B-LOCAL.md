@@ -81,18 +81,34 @@ respectively. Planned-positive recall includes failed and missing positives in
 the denominator. Ratios with zero denominator are undefined. Results from the
 sample provide no standalone security guarantee.
 
-The approved target is a Windows RTX 4070 Laptop GPU with 8,188 MiB device
-memory as reported by NVIDIA-SMI. The verified loopback profile uses Windows
-Vulkan0, llama.cpp b12774 (`171527522`), the pinned Q4_K_M GGUF, 16,384 context,
+### Live 16K structured output
+
+The approved Windows RTX 4070 Laptop GPU target ran the pinned Q4_K_M model
+through llama.cpp b12774 (`171527522`) and Vulkan0, with 16,384 context tokens,
 one slot, all GPU-capable layers and 42 CPU expert layers. The launcher verified
-the installed model SHA-256 before it started. The initial 10,577-token request
-timed out at 300 seconds. The second attempt returned 565 output tokens and
-failed the scope check. The third returned 597 output tokens and cited scanner
-evidence that was absent from the request. The earlier narrow schema passed a
-small diagnostic. The final schema constrains scanner evidence to the supplied
-identifiers as well. A new live run is in progress.
-Burkay reviewed all 30 cases and approved an
-author-assisted label list before viewing model predictions. İsmail’s blind
-labels and final precision/recall are pending.
+the 17,988,419,552-byte GGUF against the pinned SHA-256. The benchmark records
+one completed and three unsuccessful attempts against the
+[live evidence record](../metrics/f07b_local_live_2026-12-05.json).
+
+| Live attempt | Exact input tokens | Output tokens | Elapsed | Source validation |
+| --- | ---: | ---: | ---: | --- |
+| Original schema | 10,577 | Unavailable | 300.06 s | Transport timeout |
+| Numbered lines | 10,701 | 565 | 202.81 s | Scope mismatch rejected |
+| Request-bound IDs | 10,701 | 597 | 218.44 s | Fabricated scanner evidence rejected |
+| Request-bound scanner evidence | 10,700 | 564 | 259.95 s | Three source-aligned findings admitted as `UNCONFIRMED` |
+
+The final run used a 600-second transport timeout and a 720-second overall
+review deadline. Across 240 samples its cumulative process RAM high-water mark
+was 20.832 GiB. The sampled process GPU peaks were 3.829 GiB dedicated and
+3.940 GiB shared. Minimum sampled free physical RAM was 4.277 MiB on this host.
+Elapsed time includes request packaging, tokenizer calls and generation.
+The synthetic Java method benchmark and failed attempts describe only the
+measured configuration and workload.
+
+### Independent labels
+
+Burkay reviewed all 30 cases and approved an author-assisted label list before
+viewing model predictions. The 30-example model run is in progress.
+İsmail’s blind labels and final precision/recall are pending.
 
 See the [delivery report](../report.md) for repository and publication checks.

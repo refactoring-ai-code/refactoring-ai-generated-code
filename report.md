@@ -30,9 +30,9 @@ the existing deterministic scanner result remains independently usable.
 
 | Criterion | Result |
 | --- | --- |
-| Real file/line, evidence and valid response schema | Local transport, owned V0 and CIR tests PASS. The first RTX 4070 attempt timed out. The second failed scope validation. The third failed deterministic-evidence validation. The revised grammar constrains all three identity fields and cited scanner evidence. A small diagnostic produced three validated findings. The final 10–12K run is in progress. |
+| Real file/line, evidence and valid response schema | PASS. The final [live RTX 4070 benchmark](metrics/f07b_local_live_2026-12-05.json) produced three validated unconfirmed findings from 10,700 input tokens and 564 output tokens in 259.95 s. The record retains the three failed attempts and the measured RAM and GPU memory peaks. |
 | Model crash preserves deterministic results | PASS in focused tests using a real loopback connection that closes during inference. Offline, timeout, truncation and cancellation preserve the original scan as well. |
-| 30 benign labelled examples with independent Burkay and İsmail labels | 30 examples prepared. Burkay approved an author-assisted label list before viewing predictions. İsmail’s blind labels are pending. |
+| 30 benign labelled examples with independent Burkay and İsmail labels | 30 examples prepared and live model runs in progress. Burkay approved an author-assisted label list before viewing predictions. İsmail’s blind labels are pending. |
 | Precision/recall and FP/FN denominators | Scoring and failure denominators tested. Final metrics await both label records and measured predictions. The sample provides no standalone security guarantee. |
 
 ## Local repository checks
