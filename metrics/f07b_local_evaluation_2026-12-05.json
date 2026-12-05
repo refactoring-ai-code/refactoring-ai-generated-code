@@ -23,15 +23,272 @@
   "labels": {
     "cakarburkayy": {
       "reviewed_cases": 30,
-      "origin": "Developer approved an author-assisted label list before receiving live model predictions."
+      "origin": "Developer approved an author-assisted label list before receiving live model predictions.",
+      "positive_case_ids": [
+        "L02",
+        "L04",
+        "L06",
+        "L08",
+        "L10",
+        "L12",
+        "L14",
+        "L16",
+        "L18",
+        "L20",
+        "L22",
+        "L24",
+        "L26",
+        "L28"
+      ]
     },
     "ismail-cevik": {
-      "status": "PENDING",
-      "request_url": "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96"
+      "request_url": "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96",
+      "origin": "Independent label list attributed to \u0130smail \u00c7evik and relayed by Burkay \u00c7akar in the authorized task chat; per-case model outputs were not published.",
+      "reviewed_cases": 30,
+      "positive_case_ids": [
+        "L02",
+        "L04",
+        "L06",
+        "L08",
+        "L10",
+        "L12",
+        "L14",
+        "L16",
+        "L18",
+        "L20",
+        "L22",
+        "L24",
+        "L26",
+        "L28"
+      ]
     }
   },
   "final_scores": {
-    "status": "BLOCKED",
-    "reason": "Independent İsmail Çevik labels are pending."
+    "status": "COMPLETED",
+    "label_disagreement_ids": [],
+    "reviewers": {
+      "cakarburkayy": {
+        "planned": 30,
+        "completed": 27,
+        "tp": 13,
+        "fp": 9,
+        "fn": 0,
+        "tn": 5,
+        "failed_or_missing_positive": 1,
+        "failed_or_missing_negative": 2,
+        "precision_completed": {
+          "numerator": 13,
+          "denominator": 22,
+          "value": 0.5909090909090909
+        },
+        "recall_completed": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1.0
+        },
+        "false_positive_rate_completed": {
+          "numerator": 9,
+          "denominator": 14,
+          "value": 0.6428571428571429
+        },
+        "false_negative_rate_completed": {
+          "numerator": 0,
+          "denominator": 13,
+          "value": 0.0
+        },
+        "recall_planned_positives": {
+          "numerator": 13,
+          "denominator": 14,
+          "value": 0.9285714285714286
+        }
+      },
+      "ismail-cevik": {
+        "planned": 30,
+        "completed": 27,
+        "tp": 13,
+        "fp": 9,
+        "fn": 0,
+        "tn": 5,
+        "failed_or_missing_positive": 1,
+        "failed_or_missing_negative": 2,
+        "precision_completed": {
+          "numerator": 13,
+          "denominator": 22,
+          "value": 0.5909090909090909
+        },
+        "recall_completed": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1.0
+        },
+        "false_positive_rate_completed": {
+          "numerator": 9,
+          "denominator": 14,
+          "value": 0.6428571428571429
+        },
+        "false_negative_rate_completed": {
+          "numerator": 0,
+          "denominator": 13,
+          "value": 0.0
+        },
+        "recall_planned_positives": {
+          "numerator": 13,
+          "denominator": 14,
+          "value": 0.9285714285714286
+        }
+      }
+    }
+  },
+  "case_outcomes": {
+    "L01": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L02": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L03": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L04": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L05": {
+      "status": "COMPLETED",
+      "predicted_positive": false,
+      "reason": null
+    },
+    "L06": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L07": {
+      "status": "COMPLETED",
+      "predicted_positive": false,
+      "reason": null
+    },
+    "L08": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L09": {
+      "status": "COMPLETED",
+      "predicted_positive": false,
+      "reason": null
+    },
+    "L10": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L11": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L12": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L13": {
+      "status": "COMPLETED",
+      "predicted_positive": false,
+      "reason": null
+    },
+    "L14": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L15": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L16": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L17": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L18": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L19": {
+      "status": "INCOMPLETE",
+      "predicted_positive": null,
+      "reason": "FABRICATED_REFERENCE"
+    },
+    "L20": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L21": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L22": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L23": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L24": {
+      "status": "INCOMPLETE",
+      "predicted_positive": null,
+      "reason": "FABRICATED_REFERENCE"
+    },
+    "L25": {
+      "status": "COMPLETED",
+      "predicted_positive": false,
+      "reason": null
+    },
+    "L26": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L27": {
+      "status": "INCOMPLETE",
+      "predicted_positive": null,
+      "reason": "MISSING_CONTEXT"
+    },
+    "L28": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L29": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    },
+    "L30": {
+      "status": "COMPLETED",
+      "predicted_positive": true,
+      "reason": null
+    }
   }
 }

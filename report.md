@@ -32,8 +32,8 @@ the existing deterministic scanner result remains independently usable.
 | --- | --- |
 | Real file/line, evidence and valid response schema | PASS. The final [live RTX 4070 benchmark](metrics/f07b_local_live_2026-12-05.json) produced three validated unconfirmed findings from 10,700 input tokens and 564 output tokens in 259.95 s. The record retains the three failed attempts and the measured RAM and GPU memory peaks. |
 | Model crash preserves deterministic results | PASS in focused tests using a real loopback connection that closes during inference. Offline, timeout, truncation and cancellation preserve the original scan as well. The post-shutdown live client returned `UNAVAILABLE` and preserved the original scan. |
-| 30 benign labelled examples with independent Burkay and İsmail labels | All 30 real model runs completed their attempts. 27 passed response validation, two produced fabricated source references and one reported missing context. Burkay approved an author-assisted label list before viewing predictions. İsmail’s blind labels are pending. |
-| Precision/recall and FP/FN denominators | The [case evaluation record](metrics/f07b_local_evaluation_2026-12-05.json) retains the planned, attempted, completed and incomplete denominators. Preliminary one-reviewer scores and per-case model predictions remain private for blind review. Final metrics await İsmail’s labels. The sample provides no standalone security guarantee. |
+| 30 benign labelled examples with independent Burkay and İsmail labels | All 30 real model runs were attempted. 27 passed response validation, two produced fabricated source references and one reported missing context. Burkay approved an author-assisted label list before receiving model predictions and later relayed İsmail Çevik’s independent labels in the task conversation. The two lists agree on all 30 cases. |
+| Precision/recall and FP/FN denominators | Both lists give precision 13/22, completed-case recall 13/13, planned-positive recall 13/14, FP rate 9/14 and FN rate 0/13. The [case evaluation record](metrics/f07b_local_evaluation_2026-12-05.json) retains the labels, per-case outcomes and the incomplete positive and negative denominators. The sample provides no standalone security guarantee. |
 
 ## Local repository checks
 
@@ -62,6 +62,6 @@ passed the four task checks and the task dependency audit. Its
 failed when Maven Central returned HTTP 429 for `maven-clean-plugin` 3.4.1.
 Frozen input checks passed before and after the failed step. The failed pilot
 job [passed on retry](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47522224093/attempts/2). Current [PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/96/checks)
-and main CI are verified during publication. Acceptance, rotation and issue
-updates require the remaining evaluation evidence. The conditional next active
+and main CI are verified during publication. Acceptance and issue updates
+depend on the verified task merge and separate acceptance PR. The conditional next active
 developer is Cafer Tayyar Kılınç (@caferkilinc) after verified separate acceptance.

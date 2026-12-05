@@ -113,8 +113,20 @@ contains the 30-case denominator. All cases ran with the pinned local model.
 context. The three incomplete runs remain in the planned-case denominator.
 
 Burkay reviewed all 30 cases and approved an author-assisted label list before
-viewing model predictions. The preliminary single-reviewer calculation and the
-case predictions remain private while İsmail’s blind review is pending. Final
-precision, recall, FP and FN await the second reviewer’s labels.
+viewing model predictions. Burkay relayed İsmail Çevik’s independent positive
+case list in the authorized task conversation. The lists agree on all 30 cases.
+
+| Measure | Burkay Çakar | İsmail Çevik |
+| --- | ---: | ---: |
+| Completed-case confusion counts (TP / FP / FN / TN) | 13 / 9 / 0 / 5 | 13 / 9 / 0 / 5 |
+| Precision among completed cases | 13/22 (59.1%) | 13/22 (59.1%) |
+| Recall among completed positives | 13/13 (100%) | 13/13 (100%) |
+| False-positive rate among completed negatives | 9/14 (64.3%) | 9/14 (64.3%) |
+| False-negative rate among completed positives | 0/13 (0%) | 0/13 (0%) |
+| Recall across all planned positives | 13/14 (92.9%) | 13/14 (92.9%) |
+
+The incomplete set contains one positive and two negative cases under each
+label list. The model supplies unconfirmed review suggestions, and the sample
+provides no standalone security guarantee.
 
 See the [delivery report](../report.md) for repository and publication checks.
