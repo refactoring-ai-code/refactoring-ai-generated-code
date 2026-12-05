@@ -12,7 +12,8 @@
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
-> **2026-12-05 — [F10-PATCH #25](F10-PATCH.md) draft.** The protected patch generator passed its focused tests. The final real Groq response lacked a hunk and failed patch admission. Acceptance remains pending.
+> **2026-12-05 — [F10-PATCH #25](F10-PATCH.md) real provider verified.** The structured-hunk response produced a bounded unified diff that passed scope and Git apply checks. Final hosted checks and separate acceptance are pending.
+> **2026-12-05 — [F10-PATCH #25](F10-PATCH.md) initial draft.** The protected patch generator passed its focused tests. The final real Groq response lacked a hunk and failed patch admission. Acceptance remains pending.
 > **2026-12-05 — [F09-SCHED #24](F09-SCHED.md) accepted.** The conflict DAG and six-job scheduler passed task PR and main CI. The registry assigns [F10-PATCH #25](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/25) to Alperen Enes Yaman (@Yaman-A-E).
 > **2026-12-02 resource update:** [Local AI/Groq readiness evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) resolved the resource-only blocks for #19 and #25. #19 is now assigned and #25 remains NOT STARTED. #20 awaits #19 acceptance and #25 awaits #24. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) is planned for #20.
 > PR #38 and #39 were merged; the 34-task / 69-edge graph was
@@ -663,3 +664,8 @@ Release remains NOT_READY.
 ## 2026-12-05 — F10-PATCH implementation draft
 
 F10-PATCH #25 remains assigned to Alperen Enes Yaman. The [provider worker](F10-PATCH.md) binds Groq requests to the approved V0, file scope, masked input and owner cloud consent. The local F10 cases passed. The final real response had one file header and no unified-diff hunk. The gate rejected it, and the real provider criterion is blocked. [Delivery report](../report.md)
+
+
+## 2026-12-05 — F10-PATCH structured Groq response verified
+
+The task adapter now requires a structured first edit and derives the unified hunk header locally. Thirty focused tests passed. A single Free-plan Groq GPT OSS 20B request produced an admitted one-file diff against masked synthetic input. The artifact passed Git apply check and V0 remained unchanged. [Technical report](F10-PATCH.md) · [Task PR #100](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/100)

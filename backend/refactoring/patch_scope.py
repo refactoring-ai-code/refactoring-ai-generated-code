@@ -163,18 +163,25 @@ def _render_hunk(
         raise GenerationFailed(Failure.INVALID_PATCH)
     old_count = sum(not line.startswith("+") for line in visible)
     new_count = sum(not line.startswith("-") for line in visible)
-    if not any(line.startswith(" ") for line in visible):
-        old_end = old_start + old_count
-        if old_start > previous_end and source.masked_lines[old_start - 1] != MASK:
-            visible.insert(0, " " + source.lines[old_start - 1])
-            old_start -= 1
-            new_start -= 1
-        elif old_end < len(source.lines) and source.masked_lines[old_end] != MASK:
-            visible.append(" " + source.lines[old_end])
-        else:
+    old_end = old_start + old_count
+    # Git treats a hunk with missing leading or trailing context as anchored to
+    # the corresponding file boundary. Supply both anchors for interior changes.
+    if old_start and not visible[0].startswith(" "):
+        if old_start <= previous_end or source.masked_lines[old_start - 1] == MASK:
             raise GenerationFailed(Failure.INVALID_PATCH)
+        visible.insert(0, " " + source.lines[old_start - 1])
+        old_start -= 1
+        new_start -= 1
         old_count += 1
         new_count += 1
+    if old_end < len(source.lines) and not visible[-1].startswith(" "):
+        if source.masked_lines[old_end] == MASK:
+            raise GenerationFailed(Failure.INVALID_PATCH)
+        visible.append(" " + source.lines[old_end])
+        old_count += 1
+        new_count += 1
+    if not any(line.startswith(" ") for line in visible):
+        raise GenerationFailed(Failure.INVALID_PATCH)
     header = f"@@ -{old_start + 1},{old_count} +{new_start + 1},{new_count} @@"
     return [header + "\n", *(line + source.eol for line in visible)], old_start + old_count
 

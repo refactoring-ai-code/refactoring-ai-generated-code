@@ -43,14 +43,29 @@ CHANGE = (
 )
 
 
-def reply(diff=CHANGE, **extra):
+def edit(
+    *, alias="source-0.java", start_line=2, original=None, replacement=None,
+):
+    return {
+        "file_alias": alias,
+        "start_line": start_line,
+        "original_lines": ["  public static int work(int x) { return x + 0; }"]
+        if original is None else original,
+        "replacement_lines": ["  public static int work(int x) { return x; }"]
+        if replacement is None else replacement,
+    }
+
+
+def proposal(**extra):
+    return {"first_edit": edit(), "more_edits": [], "explanation": "Preserve behavior."} | extra
+
+
+def reply(content=None):
     return json.dumps({
         "id": "synthetic-response", "model": Groq.model,
         "choices": [{
             "finish_reason": "stop",
-            "message": {"content": json.dumps({
-                "diff": diff, "explanation": "Preserve behavior.",
-            } | extra)},
+            "message": {"content": json.dumps(proposal() if content is None else content)},
         }],
         "usage": {"prompt_tokens": 123, "completion_tokens": 68},
     }).encode()
@@ -107,16 +122,17 @@ async def test_groq_candidate(prepared, monkeypatch, tmp_path):
             raw = network_post(body, key)
             try:
                 response = json.loads(raw)
-                diff = json.loads(response["choices"][0]["message"]["content"])["diff"]
-                if isinstance(diff, str):
-                    lines = diff.splitlines()
+                content = json.loads(response["choices"][0]["message"]["content"])
+                if isinstance(content, dict):
+                    first = content.get("first_edit")
+                    more = content.get("more_edits")
                     structure.update(
-                        git_headers=sum(line.startswith("diff --git ") for line in lines),
-                        file_headers=sum(line.startswith("--- ") for line in lines),
-                        hunks=sum(line.startswith("@@ ") for line in lines),
-                        hunk_context=sum(line.startswith(" ") for line in lines),
-                        masked_context=sum(line.startswith(" [REDACTED]") for line in lines),
-                        diff_ends_in_newline=diff.endswith("\n"),
+                        first_edit_present=isinstance(first, dict),
+                        more_edits_count=len(more) if isinstance(more, list) else None,
+                        first_edit_has_original_lines=isinstance(first, dict)
+                        and isinstance(first.get("original_lines"), list),
+                        first_edit_has_replacement_lines=isinstance(first, dict)
+                        and isinstance(first.get("replacement_lines"), list),
                     )
             except (KeyError, IndexError, TypeError, ValueError):
                 pass
@@ -170,14 +186,18 @@ async def test_groq_candidate(prepared, monkeypatch, tmp_path):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(("response", "failure"), [
-    (reply(paths=["forged.java"]), Failure.INVALID_RESPONSE),
-    (reply(diff="--- a/source-0.java\n+++ b/source-0.java\n"), Failure.INVALID_PATCH),
-    (reply(diff=CHANGE.replace("source-0.java", "../protected.java")), Failure.INVALID_PATCH),
-    (reply(diff=CHANGE.replace("@@ -1,3 +1,3 @@", "@@ -1,4 +1,3 @@")), Failure.INVALID_PATCH),
-    (reply(diff=CHANGE.replace("x + 0", "x - 0")), Failure.INVALID_PATCH),
-    (reply(diff=CHANGE.replace("x; }", "x; }\n+[REDACTED]")), Failure.INVALID_PATCH),
+    (reply(proposal(paths=["forged.java"])), Failure.INVALID_RESPONSE),
+    (reply({"diff": "--- a/source-0.java\n+++ b/source-0.java\n"}), Failure.INVALID_RESPONSE),
+    (reply({"explanation": "No edits.", "more_edits": []}), Failure.INVALID_RESPONSE),
+    (reply(proposal(first_edit=edit(alias="../protected.java"))), Failure.INVALID_RESPONSE),
+    (reply(proposal(first_edit=edit(alias="source-77.java"))), Failure.INVALID_PATCH),
+    (reply(proposal(first_edit=edit(start_line=3))), Failure.INVALID_PATCH),
+    (reply(proposal(first_edit=edit(original=["stale line"]))), Failure.INVALID_PATCH),
+    (reply(proposal(first_edit=edit(replacement=["return x;\nforged"]))), Failure.INVALID_RESPONSE),
+    (reply(proposal(first_edit=edit(replacement=["[REDACTED]"]))), Failure.INVALID_PATCH),
 ], ids=[
-    "extra-schema-field", "header-only", "traversal", "bad-hunk-count", "stale-hunk", "mask-tamper",
+    "extra-schema-field", "header-only", "missing-first-edit", "traversal", "outside-allowlist",
+    "wrong-line-number", "stale-hunk", "line-injection", "mask-tamper",
 ])
 async def test_rejected_admission(prepared, monkeypatch, response, failure):
     monkeypatch.setenv("GROQ_API_KEY", "dummy-local-test-value")
@@ -367,6 +387,18 @@ def test_admits_narrow_hunk_with_known_masked_context():
     assert change.after_sha256 == sha256(SOURCE.replace(b"x + 0", b"x")).hexdigest()
     masked_context = CHANGE.replace("-1,3 +1,3", "-1,4 +1,4") + " [REDACTED]\n"
     visible_diff, _ = validate_diff(masked_context, {"source-0.java": source}, Limits())
-    assert visible_diff == rendered.replace(
-        b"@@ -1,2 +1,2 @@\n", b"@@ -1,3 +1,3 @@\n",
-    ) + b"   // An unrelated comment.\n"
+    assert visible_diff == rendered
+    assert b"   // An unrelated comment." in rendered
+    assert b"[REDACTED]" not in rendered
+
+
+def test_groq_derives_new_hunk_offsets_without_model_arithmetic():
+    from backend.refactoring.providers.groq_hunks import to_proposal
+
+    payload = proposal(
+        first_edit=edit(start_line=1, original=[], replacement=["// header"]),
+        more_edits=[edit(start_line=3, original=["  // An unrelated comment."], replacement=[])],
+    )
+    diff = json.loads(to_proposal(json.dumps(payload)))["diff"]
+    assert "@@ -0,0 +1,1 @@\n+// header\n" in diff
+    assert "@@ -3,1 +3,0 @@\n-  // An unrelated comment.\n" in diff
