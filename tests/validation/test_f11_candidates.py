@@ -5,6 +5,7 @@ import os
 from dataclasses import replace
 from difflib import unified_diff
 from hashlib import sha256
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,8 @@ import rfc8785
 
 from backend.analyzers.quality.runner import ToolRun
 from backend.analyzers.security.scanners import Observation, Receipt
+from backend.analyzers.security.snapshot import git_tree_id
+from backend.api.issue_selection import IssueSelections
 from backend.core.schemas.models import Artifact, Attempt, ContractBundle, PatchCandidate, Scope
 from backend.core.schemas.validation import (
     PatchPolicy,
@@ -21,7 +24,7 @@ from backend.core.schemas.validation import (
     selection_fingerprint,
     validate_bundle,
 )
-from backend.core.workflow import Mutation, Workflow
+from backend.core.workflow import Mutation, State, Workflow
 from backend.refactoring.patch_manager import PatchDraft
 from backend.refactoring.patch_scope import Limits, redact_source, validate_diff
 from backend.storage.database import migrate_state, state_engine
@@ -32,7 +35,7 @@ from backend.validation.candidates.pilot import JavaPilot
 from backend.validation.candidates.service import CandidateValidator
 from backend.validation.sandbox.docker import DockerSandbox, RuntimeResult
 from backend.validation.sandbox.reports import JavaReports
-from backend.validation.sandbox.service import FrozenTests, SandboxWorker
+from backend.validation.sandbox.service import FrozenTests, SandboxWorker, _outcome
 from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM, SOURCE
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -131,14 +134,15 @@ def prepare(tmp_path, monkeypatch):
     migrate_state(engine)
     snapshots = SourceSnapshots(engine)
 
-    def make(mode="success", *, real=False, replacement=_AFTER):
+    def make(mode="success", *, real=False, replacement=_AFTER, retry=False):
+        fixed_test = FIXED_TEST if retry else _TEST
         data = {_SRC: (_ROOT / SOURCE).read_bytes(), "pom.xml": (_ROOT / POM).read_bytes(),
-                _TEST: (_ROOT / FIXED_TEST).read_bytes()}
+                fixed_test: (_ROOT / FIXED_TEST).read_bytes()}
         intake = Intake()
         for path, raw in data.items():
             intake.add_bytes(intake.register(path), raw)
         decisions = dict.fromkeys(CONSENT_KINDS, True)
-        decisions["cloud_transmission"] = False
+        decisions["cloud_transmission"] = retry
         saved = snapshots.create(
             intake.finish(), "folder", "java", decisions,
             Policy(dict.fromkeys(CONSENT_KINDS, _POLICY), 1), Mutation(_ACTOR, "f11-snapshot"),
@@ -146,10 +150,10 @@ def prepare(tmp_path, monkeypatch):
         scope = Scope(
             version_id=saved["version_id"], project_id=saved["project_id"],
             baseline_sha256=saved["manifest_sha256"], analysis_id="analysis:f11",
-            run_id="run:f11", source_revision="8" * 40,
+            run_id="run:f11", source_revision=git_tree_id(data),
         )
         Workflow(engine).create_run(scope, Mutation(_ACTOR, "f11-run"))
-        fixture, frozen = _frozen(real)
+        fixture, frozen = _frozen(real or retry)
         template = {item.id: item for item in fixture.records}
         base = {"scope": scope, "subject_sha256": scope.baseline_sha256}
         file = fixture.files[0].model_copy(update={
@@ -201,6 +205,8 @@ def prepare(tmp_path, monkeypatch):
                           if item.id in {quality_proof.artifact_id, test_proof.artifact_id}],
             "records": [loc, quality_proof, target, test_proof, test, selection, metric],
         })
+        if retry:
+            bundle = _approve_retry_fixture(snapshots, fixture, bundle, selection, frozen, data)
         requested = data[_SRC].replace(_BEFORE, replacement)
         diff = "".join(unified_diff(
             data[_SRC].decode().splitlines(keepends=True), requested.decode().splitlines(True),
@@ -252,13 +258,56 @@ def prepare(tmp_path, monkeypatch):
         quality = QualityReports(line, mode)
         service = CandidateValidator(SandboxWorker(snapshots, runtime, _POLICY), quality)
         java = JavaPilot(
-            _SRC, "pom.xml", _TEST, frozen,
-            (_CHAR / "InventoryCharacterizationTest.java").read_bytes() if real else None,
+            _SRC, "pom.xml", fixed_test, frozen,
+            (_CHAR / "InventoryCharacterizationTest.java").read_bytes() if real or retry else None,
         )
         return service, bundle, draft, policy, java, snapshots.download(_ACTOR, scope.version_id)
 
     yield make
     engine.dispose()
+
+
+def _approve_retry_fixture(snapshots, fixture, bundle, proposal, frozen, data):
+    scope = bundle.scope
+    baseline = _outcome(
+        scope, "test", RuntimeResult("COMPLETED", "CONTRACT_FIXTURE", "28.0", _ENV, 0),
+        manifest=scope.baseline_sha256,
+        source=canonical_sha256([{"path": path, "sha256": sha256(raw).hexdigest()}
+                                 for path, raw in sorted(data.items())]),
+        frozen=frozen.suite.sha256, behavior_status="PASSED",
+    )
+    proof = baseline.evidence.records[0]
+    records = {record.id: record for record in bundle.records}
+    symbol = next(record for record in fixture.records if record.id == "symbol:main").model_copy(
+        update={"scope": scope, "subject_sha256": scope.baseline_sha256,
+                "name": "Inventory.adjust", "signature": "int adjust(int,int)"},
+    )
+    quality = records["evidence:analysis"].model_copy(update={"symbol_ids": [symbol.id]})
+    test = records["test:baseline"].model_copy(update={
+        "tool": proof.tool, "environment_sha256": _ENV, "evidence_ids": [proof.id],
+        "execution_status": "COMPLETED", "outcome": "PASSED", "reason": None,
+    })
+    frozen_file = bundle.files[0].model_copy(update={
+        "id": "file:f11-frozen", "path": FIXED_TEST, "sha256": sha256(data[FIXED_TEST]).hexdigest(),
+        "frozen": True, "protected_test": True,
+    })
+    trusted = bundle.model_copy(update={
+        "mode": "INTERCHANGE",
+        "files": [*bundle.files, frozen_file],
+        "artifacts": [*bundle.artifacts, *baseline.evidence.artifacts],
+        "records": [records["location:main"], quality, records["finding:quality"], proof, test,
+                    records["metric:baseline"], symbol],
+    })
+    workflow = Workflow(snapshots.engine)
+    for before, after in pairwise(
+        (State.UPLOADED, State.BASELINE_CREATED, State.LANGUAGE_ROUTED, State.ANALYZING)
+    ):
+        workflow.transition(scope.run_id, before, after, Mutation(_ACTOR, f"retry-{after}"))
+    selections = IssueSelections(snapshots)
+    assert selections.publish(_ACTOR, trusted, baseline.receipt, frozen.manifest) == (
+        State.AWAITING_ISSUE_SELECTION
+    )
+    return selections.select(scope.analysis_id, proposal, Mutation(_ACTOR, "f11-approve"))
 
 
 def _validate(prepared, *, draft=None, pilot=True, actor=_ACTOR):

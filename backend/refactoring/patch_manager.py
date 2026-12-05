@@ -1,6 +1,7 @@
 """Produce a source-bound, unapplied patch candidate for a scheduled quality finding."""
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import PurePosixPath
@@ -25,6 +26,7 @@ from .conflicts import Job
 from .context.gate1 import ApprovedSelection
 from .patch_scope import Limits, Source, redact_source, source_allowed, validate_diff
 from .providers import Failure, GenerationFailed, Provider
+from .retry.feedback import GenerationAttempt
 
 
 class _Proposal(BaseModel):
@@ -111,6 +113,7 @@ class PatchManager:
 
     def _prepare(
         self, job: Job, workspace_sources: dict[str, bytes],
+        attempt: GenerationAttempt | None,
     ) -> tuple[str, dict[str, Source]]:
         if not self._cloud_consent or self._provider.name != self._egress.provider:
             raise GenerationFailed(Failure.EGRESS_DENIED)
@@ -166,19 +169,31 @@ class PatchManager:
         rule = finding.rule_id
         if not rule or not rule.isascii() or SENSITIVE.search(rule) or len(rule) > 96:
             rule = "approved-quality-refactoring"
-        prompt = json.dumps({
+        payload = {
             "rule": rule,
             "targets": targets,
             "files": inputs,
             "max_changed_lines": self._limits.changed_lines,
             "max_changed_files": self._limits.files,
-        }, ensure_ascii=False, separators=(",", ":"))
+        }
+        if attempt is not None and attempt.previous is not None:
+            payload["correction"] = {
+                "previous_attempt": attempt.number - 1,
+                **attempt.previous.for_provider(),
+            }
+        prompt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         if len(prompt.encode("utf-8")) > self._egress.max_prompt_tokens:
             raise GenerationFailed(Failure.TOKEN_LIMIT)
         return prompt, allowed
 
-    async def generate(self, job: Job, workspace_sources: dict[str, bytes]) -> PatchDraft:
-        prompt, allowed = self._prepare(job, workspace_sources)
+    async def generate(
+        self, job: Job, workspace_sources: dict[str, bytes], *,
+        attempt: GenerationAttempt | None = None,
+        mark_dispatch: Callable[[], None] | None = None,
+    ) -> PatchDraft:
+        prompt, allowed = self._prepare(job, workspace_sources, attempt)
+        if mark_dispatch is not None:
+            mark_dispatch()
         response = await self._provider.generate(
             prompt,
             max_prompt_tokens=self._egress.max_prompt_tokens,
@@ -203,13 +218,14 @@ class PatchManager:
         except (ValidationError, ValueError):
             raise GenerationFailed(Failure.INVALID_RESPONSE) from None
         diff, changes = validate_diff(proposal.diff, allowed, self._limits)
-        return self._draft(job, allowed, diff, changes, proposal, response)
+        return self._draft(job, allowed, diff, changes, proposal, response, attempt)
 
-    def _draft(self, job, allowed, diff, changes, proposal, response) -> PatchDraft:
+    def _draft(self, job, allowed, diff, changes, proposal, response, slot) -> PatchDraft:
         bundle = self._approval.bundle
-        nonce = uuid4().hex
+        nonce = uuid4().hex if slot is None else slot.id.removeprefix("attempt:")
         attempt = Attempt(
-            id="attempt:" + nonce, job_id=job.id, number=1, started=True,
+            id="attempt:" + nonce, job_id=job.id, number=1 if slot is None else slot.number,
+            started=True,
             execution_status="COMPLETED", reason=None, failure_kind=None,
             evidence_ids=[], artifact_ids=["artifact:" + nonce],
         )
