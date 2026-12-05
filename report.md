@@ -3,7 +3,7 @@
 - Developer İsmail Çevik (@ismail-cevik), rotation index 3
 - Branch `feature/26-f11-validate`
 - Canonical baseline `80a4ba839b879a9a65efedd4c5a9f9d9674dd860`, repository ID `1391020028`
-- [Issue #26](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/26) · [Task PR search](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pulls?q=is%3Apr+head%3Afeature%2F26-f11-validate)
+- [Issue #26](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/26) · [Task PR #102](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102)
 - Accepted predecessors [F06-TESTS #17](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77), [F07A-SCAN #18](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) and [F10-PATCH #25](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/100). Live parent is #6 and live dependencies are #17, #18 and #25. See the [pinned patch delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/78c23df42d6f85d91cf871f5eb0081b2005fefcd/report.md) and [pinned acceptance records](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/80a4ba839b879a9a65efedd4c5a9f9d9674dd860/.github/acceptance.json).
 
 ## Candidate validation
@@ -34,4 +34,4 @@ Windows, CPython 3.13.17, uv 0.13.7, locked backend environment. Revision under 
 
 The deterministic security rules retain their existing language and advisory scope. An unavailable scanner, unsupported scope or missing advisory database leaves security incomplete and prevents applicability. The Java dynamic execution path is restricted to the sealed inventory pilot. Predecessor F10's failed flat-format provider responses and passing structured-hunk result remain documented in its pinned report.
 
-Independent review is tracked on the task PR. After applicable checks pass on the final PR head and actual main merge, the separate acceptance PR records the pinned delivery evidence before any issue closure or rotation change.
+Independent review was requested from @caferkilinc on the task PR. The review state at merge will be captured in the acceptance record. After applicable checks pass on the final PR head and actual main merge, the separate acceptance PR records the pinned delivery evidence before any issue closure or rotation change.
