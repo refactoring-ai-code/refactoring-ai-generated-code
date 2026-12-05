@@ -60,7 +60,8 @@ checksum-verified Maven 3.9.11 and Node 26.8.2.
 | `uv run --project backend --locked python -m pytest backend/tests` | PASS, 41 tests and zero skips. The existing Starlette test-client deprecation warning was emitted. |
 | Focused F09 scheduler, Gate 1 and context cases using the command in the technical report | PASS, 28 tests including 11 scheduler cases and zero skips. |
 | `python3 -B experiments/java-pilot/reproduce.py` and `verify_integrity.py` | PASS, 10 JUnit tests and zero skips. The sealed V0 and fixed-suite manifest digests passed before and after. The protected V0, test fixtures and characterization paths have no changes against the baseline. |
-| Pinned Linux x86-64 scanner smoke tests and three scanner-tool product cases | NOT_RUN locally on macOS arm64. The full backend CI is required on GitHub. |
+| Other language-adapter and PMD/CPD cases | PASS, 100 tests and zero skips after excluding four scanner-dependent cases. One preliminary run errored during scanner fixture setup because the pinned Linux advisory database was unavailable locally. |
+| Pinned Linux x86-64 scanner smoke tests and four scanner-dependent product cases | NOT_RUN locally on macOS arm64. The full backend CI is required on GitHub. |
 | `git diff --cached --check` | PASS on the task delivery diff. |
 
 Side-effect evidence in the scheduler tests is synthetic and target-bound. The
@@ -71,8 +72,9 @@ to later integration.
 
 ## Publication and handoff
 
-The task PR will be linked after publication. Hosted PR check, independent
-review and actual main check outcomes are pending. They will be verified on
+[Task PR #98](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/98)
+tracks hosted checks and independent review. Final PR and main check outcomes
+are pending at delivery. They will be verified on
 the real revisions and recorded in the separate acceptance PR. F09-SCHED #24
 and its owner remain active pending that acceptance. The next eligible task
 and owner are confirmed only from the accepted registry and native graph.
