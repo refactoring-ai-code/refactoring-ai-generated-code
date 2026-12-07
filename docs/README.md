@@ -19,6 +19,7 @@
 - [F10-PATCH provider and patch scope](F10-PATCH.md)
 - [F11-VALIDATE candidate validation and evidence](F11-VALIDATE.md)
 - [F11-RETRY bounded correction and failure evidence](F11-RETRY.md)
+- [F12-REVIEW Monaco, candidate evidence and second approval](F12-REVIEW.md)
 - [F07B-PILOT local model compatibility evidence](F07B-PILOT.md)
 - [F07B-LOCAL bounded local security review](F07B-LOCAL.md)
 - [Local AI/Groq resource readiness](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)

@@ -54,7 +54,7 @@ export interface Workspace {
   views: Map<string, SourceView>;
   unavailable: Map<string, string>;
 }
-function sameScope(a: Record["scope"], b: Record["scope"]) {
+export function sameScope(a: Record["scope"], b: Record["scope"]) {
   return (Object.keys(b) as (keyof typeof b)[]).every(
     (key) => a[key] === b[key],
   );
