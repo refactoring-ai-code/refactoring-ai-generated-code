@@ -431,6 +431,32 @@
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47563047404/attempts/1",
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47563047404/attempts/2"
       ]
+    },
+    "28": {
+      "pr": 106,
+      "head_sha": "aa648f625c090c1bb6685b93f3163a62cbe84d50",
+      "ci_sha": "a496c2a2662935e938248dfdc8b2f0feff7188f8",
+      "evidence": [
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/28",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/106",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/aa648f625c090c1bb6685b93f3163a62cbe84d50/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/a496c2a2662935e938248dfdc8b2f0feff7188f8/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a496c2a2662935e938248dfdc8b2f0feff7188f8/report.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a496c2a2662935e938248dfdc8b2f0feff7188f8/docs/F12-REVIEW.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922489599/job/146988959186",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922489599/job/146988958568",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922489599/job/146988959100",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922489729/job/146988969570",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922489815/job/146989059888",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922489750/job/146989133098",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922490011/job/146988960196",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922942806/job/146990566703",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922942806/job/146990566615",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922942806/job/146990565938",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922942200/job/146990563196",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922942253/job/146990565007",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/47922942285/job/146990562753"
+      ]
     }
   }
 }

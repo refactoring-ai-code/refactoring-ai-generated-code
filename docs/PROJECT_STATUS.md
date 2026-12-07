@@ -4,7 +4,8 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE and F11-RETRY are accepted (21 of 34).
+> Cafer Tayyar Kılınç (@caferkilinc) owns the active registry task [F12-FINAL #29](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/29), rotation index 1.
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE F11-RETRY and F12-REVIEW are accepted (22 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
@@ -12,6 +13,7 @@
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
+> **2026-12-08 — [F12-REVIEW #28](F12-REVIEW.md) accepted.** [Task PR #106](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/106) passed hosted PR and main checks. The registry advances to F12-FINAL #29 and @caferkilinc.
 > **2026-12-08 — [F12-REVIEW #28](F12-REVIEW.md) delivered.** The CIR fixture workspace exposes file diffs, attempt and test evidence, snapshot-bound patch selection and a separate draft export. Hosted verification and separate acceptance are pending.
 > **2026-12-05 — [F11-RETRY #27](F11-RETRY.md) accepted.** [PR #104](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/104) passed PR and main CI. The registry assigns [F12-REVIEW #28](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/28) to Burkay Çakar (@cakarburkayy), rotation index 0.
 > **2026-12-05 — [F11-RETRY #27](F11-RETRY.md) delivered.** The worker persists a three-proposal budget, records transport failures and gates exhausted candidates. Hosted verification and separate acceptance are pending.
@@ -699,3 +701,10 @@ are #11 and #21. Release remains NOT_READY.
 ## 2026-12-08 — F12-REVIEW delivery
 
 The [patch-review workspace](F12-REVIEW.md) displays read-only Monaco hunks and independent CIR evidence. Its normal approval path checks current snapshot and candidate eligibility. Draft metadata has its own export action. Hosted verification and separate acceptance are pending. [Delivery evidence](../report.md)
+
+## 2026-12-08 — F12-REVIEW acceptance and F12-FINAL assignment
+
+[Task PR #106](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/106) merged from `aa648f625c090c1bb6685b93f3163a62cbe84d50` at `a496c2a2662935e938248dfdc8b2f0feff7188f8`.
+The [pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a496c2a2662935e938248dfdc8b2f0feff7188f8/report.md) and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a496c2a2662935e938248dfdc8b2f0feff7188f8/docs/F12-REVIEW.md) record fixture review and local browser evidence. [PR CI](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/aa648f625c090c1bb6685b93f3163a62cbe84d50/checks) and [actual main CI](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/a496c2a2662935e938248dfdc8b2f0feff7188f8/checks) passed.
+Independent review was requested from @caferkilinc. No review had been submitted at merge. Main required zero approving reviews.
+The registry advances from rotation index 0 to 1 and assigns [F12-FINAL #29](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/29) to Cafer Tayyar Kılınç. Its native prerequisites are #26, #27 and #28. Release remains NOT_READY.
