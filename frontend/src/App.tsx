@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LiveWorkspaceForm } from "./LiveWorkspaceForm";
 import { LiveAnalysisError, loadLiveWorkspace, prepareSelection, saveSelection } from "./liveAnalysis";
 import { SecurityScanPanel } from "./SecurityScanPanel";
+import { PatchReview } from "./PatchReview";
 import { SourcePane } from "./SourcePane";
 import {
   FixtureError,
@@ -50,6 +51,7 @@ export function App({
   const [chosen, setChosen] = useState<string[]>([]);
   const [preview, setPreview] = useState(false);
   const [liveId, setLiveId] = useState<string | null>(null);
+  const [patchReviewOpen, setPatchReviewOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const draft = useRef<Awaited<ReturnType<typeof prepareSelection>> | null>(null);
@@ -166,7 +168,7 @@ export function App({
           </span>
         </a>
         <span className="workspace-name">
-          Contract workspace <span aria-hidden="true">/</span> First approval
+          Contract workspace <span aria-hidden="true">/</span> {patchReviewOpen ? "Second approval" : "First approval"}
         </span>
         <span className="connection">
           <span className="status-dot" />
@@ -174,7 +176,7 @@ export function App({
         </span>
       </header>
       <main>
-        <section className="intro">
+        {!patchReviewOpen && <section className="intro">
           <div>
             <p className="eyebrow">
               APPROVAL 01 <span>/</span> ISSUE EXPLORER
@@ -193,11 +195,12 @@ export function App({
               <span>Read-only source snapshot</span>
             </div>
           </div>
-        </section>
+        </section>}
         <LiveWorkspaceForm
           active={liveId !== null}
           disabled={saving}
           onOpen={(id) => {
+            setPatchReviewOpen(false);
             setLiveId(id);
             setAttempt((value) => value + 1);
           }}
@@ -210,7 +213,11 @@ export function App({
             Synthetic CIR 1.0.0 examples. No analysis, approval, or refactoring
             service is connected.
           </p>
-          <label className="scenario-label">
+          <button type="button" className="text-button patch-toggle" aria-expanded={patchReviewOpen}
+            onClick={() => setPatchReviewOpen((open) => !open)}>
+            {patchReviewOpen ? "Back to first approval" : "Open patch review fixture"}
+          </button>
+          {!patchReviewOpen && <label className="scenario-label">
             Fixture scenario
             <select
               aria-label="Fixture scenario"
@@ -226,9 +233,9 @@ export function App({
               <option value="baseline">Unavailable baseline</option>
               <option value="error">Stale-selection error</option>
             </select>
-          </label>
+          </label>}
         </section>
-        <div className="review-meta">
+        {!patchReviewOpen && <div className="review-meta">
           <span>
             <span className="status-dot" />
             {scenario === "contract"
@@ -236,9 +243,9 @@ export function App({
               : "UI-only cases derived from the approved sample"}
           </span>
           <span>Source sample · tabs, Unicode &amp; CRLF</span>
-        </div>
+        </div>}
         </>}
-        {error ? (
+        {patchReviewOpen ? <PatchReview /> : error ? (
           <section className="empty-state error-state" role="alert">
             <span className="empty-icon" aria-hidden="true">
               !

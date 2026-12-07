@@ -12,6 +12,7 @@
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
+> **2026-12-08 — [F12-REVIEW #28](F12-REVIEW.md) delivered.** The CIR fixture workspace exposes file diffs, attempt and test evidence, snapshot-bound patch selection and a separate draft export. Hosted verification and separate acceptance are pending.
 > **2026-12-05 — [F11-RETRY #27](F11-RETRY.md) accepted.** [PR #104](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/104) passed PR and main CI. The registry assigns [F12-REVIEW #28](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/28) to Burkay Çakar (@cakarburkayy), rotation index 0.
 > **2026-12-05 — [F11-RETRY #27](F11-RETRY.md) delivered.** The worker persists a three-proposal budget, records transport failures and gates exhausted candidates. Hosted verification and separate acceptance are pending.
 > **2026-12-05 — [F11-VALIDATE #26](F11-VALIDATE.md) accepted.** [PR #102](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102) passed its final checks and the checks on main. The registry assigns [F11-RETRY #27](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/27) to Taha Uğur Toyran (@tahaugurtoyran), rotation index 4.
@@ -694,3 +695,7 @@ The first main backend run reached 41 passing backend tests and 4 passing scanne
 The registry advances once from rotation index 4 to 0 for
 [F12-REVIEW #28](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/28), assigned to Burkay Çakar. Its native prerequisites
 are #11 and #21. Release remains NOT_READY.
+
+## 2026-12-08 — F12-REVIEW delivery
+
+The [patch-review workspace](F12-REVIEW.md) displays read-only Monaco hunks and independent CIR evidence. Its normal approval path checks current snapshot and candidate eligibility. Draft metadata has its own export action. Hosted verification and separate acceptance are pending. [Delivery evidence](../report.md)

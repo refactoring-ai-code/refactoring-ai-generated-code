@@ -1052,3 +1052,89 @@ h1 {
   padding: 8px;
   font: inherit;
 }
+
+.patch-review {
+  margin-block: 24px 36px;
+}
+.patch-heading, .patch-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+}
+.patch-heading h2, .patch-detail h3, .patch-actions h3 {
+  margin: 0;
+}
+.patch-heading p, .patch-context, .patch-choice p, .patch-actions p {
+  font-size: 0.875rem;
+  color: #4d655b;
+}
+.patch-context, .patch-detail, .patch-choice {
+  overflow-wrap: anywhere;
+}
+.patch-layout {
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
+}
+.patch-candidates, .patch-detail, .patch-actions {
+  padding: 18px;
+  border: 1px solid #dbe1d6;
+  border-radius: 12px;
+  background: #fbfcf8;
+}
+.patch-candidates h3, .patch-choice p {
+  margin: 0;
+}
+.patch-choice {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #dbe1d6;
+  border-radius: 8px;
+}
+.patch-choice:has(button[aria-pressed="true"]) {
+  border-color: #417f69;
+  background: #eff4eb;
+}
+.patch-choice .choice { width: fit-content; }
+.patch-choice .choice span { font-size: 0.875rem; }
+.patch-metadata {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+}
+.patch-metadata dt { font-weight: 600; }
+.patch-metadata dd { margin: 0; }
+.patch-files { flex-wrap: wrap; }
+.patch-hunk {
+  margin: 12px 0;
+  background: #142625;
+  color: #d6e4db;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.patch-hunk-heading {
+  padding: 8px 12px;
+  border-bottom: 1px solid #395c4c;
+}
+.patch-diff-host { height: 210px; }
+.patch-hunk pre {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+}
+.patch-evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+.patch-evidence ul { padding-left: 20px; }
+.patch-actions { margin-top: 16px; }
+.patch-confirmation { margin-top: 14px; }
+.patch-draft { background: #f4f0e5; }
+.patch-toggle { flex-shrink: 0; }
+.fixture-banner:has(.patch-toggle) { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .patch-layout, .patch-heading { grid-template-columns: minmax(0, 1fr); }
+  .patch-heading .text-button { justify-self: start; }
+}
