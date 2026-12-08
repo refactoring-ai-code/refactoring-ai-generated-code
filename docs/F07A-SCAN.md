@@ -90,3 +90,17 @@ npm run check
 
 The [handoff](../report.md) records observed results and distinguishes local,
 hosted and acceptance evidence.
+
+
+## Java pilot security scope and validation runtime
+
+The pinned local Semgrep rules cover Java source. OSV scans Maven POM direct
+dependencies offline and fingerprints the Maven advisory archive in the
+receipt. Empty scope, missing archives and incomplete results remain
+incomplete. Transitive Maven resolution is outside this offline scope.
+
+Run the full-source API on the trusted Linux Docker host with the approved
+sandbox image and authenticated intake policy. Configure the pinned scanner
+tools and offline Maven archive, then run scripts/run-validation-api-linux.sh
+to serve the API on loopback. Use that runtime for Gate 2. Sandbox guests
+keep the existing isolation restrictions, including no Docker socket access.

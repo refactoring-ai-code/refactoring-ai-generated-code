@@ -38,6 +38,12 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check uv==0.13.7
           uv sync --project backend --locked
+      - name: Install pinned scanners and fetch the official Maven advisory archive
+        env:
+          GENESIS_INSTALL_MAVEN_ADVISORIES: '1'
+        run: bash .github/scanners/install-linux.sh
+      - name: Install pinned PMD and CPD
+        run: uv run --project backend --locked python -m backend.analyzers.quality.distribution
       - name: Verify pilot and prepare sandbox image
         run: |
           set -euo pipefail

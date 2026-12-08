@@ -49,5 +49,15 @@ with ZipFile(sys.argv[2], "x") as archive:
     archive.writestr(ZipInfo("RUSTSEC-2020-0071.json"), Path(sys.argv[1]).read_bytes())
 PY
 
+if [[ -v GENESIS_INSTALL_MAVEN_ADVISORIES && "$GENESIS_INSTALL_MAVEN_ADVISORIES" == 1 ]]; then
+  maven="$root/maven-osv-db/osv-scalibr/Maven"
+  mkdir -p "$maven"
+  curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+    --retry 2 --max-time 120 --max-filesize 536870912 --output "$maven/all.zip" \
+    https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip
+  sha256sum "$maven/all.zip"
+  printf 'GENESIS_OSV_CACHE=%s\n' "$root/maven-osv-db" >> "$GITHUB_ENV"
+fi
+
 printf '%s\n' "$bin" >> "${GITHUB_PATH:?}"
 printf 'GENESIS_SCANNER_SMOKE_DB=%s\n' "$root/smoke-osv-db" >> "${GITHUB_ENV:?}"
