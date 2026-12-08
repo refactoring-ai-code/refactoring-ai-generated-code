@@ -37,6 +37,7 @@ from ..test_adapters.java_pilot import (
     FIXED_TEST,
     SOURCE,
     SOURCE_SHA256,
+    UPLOADED_SOURCE,
     verified_inputs,
 )
 from ..test_adapters.java_pilot import command as java_command
@@ -143,7 +144,7 @@ class SandboxWorker:
                         entries = metadata["manifest"]["files"]
                         files, source_hash = _verified_workspace(work.path, entries)
                         if java_pilot:
-                            files, java_hashes = verified_inputs(files, operation, characterization)
+                            files, java_hashes = _pilot_inputs(files, operation, characterization)
                         frozen_files = frozen.verify(files) if frozen is not None else {}
                         if java_pilot and frozen is not None:
                             expected_files = set(files) & {FIXED_TEST, CHARACTERIZATION_TEST}
@@ -178,7 +179,7 @@ class SandboxWorker:
                             raise SnapshotCorrupt("The derivative source changed.")
                         if frozen is not None:
                             if java_pilot:
-                                after, _ = verified_inputs(after, operation, characterization)
+                                after, _ = _pilot_inputs(after, operation, characterization)
                             frozen.verify(after)
         except (SnapshotCorrupt, OSError, KeyError, TypeError, ValueError, RecursionError):
             result = RuntimeResult("FAILED", "SOURCE_OR_FROZEN_INTEGRITY")
@@ -228,6 +229,14 @@ class SandboxWorker:
                     runs.c.source_revision == scope.source_revision,
                 )
             ) == scope.run_id
+
+
+def _pilot_inputs(files, operation, characterization):
+    # Map the editable uploaded path into the container's sealed pilot layout.
+    # V0 identity and the source receipt continue to use the uploaded inventory.
+    if UPLOADED_SOURCE in files and SOURCE not in files:
+        files = {SOURCE if path == UPLOADED_SOURCE else path: raw for path, raw in files.items()}
+    return verified_inputs(files, operation, characterization)
 
 
 def _valid_command(argv: tuple[str, ...]) -> bool:
