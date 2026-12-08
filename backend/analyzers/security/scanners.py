@@ -20,14 +20,16 @@ TOOLS = ("gitleaks", "semgrep", "osv-scanner")
 SEMGREP_RULES = {
     "genesis.python.dynamic-evaluation",
     "genesis.javascript.dynamic-evaluation",
+    "genesis.java.insecure-random",
 }
-SEMGREP_EXT = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}
+SEMGREP_EXT = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java"}
 LOCKS = {
     "Cargo.lock": "crates.io",
     "package-lock.json": "npm",
     "requirements.txt": "PyPI",
     "uv.lock": "PyPI",
     "go.sum": "Go",
+    "pom.xml": "Maven",
 }
 MAX_REPORT = 2 * 1024 * 1024
 MAX_FINDINGS = 500

@@ -13,3 +13,16 @@ rules:
     patterns:
       - pattern: eval($VALUE)
       - pattern-not: eval("...")
+
+  - id: genesis.java.insecure-random
+    languages: [java]
+    severity: WARNING
+    message: Review java.util.Random use in security-sensitive code.
+    patterns:
+      - pattern-either:
+          - pattern: new java.util.Random(...)
+          - patterns:
+              - pattern-inside: |
+                  import java.util.Random;
+                  ...
+              - pattern: new Random(...)
