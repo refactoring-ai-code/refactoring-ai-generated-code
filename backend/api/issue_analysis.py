@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from backend.analyzers.security.snapshot import snapshot_scope
 from backend.api.issue_selection import PILOT_SUITE_SHA256, IssueSelections
 from backend.app.config import Settings
-from backend.core.schemas.models import ContractBundle, Evidence, Finding, TestSuite
+from backend.core.schemas.models import ContractBundle, Evidence, Finding, Metric, TestSuite
 from backend.core.schemas.validation import check, validate_bundle
 from backend.core.workflow import Mutation, State, Workflow
 from backend.language_adapters.analysis import SnapshotIntegrityError, analyze_version
@@ -20,12 +20,12 @@ from backend.storage.database import state_engine
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
 from backend.validation.sandbox.docker import DockerSandbox
 from backend.validation.sandbox.service import FrozenTests, SandboxOutcome, SandboxWorker
-from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM
+from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM, UPLOADED_POM
 
 _SEAL = Path(__file__).resolve().parents[2] / "tests/validation/characterization"
 
 
-def _pilot_inputs(seal_directory: Path) -> tuple[FrozenTests, bytes]:
+def _pilot_inputs(seal_directory: Path = _SEAL) -> tuple[FrozenTests, bytes]:
     manifest = (seal_directory / "frozen-suite.json").read_bytes()
     characterization = (seal_directory / "InventoryCharacterizationTest.java").read_bytes()
     if sha256(manifest).hexdigest() != PILOT_SUITE_SHA256:
@@ -44,7 +44,14 @@ def _gate_bundle(
 ) -> ContractBundle:
     """Expose finding metadata, source identities and closed evidence references."""
     findings = [record for record in quality.records if isinstance(record, Finding)]
-    evidence_ids = {identifier for finding in findings for identifier in finding.evidence_ids}
+    metrics = [
+        record for record in quality.records
+        if isinstance(record, Metric)
+        and record.name in {"pmd_finding_count", "cpd_duplicate_line_count"}
+        and record.phase == "BASELINE"
+    ]
+    evidence_ids = {identifier for record in [*findings, *metrics]
+                    for identifier in record.evidence_ids}
     evidence = [
         record
         for record in quality.records
@@ -57,6 +64,7 @@ def _gate_bundle(
     artifact_ids = {record.artifact_id for record in evidence}
     records = [
         *findings,
+        *metrics,
         *evidence,
         *(record for record in quality.records if record.id in location_ids),
     ]
@@ -77,7 +85,7 @@ def _gate_bundle(
                     file.model_copy(
                         update={"frozen": True, "protected_test": file.path == FIXED_TEST}
                     )
-                    if file.path in {FIXED_TEST, POM}
+                    if file.path in {FIXED_TEST, POM, UPLOADED_POM}
                     else file
                     for file in quality.files
                 ],

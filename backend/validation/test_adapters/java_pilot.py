@@ -7,6 +7,8 @@ from hashlib import sha256
 ROOT = "experiments/original-ai-code/java-inventory-v0"
 POM = f"{ROOT}/pom.xml"
 SOURCE = f"{ROOT}/src/main/java/org/genesis/pilot/Inventory.java"
+UPLOADED_POM = "pom.xml"
+UPLOADED_SOURCE = SOURCE.removeprefix(ROOT + "/")
 TEST_ROOT = "tests/fixtures/java-inventory-v0/src/test/java/org/genesis/pilot"
 FIXED_TEST = f"{TEST_ROOT}/InventoryTest.java"
 CHARACTERIZATION_TEST = f"{TEST_ROOT}/InventoryCharacterizationTest.java"

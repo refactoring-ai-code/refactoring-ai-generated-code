@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 from hmac import compare_digest
+from importlib.util import find_spec
 from ipaddress import ip_address
 from threading import BoundedSemaphore
 from typing import Annotated, Literal
@@ -178,6 +179,11 @@ async def input_lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = state_engine(path)
     try:
         await run_in_threadpool(migrate_state, engine)
+
+        if find_spec("backend.validation") is not None:
+            from backend.validation.finalize.store import initialize_finalizations
+
+            await run_in_threadpool(initialize_finalizations, engine)
         app.state.input_service = InputService(
             SourceSnapshots(engine), policy, digests, BrowserSessions(),
         )

@@ -1,0 +1,182 @@
+"""Positive Gate 2 acceptance with actual Java, quality and scanner receipts."""
+
+import asyncio
+import io
+import json
+import os
+from base64 import b64encode
+from difflib import unified_diff
+from hashlib import sha256
+from zipfile import ZipFile
+
+import test_f08_issue_selection
+from test_f08_issue_selection import (
+    ACTOR,
+    CONSENT_VERSION,
+    ROOT,
+    SOURCE_BYTES,
+    analyze,
+    draft,
+)
+
+from backend.api.issue_analysis import _pilot_inputs
+from backend.core.schemas.validation import PatchPolicy, canonical_sha256
+from backend.core.workflow import State
+from backend.refactoring.conflicts.dag import Job, TaskDAG
+from backend.refactoring.context.gate1 import load_approval
+from backend.refactoring.patch_manager import Egress, PatchManager
+from backend.refactoring.patch_scope import Limits
+from backend.refactoring.providers import Generation
+from backend.refactoring.retry.ledger import RetryLedger, ValidationReceipt
+from backend.storage.source_snapshots import CONSENT_KINDS
+from backend.validation.candidates.pilot import JavaPilot
+from backend.validation.candidates.service import CandidateValidator
+from backend.validation.sandbox import service as sandbox_service
+from backend.validation.sandbox.service import SandboxWorker
+from backend.validation.test_adapters import java_pilot
+from backend.validation.test_adapters.java_pilot import (
+    FIXED_TEST,
+    POM,
+    UPLOADED_POM,
+    UPLOADED_SOURCE,
+)
+
+gate_api = test_f08_issue_selection.gate_api
+real_tools = test_f08_issue_selection.real_tools
+
+_SECOND_SHA256 = "aad7985a1a82321802aa9f83eb784cfb4500c58788fbdaa57951f3359c3f1e7f"
+_LINE = b"        int spare = 1;\n"
+
+
+class FixtureProposal:
+    name = "fixture"
+    model = "fixed-quality-removal"
+    max_parallel = 1
+
+    async def generate(self, prompt, **_limits):
+        (source,) = json.loads(prompt)["files"]
+        old = [line + "\n" for line in source["lines"]]
+        assert old.count(_LINE.decode()) == 1
+        new = [line for line in old if line != _LINE.decode()]
+        alias = source["alias"]
+        patch = "".join(unified_diff(old, new, "a/" + alias, "b/" + alias))
+        return Generation(json.dumps({
+            "diff": patch, "explanation": "Remove the unused local.",
+        }), 100, 50, "fixture-unused-local")
+
+
+def _store_observed_candidate(store, approved, finding, runtime):
+    scope, selection = approved.bundle.scope, approved.selection
+    paths = (UPLOADED_SOURCE,)
+    identity = canonical_sha256([scope.baseline_sha256, selection.id, finding.id])
+    job = Job("job:" + identity, finding.id, identity, (), (), paths, paths, b"{}")
+    plan = TaskDAG(
+        (job,), ACTOR, scope.analysis_id, selection.id, selection.approval_ref,
+        selection.fingerprint, canonical_sha256(scope.model_dump(mode="json")),
+        scope.run_id, scope.version_id, scope.baseline_sha256,
+    )
+    ledger = RetryLedger(store.engine)
+    slot = ledger.claim(plan, job, identity)
+    assert slot is not None
+    proposal = PatchManager(
+        approved, FixtureProposal(), Egress("fixture"), cloud_consent=True,
+        limits=Limits(), protected_paths=(), reviewed_masks={},
+    )
+    patch = asyncio.run(proposal.generate(
+        job, approved.sources, attempt=slot.attempt,
+        mark_dispatch=lambda: ledger.dispatch(plan, slot),
+    ))
+    assert ledger.stage(plan, slot, patch)
+    frozen, characterization = _pilot_inputs()
+    pilot = JavaPilot(UPLOADED_SOURCE, UPLOADED_POM, FIXED_TEST, frozen, characterization)
+    outcome = CandidateValidator(SandboxWorker(store, runtime, CONSENT_VERSION)).validate(
+        actor_id=ACTOR, baseline=approved.bundle, draft=patch, pilot=pilot,
+        policy=PatchPolicy(scope, paths, tuple(approved.bundle.files), (frozen.suite,)),
+        quality_paths=tuple(sorted((UPLOADED_SOURCE, FIXED_TEST))),
+    )
+    assert outcome.applicability == "APPLICABLE", (
+        outcome.reasons, outcome.validation.quality_reason,
+    )
+    assert outcome.validation.quality_outcome == "IMPROVED"
+    assert outcome.validation.security_status == "CLEAN"
+    ledger.complete(plan, slot, outcome.applicability, None, ValidationReceipt(
+        bundle=outcome.bundle, payloads=outcome.artifact_payloads,
+    ))
+
+
+def test_real_java_quality_and_security_produce_owner_zip(gate_api, real_tools, monkeypatch):
+    client, owner, other = gate_api
+    needle = b"        return available;"
+    variant = SOURCE_BYTES.replace(needle, _LINE + needle)
+    assert sha256(variant).hexdigest() == _SECOND_SHA256
+    # Authorize this exact second input only in the acceptance test. Both real
+    # assertions and the product's original protected source remain in place.
+    monkeypatch.setattr(java_pilot, "SOURCE_SHA256", _SECOND_SHA256)
+    monkeypatch.setattr(sandbox_service, "SOURCE_SHA256", _SECOND_SHA256)
+    monkeypatch.setenv("GENESIS_SANDBOX_IMAGE_ID", os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"])
+    inventory = {
+        UPLOADED_SOURCE: variant, UPLOADED_POM: (ROOT / POM).read_bytes(),
+        FIXED_TEST: (ROOT / FIXED_TEST).read_bytes(),
+    }
+    uploaded = client.post(
+        "/api/projects", headers={**owner, "Idempotency-Key": "f12-positive-upload"},
+        json={
+            "kind": "folder", "selected_language": "java",
+            "files": [
+                {"path": path, "data_base64": b64encode(raw).decode("ascii")}
+                for path, raw in inventory.items()
+            ],
+            "consents": {
+                key: {"version": CONSENT_VERSION, "granted": True} for key in CONSENT_KINDS
+            },
+        },
+    )
+    assert uploaded.status_code == 201
+    store, endpoint, bundle = analyze(
+        client, owner, uploaded.json(), real_tools, State.AWAITING_ISSUE_SELECTION,
+    )
+    (finding,) = [
+        row for row in bundle.records
+        if row.kind == "Finding" and row.rule_id == "pmd/java/bestpractices/UnusedLocalVariable"
+    ]
+    selection = client.post(
+        endpoint + "/issue-selections",
+        headers={**owner, "Idempotency-Key": "f12-positive-gate-1"},
+        json=draft(bundle, finding),
+    )
+    assert selection.status_code == 200
+    approved = load_approval(
+        store, actor_id=ACTOR, analysis_id=bundle.scope.analysis_id,
+        selection_id=selection.json()["data"]["records"][-1]["id"],
+    )
+    v0 = store.download(ACTOR, bundle.scope.version_id)
+    _store_observed_candidate(store, approved, finding, real_tools)
+
+    approval_url = endpoint + "/patch-approval"
+    menu = client.get(approval_url, headers=owner)
+    assert menu.status_code == 200
+    body = menu.json()
+    assert len(body["choices"]) == 1
+    approved_set = client.post(
+        approval_url, headers={**owner, "Idempotency-Key": "f12-positive-gate-2"},
+        json={"schema_version": "1.0.0", "scope": body["scope"],
+              "snapshot_id": body["snapshot_id"], "selected": body["choices"]},
+    )
+    assert approved_set.status_code == 200
+    receipt = approved_set.json()
+    assert receipt["verdict"] == "VALIDATED", receipt.get("reasons")
+    checks = receipt["combined_validation"]
+    assert (checks["build_status"], checks["behavior_status"], checks["quality_outcome"],
+            checks["security_status"]) == ("PASSED", "PASSED", "IMPROVED", "CLEAN")
+    download = endpoint + f'/artifacts/{receipt["artifact_id"]}/download'
+    assert client.get(download, headers=other).status_code == 404
+    first = client.get(download, headers=owner)
+    second = client.get(download, headers=owner)
+    assert first.status_code == second.status_code == 200
+    assert first.content == second.content
+    assert receipt["artifact_id"] == f"artifact:{sha256(first.content).hexdigest()}"
+    with ZipFile(io.BytesIO(first.content)) as archive:
+        assert {path: archive.read(path) for path in archive.namelist()} == {
+            **inventory, UPLOADED_SOURCE: SOURCE_BYTES,
+        }
+    assert store.download(ACTOR, bundle.scope.version_id) == v0

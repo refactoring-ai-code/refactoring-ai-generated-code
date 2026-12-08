@@ -1,6 +1,8 @@
 """CIR 1.0.0 HTTP entry points for the owner-bound Gate 1 workspace."""
 
 import json
+import os
+from importlib.util import find_spec
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
@@ -12,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from backend.api.issue_selection import IssueSelections
 from backend.api.source_input import (
     _NO_CACHE,
+    InputService,
     _reject_duplicate_keys,
     _request_body,
     _scan_identity,
@@ -141,5 +144,68 @@ async def select_issues(request: Request, analysis_id: str) -> JSONResponse:
             mutation,
         )
         return _result(result, request_id)
+    except _ERRORS as error:
+        return _error(error, request_id)
+
+
+def _finalizations(service: InputService):
+    if find_spec("backend.validation") is None:
+        raise HTTPException(503, "Patch finalization worker is unavailable.")
+
+    from backend.validation.finalize.store import PatchFinalizations
+    from backend.validation.finalize.validation import CombinedValidator
+    from backend.validation.sandbox.docker import DockerSandbox
+    from backend.validation.sandbox.service import SandboxWorker
+
+    worker = SandboxWorker(
+        service.snapshots, DockerSandbox(os.getenv("GENESIS_SANDBOX_IMAGE_ID")),
+        service.policy.versions["dynamic_execution"],
+    )
+    return PatchFinalizations(CombinedValidator(worker))
+
+
+@router.get("/{analysis_id}/patch-approval")
+def patch_approval(request: Request, analysis_id: str) -> Response:
+    request_id = f"request:{uuid4().hex}"
+    try:
+        service, actor = _scan_identity(request, browser_read=True)
+        body = _finalizations(service).current(actor, analysis_id)
+        return Response(body, media_type="application/json", headers=_NO_CACHE)
+    except _ERRORS as error:
+        return _error(error, request_id)
+
+
+@router.post("/{analysis_id}/patch-approval")
+async def approve_patches(request: Request, analysis_id: str) -> Response:
+    request_id = f"request:{uuid4().hex}"
+    try:
+        service, actor = _scan_identity(request)
+        mutation = post_mutation(request, actor)
+        raw = await _request_body(request, limit=256 * 1024)
+        try:
+            payload = json.loads(raw, object_pairs_hook=_reject_duplicate_keys)
+        except (ValueError, RecursionError):
+            raise ContractViolation("INVALID_CONTRACT") from None
+        finalizations = _finalizations(service)
+        from backend.validation.finalize.store import ApprovalRequest
+
+        proposal = ApprovalRequest.model_validate(payload)
+        body = await run_in_threadpool(finalizations.approve, analysis_id, proposal, mutation)
+        status = 202 if json.loads(body)["verdict"] == "PENDING" else 200
+        return Response(body, status_code=status, media_type="application/json", headers=_NO_CACHE)
+    except _ERRORS as error:
+        return _error(error, request_id)
+
+
+@router.get("/{analysis_id}/artifacts/{artifact_id}/download")
+def final_zip(request: Request, analysis_id: str, artifact_id: str) -> Response:
+    request_id = f"request:{uuid4().hex}"
+    try:
+        service, actor = _scan_identity(request, browser_read=True)
+        digest, content = _finalizations(service).download(actor, analysis_id, artifact_id)
+        return Response(content, media_type="application/zip", headers={
+            **_NO_CACHE, "Content-Disposition": 'attachment; filename="final.zip"',
+            "ETag": f'"{digest}"', "X-Content-Type-Options": "nosniff",
+        })
     except _ERRORS as error:
         return _error(error, request_id)

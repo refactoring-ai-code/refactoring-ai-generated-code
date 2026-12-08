@@ -8,6 +8,7 @@ from pathlib import Path
 
 import rfc8785
 
+from backend.core.schemas.models import ChangedFile
 from backend.core.schemas.validation import PatchPolicy, path_matches
 from backend.refactoring.patch_manager import PatchDraft
 from backend.refactoring.patch_scope import Limits, redact_source, source_allowed, validate_diff
@@ -29,9 +30,9 @@ def manifest_bytes(files: dict[str, bytes]) -> bytes:
     ])
 
 
-def apply_candidate(
-    root: Path, sources: dict[str, bytes], draft: PatchDraft, policy: PatchPolicy, limits: Limits,
-) -> dict[str, bytes]:
+def verify_candidate(
+    sources: dict[str, bytes], draft: PatchDraft, policy: PatchPolicy, limits: Limits,
+) -> list[ChangedFile]:
     candidate = draft.candidate
     if (
         not 0 < len(draft.diff) <= limits.diff_bytes
@@ -74,6 +75,13 @@ def apply_candidate(
     if not changes or draft.diff != canonical or candidate.changed_files != changes:
         raise InvalidCandidate("PATCH_FILE_HASHES_INVALID")
 
+    return changes
+
+
+def apply_candidate(
+    root: Path, sources: dict[str, bytes], draft: PatchDraft, policy: PatchPolicy, limits: Limits,
+) -> dict[str, bytes]:
+    changes = verify_candidate(sources, draft, policy, limits)
     git = shutil.which("git")
     if not git:
         raise ApplyUnavailable("GIT_UNAVAILABLE")
