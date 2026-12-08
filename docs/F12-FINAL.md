@@ -56,14 +56,16 @@ validation worker and its dependencies.
 
 ## Current verification limit
 
-The pinned F07A Semgrep rules cover Python and JavaScript/TypeScript. The
-current OSV adapter accepts selected lockfiles and has no Maven inventory for
-the sealed Java pilot. Consequently real F11 evidence for that profile
-remains incomplete and the normal approval gateway withholds a final ZIP. A scanner scope probe
-against the sealed input returned NOT_RUN for Semgrep and OSV, with zero
-included files and three excluded files for each tool.
-The HTTP acceptance tests use controlled static and security receipts to
-verify publication, denial, replay and owner-only download. The Linux
-regression test exercises the actual sandbox and frozen suite.
+The maintenance change in [PR #109](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/109)
+covers Java with the pinned Semgrep rules and Maven direct dependencies with
+offline OSV. The real scanner acceptance test covers the sealed Java files
+and POM. The full API can be started on the trusted Linux host with the
+repository launcher described in [F07A-SCAN](F07A-SCAN.md).
+
+Real PMD and CPD returned zero observations on the unchanged sealed V0.
+The HTTP acceptance test uses real Java and security scans and controlled
+static quality evidence to exercise publication, denial, replay and owner-only
+download. A full positive product run needs a real, eligible quality goal.
+The Linux regression test still exercises the actual sandbox and frozen suite.
 
 See the [delivery report](../report.md) for test results and the review state.
