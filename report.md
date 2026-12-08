@@ -17,9 +17,9 @@
 | Criterion | Result |
 | --- | --- |
 | Individually passing, jointly failing patches are rejected | Real acceptance scenario is in `test_f12_final.py`. On Ubuntu, both independent derivatives passed all 11 frozen cases. The combined derivative built, failed the frozen suite and withheld the ZIP. The first hosted job still failed a redundant test-path assertion after those assertions completed. That assertion was removed; the exact-combination test passed. |
-| Mandatory regression, build, static and security rerun | The original Java/Maven scope gap is addressed by maintenance PR #109. Its Linux F06 job passed 36 tests, including the real scanner scope checks, with zero skipped. Real PMD and CPD found zero observations on the unchanged sealed V0. The full successful comparison still needs an independently selectable real quality target. |
+| Mandatory regression, build, static and security rerun | The original Java/Maven scope gap is addressed by maintenance PR #109. Its Linux F06 job passed 36 tests, including the real scanner scope checks, with zero skipped. Real PMD and CPD found zero observations on the unchanged sealed V0. The positive acceptance test uses a second, separately pinned Java input with a real eligible PMD finding. This fixture preserves the original protected V0, POM and frozen suite. |
 | V0 and frozen hashes unchanged | PASS for the protected tree diff and both integrity manifests on the checked local tree. |
-| Final ZIP contains only selected changes and is downloadable again | HTTP acceptance coverage exercises replay, foreign owners and withheld artifacts. The revised test exercises the ZIP gate with real Java and security scans and controlled static quality evidence. Full live ZIP acceptance still requires a baseline with an actual eligible quality finding. |
+| Final ZIP contains only selected changes and is downloadable again | HTTP acceptance coverage exercises replay, foreign owners and withheld artifacts. The revised test exercises the ZIP gate with real Java and security scans and controlled static quality evidence. The second fixed input exercises the complete path with real static, security, build and regression receipts. Acceptance requires its hosted result. |
 
 ## Local verification
 
@@ -43,4 +43,4 @@ pinned Dockerfile after retrying an image registry timeout.
 
 ## Review and handoff state
 
-Independent review was requested from @cakarburkayy. Follow the [draft PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/108/checks) for results on the latest revision. Java and offline Maven coverage are verified in the maintenance PR. The approved Linux host launcher provides the full-source runtime. Live ZIP acceptance awaits a legitimate quality target and end-to-end evidence before task merge and separate acceptance. The project registry remains assigned to @caferkilinc.
+Independent review was requested from @cakarburkayy. Follow the [draft PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/108/checks) for results on the latest revision. Java and offline Maven coverage are verified in the maintenance PR. The approved Linux host launcher provides the full-source runtime. Task merge requires hosted evidence for the positive test. Separate acceptance follows main CI. The project registry remains assigned to @caferkilinc.

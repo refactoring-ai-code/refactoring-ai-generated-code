@@ -65,7 +65,7 @@ repository launcher described in [F07A-SCAN](F07A-SCAN.md).
 Real PMD and CPD returned zero observations on the unchanged sealed V0.
 The HTTP acceptance test uses real Java and security scans and controlled
 static quality evidence to exercise publication, denial, replay and owner-only
-download. A full positive product run needs a real, eligible quality goal.
+download. The additional pinned acceptance input has one real PMD unused-local finding and exercises the authenticated Gate 1 and final ZIP path using real tools. Its test-scoped pin preserves the original protected Java pilot.
 The Linux regression test still exercises the actual sandbox and frozen suite.
 
 See the [delivery report](../report.md) for test results and the review state.
