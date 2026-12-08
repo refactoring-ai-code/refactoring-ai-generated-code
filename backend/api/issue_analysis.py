@@ -20,7 +20,7 @@ from backend.storage.database import state_engine
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
 from backend.validation.sandbox.docker import DockerSandbox
 from backend.validation.sandbox.service import FrozenTests, SandboxOutcome, SandboxWorker
-from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM
+from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM, UPLOADED_POM
 
 _SEAL = Path(__file__).resolve().parents[2] / "tests/validation/characterization"
 
@@ -85,7 +85,7 @@ def _gate_bundle(
                     file.model_copy(
                         update={"frozen": True, "protected_test": file.path == FIXED_TEST}
                     )
-                    if file.path in {FIXED_TEST, POM}
+                    if file.path in {FIXED_TEST, POM, UPLOADED_POM}
                     else file
                     for file in quality.files
                 ],

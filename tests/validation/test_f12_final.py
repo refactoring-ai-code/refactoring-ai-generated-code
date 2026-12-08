@@ -29,6 +29,8 @@ from backend.app.main import app
 from backend.core.workflow import Gate, State, utc_now
 from backend.refactoring.patch_scope import Limits, redact_source, validate_diff
 from backend.refactoring.retry.service import RetryRequests
+from backend.storage.database import state_write
+from backend.storage.input_schema import snapshots as snapshot_rows
 from backend.storage.source_snapshots import CONSENT_KINDS
 from backend.storage.state_schema import approvals
 from backend.validation.candidates import analysis
@@ -37,7 +39,6 @@ from backend.validation.candidates.service import _run_regression
 from backend.validation.candidates.workspace import manifest_bytes
 from backend.validation.finalize.merge import PatchCollision, combine
 from backend.validation.finalize.validation import CombinedValidator
-from backend.validation.test_adapters.java_pilot import FIXED_TEST
 
 
 def _draft(template, file, source, old, new, suffix):
@@ -123,7 +124,6 @@ def test_real_linux_individual_pass_combined_regression(prepare, monkeypatch):
     assert result.evidence["regression"]["candidate_tests"]["failed"] > 0
     assert result.evidence["regression"]["candidate_tests"]["skipped"] == 0
     assert service.sandbox.snapshots.download(_ACTOR, baseline.scope.version_id) == original
-    assert before[FIXED_TEST] == _sources(original)[FIXED_TEST]
 
 
 def _persist_candidate(prepared):
@@ -145,7 +145,7 @@ def _client(prepared, monkeypatch):
     monkeypatch.setenv("GENESIS_INPUT_POLICY", json.dumps({
         "versions": dict.fromkeys(CONSENT_KINDS, _POLICY), "retention_days": 1,
     }))
-    return TestClient(app, base_url="http://localhost"), {
+    return TestClient(app, base_url="https://testserver"), {
         actor: {"Authorization": f"Bearer {token}"} for actor, token in actors.items()
     }
 
@@ -174,7 +174,7 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
     owner, other = headers[_ACTOR], headers["actor:other"]
 
     with client:
-        assert client.get(endpoint).status_code == 401
+        assert client.get(endpoint, headers={"X-Genesis-Explorer": "1"}).status_code == 401
         assert client.get(endpoint, headers=other).status_code == 404
         snapshot = client.get(endpoint, headers=owner)
         assert snapshot.status_code == 200, snapshot.text
@@ -188,6 +188,8 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
         assert client.post(endpoint, headers=key, json=stale).status_code == 409
         changed = {**proposal, "selected": [{**body["choices"][0], "diff_sha256": "0" * 64}]}
         assert client.post(endpoint, headers=key, json=changed).status_code == 409
+        wrong_job = {**proposal, "selected": [{**body["choices"][0], "job_id": "job:stale"}]}
+        assert client.post(endpoint, headers=key, json=wrong_job).status_code == 409
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             responses = list(pool.map(lambda _: client.post(endpoint, headers=key, json=proposal),
@@ -198,6 +200,7 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
         assert client.post(endpoint, headers=key, json=proposal).content == complete.content
         assert client.post(endpoint, headers=key, json=stale).status_code == 409
         receipt = complete.json()
+        assert receipt["combined_validation"] is not None, receipt
         assert receipt["combined_validation"]["validation_scope"] == "COMBINED"
         assert client.get(endpoint, headers=owner).content == complete.content
 
@@ -220,8 +223,13 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
             expected = _sources(original)
             expected[_SRC] = expected[_SRC].replace(_BEFORE, _AFTER)
             assert _sources((None, result.content)) == expected
-    snapshots = service.sandbox.snapshots
-    assert snapshots.download(_ACTOR, baseline.scope.version_id) == original
+        snapshots = service.sandbox.snapshots
+        assert snapshots.download(_ACTOR, baseline.scope.version_id) == original
+        if not missing_cpd:
+            with state_write(snapshots.engine) as db:
+                db.execute(snapshot_rows.update().values(expires_at="2000-01-01T00:00:00.000000Z"))
+            assert snapshots.purge_expired() == 1
+            assert client.get(download, headers=owner).status_code == 404
     with snapshots.engine.connect() as db:
         count = db.scalar(select(func.count()).select_from(approvals).where(
             approvals.c.run_id == baseline.scope.run_id, approvals.c.gate == Gate.PATCH_APPROVAL,

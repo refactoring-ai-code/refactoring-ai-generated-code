@@ -47,8 +47,9 @@ Use the locked backend from the repository on the trusted Linux worker with
 the configured intake policy, accepted sandbox image ID, installed PMD/CPD
 distribution, and applicable F07A scanner tools and advisory archives. The
 pilot accepts the editable uploaded source path
-`src/main/java/org/genesis/pilot/Inventory.java` with the existing sealed POM
-and fixed test. The sandbox maps that path into the sealed internal inventory.
+`src/main/java/org/genesis/pilot/Inventory.java` with the sealed POM and fixed test.
+The server also accepts the sealed POM at `pom.xml`. The sandbox maps these
+upload paths to its internal inventory and checks the same protected hashes.
 The development Compose API image can serve the existing intake and Gate 1
 routes. Gate 2 in that image returns HTTP 503 because the image omits the
 validation worker and its dependencies.
@@ -58,7 +59,9 @@ validation worker and its dependencies.
 The pinned F07A Semgrep rules cover Python and JavaScript/TypeScript. The
 current OSV adapter accepts selected lockfiles and has no Maven inventory for
 the sealed Java pilot. Consequently real F11 evidence for that profile
-remains incomplete and the normal approval gateway withholds a final ZIP.
+remains incomplete and the normal approval gateway withholds a final ZIP. A scanner scope probe
+against the sealed input returned NOT_RUN for Semgrep and OSV, with zero
+included files and three excluded files for each tool.
 The HTTP acceptance tests use controlled static and security receipts to
 verify publication, denial, replay and owner-only download. The Linux
 regression test exercises the actual sandbox and frozen suite.

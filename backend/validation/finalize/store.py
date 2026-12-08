@@ -25,7 +25,12 @@ from backend.storage.database import state_write
 from backend.storage.source_snapshots import SnapshotUnavailable
 from backend.storage.state_schema import approvals, issue_selections
 from backend.validation.candidates.pilot import JavaPilot
-from backend.validation.test_adapters.java_pilot import FIXED_TEST, POM, UPLOADED_SOURCE
+from backend.validation.test_adapters.java_pilot import (
+    FIXED_TEST,
+    POM,
+    UPLOADED_POM,
+    UPLOADED_SOURCE,
+)
 
 from .authority import review
 from .validation import CombinedValidator, Result
@@ -75,7 +80,7 @@ class PatchFinalizations:
         self.issues = IssueSelections(self.snapshots)
 
     def _load(self, db, actor, analysis_id):
-        run, baseline, _ = self.issues._load(db, actor, analysis_id)
+        run, baseline, sources = self.issues._load(db, actor, analysis_id)
         identifier = baseline.scope.run_id
         stored = db.execute(
             select(issue_selections.c.snapshot, approvals.c.id, approvals.c.fingerprint)
@@ -89,7 +94,7 @@ class PatchFinalizations:
         check(selection.approval_ref == stored.id and selection.fingerprint == stored.fingerprint
               and selection.actor_id == actor and selection.eligibility == "ELIGIBLE",
               "STALE_SELECTION", "snapshot_id")
-        return run, baseline, selection
+        return run, baseline, selection, sources
 
     def _decision(self, db, run_id, actor):
         return db.execute(
@@ -105,7 +110,7 @@ class PatchFinalizations:
     def current(self, actor: str, analysis_id: str) -> bytes:
         with self.snapshots.engine.begin() as db:
             db.exec_driver_sql("BEGIN")
-            run, baseline, selection = self._load(db, actor, analysis_id)
+            run, baseline, selection, _ = self._load(db, actor, analysis_id)
             if decision := self._decision(db, baseline.scope.run_id, actor):
                 check(run["state"] in {State.COMBINED_VALIDATION, State.FINALIZED,
                                        State.REPORT_READY, State.UNVERIFIED, State.MERGE_CONFLICT},
@@ -144,7 +149,7 @@ class PatchFinalizations:
         key = sha256(mutation.idempotency_key.encode("ascii")).hexdigest()
         token = uuid4().hex
         with state_write(self.snapshots.engine) as db:
-            run, baseline, selection = self._load(db, actor, analysis_id)
+            run, baseline, selection, sources = self._load(db, actor, analysis_id)
             scope = baseline.scope
             check(scope == request.scope, "SCOPE_MISMATCH", "scope")
             decision = self._decision(db, scope.run_id, actor)
@@ -191,7 +196,8 @@ class PatchFinalizations:
                 db.execute(_finalizations.update().where(_finalizations.c.run_id == scope.run_id)
                            .values(lease=token, lease_until=time() + _LEASE_SECONDS))
 
-        pilot = JavaPilot(UPLOADED_SOURCE, POM, FIXED_TEST, frozen, characterization)
+        pom = POM if POM in sources else UPLOADED_POM
+        pilot = JavaPilot(UPLOADED_SOURCE, pom, FIXED_TEST, frozen, characterization)
         result = self.validator.validate(actor, baseline, drafts, pilot)
         return self._publish(actor, analysis_id, approval_id, token, request.snapshot_id, selected,
                              result)
@@ -201,7 +207,7 @@ class PatchFinalizations:
     ):
         digest = sha256(result.archive).hexdigest() if result.archive is not None else None
         with state_write(self.snapshots.engine) as db:
-            run, baseline, selection = self._load(db, actor, analysis_id)
+            run, baseline, selection, _ = self._load(db, actor, analysis_id)
             scope = baseline.scope
             decision = self._decision(db, scope.run_id, actor)
             check(decision is not None and decision.approval_id == approval_id,
@@ -236,7 +242,7 @@ class PatchFinalizations:
     def download(self, actor: str, analysis_id: str, artifact_id: str) -> tuple[str, bytes]:
         with self.snapshots.engine.begin() as db:
             db.exec_driver_sql("BEGIN")
-            run, baseline, _ = self._load(db, actor, analysis_id)
+            run, baseline, _, _ = self._load(db, actor, analysis_id)
             run_id = baseline.scope.run_id
             if run["state"] not in {State.FINALIZED, State.REPORT_READY}:
                 raise SnapshotUnavailable()

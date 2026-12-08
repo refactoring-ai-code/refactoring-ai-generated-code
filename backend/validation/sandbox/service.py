@@ -35,8 +35,10 @@ from ..test_adapters.java_evidence import PilotEvidence, pilot_evidence
 from ..test_adapters.java_pilot import (
     CHARACTERIZATION_TEST,
     FIXED_TEST,
+    POM,
     SOURCE,
     SOURCE_SHA256,
+    UPLOADED_POM,
     UPLOADED_SOURCE,
     verified_inputs,
 )
@@ -234,8 +236,10 @@ class SandboxWorker:
 def _pilot_inputs(files, operation, characterization):
     # Map the editable uploaded path into the container's sealed pilot layout.
     # V0 identity and the source receipt continue to use the uploaded inventory.
-    if UPLOADED_SOURCE in files and SOURCE not in files:
-        files = {SOURCE if path == UPLOADED_SOURCE else path: raw for path, raw in files.items()}
+    aliases = {UPLOADED_SOURCE: SOURCE, UPLOADED_POM: POM}
+    if any(alias in files and canonical in files for alias, canonical in aliases.items()):
+        raise SnapshotCorrupt("Ambiguous Java pilot input paths.")
+    files = {aliases.get(path, path): raw for path, raw in files.items()}
     return verified_inputs(files, operation, characterization)
 
 

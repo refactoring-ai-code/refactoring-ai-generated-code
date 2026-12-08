@@ -1,7 +1,7 @@
 # F12-FINAL #29 delivery report
 
 - Cafer Tayyar Kılınç (@caferkilinc), rotation index 1. Repository ID `1391020028`, branch `feature/29-f12-final`, pinned main `220965fa175b47ca42021acea6aa0aca6faaebfc`.
-- [Issue #29](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/29) · [Parent #6](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/6) · [Technical report](docs/F12-FINAL.md).
+- [Issue #29](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/29) · [Parent #6](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/6) · [Technical report](docs/F12-FINAL.md) · [Draft task PR #108](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/108).
 - Accepted native prerequisites [F11-VALIDATE #26 / PR #102](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102), [F11-RETRY #27 / PR #104](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/104), and [F12-REVIEW #28 / PR #106](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/106). GitHub records each issue as completed and the registry records each as VERIFIED_COMPLETE. [Pinned acceptance registry](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/220965fa175b47ca42021acea6aa0aca6faaebfc/.github/acceptance.json).
 - Immediate predecessor [pinned delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a496c2a2662935e938248dfdc8b2f0feff7188f8/report.md), [pinned technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a496c2a2662935e938248dfdc8b2f0feff7188f8/docs/F12-REVIEW.md), [PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/aa648f625c090c1bb6685b93f3163a62cbe84d50/checks), [actual main checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/a496c2a2662935e938248dfdc8b2f0feff7188f8/checks), and [acceptance PR #107](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/107). F12-REVIEW passed the 68-test frontend suite and used local fixture approvals. An independent review was requested and no review appeared at merge.
 
@@ -16,7 +16,7 @@
 
 | Criterion | Result |
 | --- | --- |
-| Individually passing, jointly failing patches are rejected | Real acceptance scenario is in `test_f12_final.py`. The local LinuxKit worker failed the pre-execution isolation check. Ubuntu hosted evidence is pending. The exact merge test for nonoverlapping and overlapping edits passed. |
+| Individually passing, jointly failing patches are rejected | Real acceptance scenario is in `test_f12_final.py`. On Ubuntu, both independent derivatives passed all 11 frozen cases. The combined derivative built, failed the frozen suite and withheld the ZIP. The first hosted job still failed a redundant test-path assertion after those assertions completed. That assertion was removed; the exact-combination test passed. |
 | Mandatory regression, build, static and security rerun | BLOCKED for the live Java pilot. The existing Semgrep rules and OSV lockfile adapter provide no Java/Maven receipt in this profile. The server records incomplete evidence and withholds the final ZIP. |
 | V0 and frozen hashes unchanged | PASS for the protected tree diff and both integrity manifests on the checked local tree. |
 | Final ZIP contains only selected changes and is downloadable again | HTTP acceptance coverage exercises replay, foreign owners and withheld artifacts. Controlled scanner evidence in this test exercises the storage and download gate. A real Java ZIP approval remains blocked by the scanner scope. |
@@ -32,16 +32,18 @@ pinned Dockerfile after retrying an image registry timeout.
 | --- | --- |
 | `uv sync --project backend --locked` | PASS |
 | `pytest backend/tests` | PASS, 41 tests with zero skips on macOS |
-| Focused exact patch combination test | PASS, 1 test |
-| F06 validation suite, initial LinuxKit run | FAIL, 23 passed, 11 failed, 4 setup errors; zero skips. The sealed guest rejected the environment before Java execution because network mode none still exposed kernel tunnel interfaces. The initial HTTP test setup also failed to construct a complete F11 candidate. The revised setup uses F11's existing retry dispatcher. |
+| Portable F11, validation report and exact-combination tests | PASS, 22 tests, five nonportable scenarios deselected |
+| Local owner approval and download tests with generated runner/scanner receipts | PASS, 2 scenarios. Owner access, foreign denial, stale snapshot/job/diff, concurrent replay, ZIP bytes, missing CPD and expiration were exercised. This run uses fixture Java reports. |
+| F06 validation suite, initial LinuxKit run | FAIL, 23 passed, 11 failed, 4 setup errors; zero skips. The sealed guest rejected the environment before Java execution because network mode none still exposed kernel tunnel interfaces. The initial HTTP test setup also failed to construct a complete F11 candidate. The revised setup uses F11's existing retry dispatcher and the supported HTTPS test origin. |
 | Ruff, local documentation and repository security checks | PASS. Repository hygiene is separate from product scanner evidence. |
 | `python3 -B -m unittest discover -s tests/governance` | PASS, 91 tests, zero skips |
 | `python3 -B experiments/java-pilot/verify_integrity.py` and protected diff | PASS. V0 manifest `1650a915ea6516e52ac27c1a4c98a11d0ddd62155f41ec6a21835b0195311376`, fixed-tests manifest `d5f17c053d0e9d6f0e7e6a7b2a51c8039edbb42d8a0b025a46a9193740b63028`. CIR fixtures and security rules were preserved. |
 | Compose configuration and backend image build | PASS. The current Compose image lacks the full validation runtime. |
+| First Ubuntu F06 run | FAIL, 35 passed, 3 failed, zero skips. The failing assertions were the redundant fixed-test path and the HTTP fixture transport. The corrected HTTP scenarios passed locally with controlled runner reports. [First hosted F06 job](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48091498730/job/147566048933). |
 
 ## Review and handoff state
 
-Task GitHub CI will verify the exact branch revision. The Java security scope
+Independent review was requested from @cakarburkayy. Follow the [draft PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/108/checks) for results on the latest revision. The Java security scope
 and packaging constraints require resolution before task acceptance. Runtime
 evidence, an independent review and a task merge must be recorded before the
 separate acceptance PR. The project registry remains assigned to @caferkilinc.
