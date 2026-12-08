@@ -10,7 +10,7 @@
 - `backend/validation/finalize/` joins the owning run, recorded Gate 1, current F11 attempts, validated evidence and selected diff identities. It serializes approval and retry claims in SQLite and records UTC audit events using the existing workflow.
 - `backend/validation/finalize/merge.py` applies exact approved edits in original line coordinates after verifying each diff and the before/after hashes. The combined workspace and archive use the original file inventory. The sandbox never receives a mutable V0.
 - `backend/validation/finalize/validation.py` reruns build, frozen regression, coverage, PMD, CPD and security assessment on the new workspace. COMBINED records have their own subject and evidence references. Unverified, conflicting or failed runs receive no final artifact.
-- `backend/api/analysis_routes.py` exposes authenticated approval and owner-bound ZIP download. Existing source intake, Gate 1 and CIR fields remain compatible. The additive payload table follows Gate 1 retention. A full source checkout on the Linux worker provides the new validation modules.
+- `backend/api/analysis_routes.py` exposes authenticated approval and owner-bound ZIP download. Existing source intake, Gate 1 and CIR fields remain compatible. The additive payload table follows Gate 1 retention. A full source checkout on the Linux worker provides the new validation modules. Combined quality reuses the recorded scan scope when it includes the frozen Java test. The test is still protected against changes.
 
 ## Acceptance evidence
 

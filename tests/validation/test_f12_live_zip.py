@@ -9,9 +9,15 @@ from difflib import unified_diff
 from hashlib import sha256
 from zipfile import ZipFile
 
-from test_f08_issue_selection import ACTOR, CONSENT_VERSION, ROOT, SOURCE_BYTES, analyze, draft
-from test_f08_issue_selection import gate_api as gate_api
-from test_f08_issue_selection import real_tools as real_tools
+import test_f08_issue_selection
+from test_f08_issue_selection import (
+    ACTOR,
+    CONSENT_VERSION,
+    ROOT,
+    SOURCE_BYTES,
+    analyze,
+    draft,
+)
 
 from backend.api.issue_analysis import _pilot_inputs
 from backend.core.schemas.validation import PatchPolicy, canonical_sha256
@@ -34,6 +40,9 @@ from backend.validation.test_adapters.java_pilot import (
     UPLOADED_POM,
     UPLOADED_SOURCE,
 )
+
+gate_api = test_f08_issue_selection.gate_api
+real_tools = test_f08_issue_selection.real_tools
 
 _SECOND_SHA256 = "aad7985a1a82321802aa9f83eb784cfb4500c58788fbdaa57951f3359c3f1e7f"
 _LINE = b"        int spare = 1;\n"
@@ -83,9 +92,11 @@ def _store_observed_candidate(store, approved, finding, runtime):
     outcome = CandidateValidator(SandboxWorker(store, runtime, CONSENT_VERSION)).validate(
         actor_id=ACTOR, baseline=approved.bundle, draft=patch, pilot=pilot,
         policy=PatchPolicy(scope, paths, tuple(approved.bundle.files), (frozen.suite,)),
-        quality_paths=paths,
+        quality_paths=tuple(sorted((UPLOADED_SOURCE, FIXED_TEST))),
     )
-    assert outcome.applicability == "APPLICABLE", outcome.reasons
+    assert outcome.applicability == "APPLICABLE", (
+        outcome.reasons, outcome.validation.quality_reason,
+    )
     assert outcome.validation.quality_outcome == "IMPROVED"
     assert outcome.validation.security_status == "CLEAN"
     ledger.complete(plan, slot, outcome.applicability, None, ValidationReceipt(

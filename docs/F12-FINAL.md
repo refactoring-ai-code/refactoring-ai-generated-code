@@ -36,6 +36,9 @@ It records COMBINED evidence against the resulting manifest. A build failure,
 observed regression, new risk or insufficient evidence withholds the ZIP.
 The packaged ZIP contains the original file inventory with only the approved
 edits. V0 and frozen tests are verified before and after validation.
+Quality remeasurement uses the recorded baseline scan scope. If the original
+Java analysis included the frozen test, both quality scans read that test
+while the patch policy continues to protect it.
 
 One feature-owned SQLite table, `genesis_patch_finalizations`, is added on
 startup in the full source runtime. It stores the request digest, lease,

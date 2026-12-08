@@ -20,7 +20,7 @@ from backend.core.schemas.models import (
     ToolProvenance,
     ValidationResult,
 )
-from backend.core.schemas.validation import PatchPolicy
+from backend.core.schemas.validation import PatchPolicy, canonical_sha256
 from backend.core.workflow import State, utc_now
 from backend.refactoring.patch_manager import PatchDraft
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable
@@ -60,6 +60,32 @@ def _observations(run, paths):
         (item.rule, tuple(sorted(position.path for position in item.positions)))
         for item in parse_report(run, set(paths)).values()
     )
+
+
+def _quality_paths(baseline, before):
+    java_files = sorted(
+        (file for file in baseline.files if file.path in before and file.path.endswith(".java")),
+        key=lambda file: file.path,
+    )
+    all_paths = tuple(file.path for file in java_files)
+    source_paths = tuple(file.path for file in java_files if not file.protected_test)
+    if all_paths == source_paths:
+        return source_paths
+
+    # The intake analysis can measure frozen tests in the same Java component.
+    # Use that read-only scope only when the persisted baseline measured it.
+    all_scopes = {
+        name: canonical_sha256({"language": "JAVA", "paths": list(all_paths), "definition": name})
+        for name in ("pmd_finding_count", "cpd_duplicate_line_count")
+    }
+    if any(
+        isinstance(record, Metric) and record.phase == "BASELINE"
+        and record.measurement == "MEASURED" and record.name in all_scopes
+        and record.comparison.measurement_scope_sha256 == all_scopes[record.name]
+        for record in baseline.records
+    ):
+        return all_paths
+    return source_paths
 
 
 def _quality(data, analyzer, original, merged, paths, baseline, targets, before, identity):
@@ -193,10 +219,7 @@ class CombinedValidator:
         )
         data = Measurements(artifacts=[artifact], payloads={artifact.id: manifest})
         regression = _run_regression(self.worker, pilot, before, after, identity, data)
-        paths = tuple(sorted({
-            file.path for file in baseline.files
-            if file.path in before and file.path.endswith(".java") and not file.protected_test
-        }))
+        paths = _quality_paths(baseline, before)
         quality = _quality(
             data, self.quality, original, combined, paths, baseline,
             [draft.candidate.target_finding_id for draft in drafts], before, identity,
