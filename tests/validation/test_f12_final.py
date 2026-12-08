@@ -152,9 +152,10 @@ def _client(prepared, monkeypatch):
 
 @pytest.mark.parametrize("missing_cpd", [False, True])
 def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cpd):
-    # Java executes in Linux. Static and security receipts here are controlled
-    # test inputs for the HTTP, policy and publication assertions.
+    # Java and security run on Linux. Quality receipts remain controlled inputs
+    # for the HTTP, publication and missing-CPD assertions.
     prepared = prepare(real=True, retry=True)
+    monkeypatch.setattr(analysis, "scan_tool", scan_tool)
     service, baseline, _, _, _, original = prepared
     _persist_candidate(prepared)
     monkeypatch.setenv("GENESIS_SANDBOX_IMAGE_ID", os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"])
@@ -202,6 +203,8 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
         receipt = complete.json()
         assert receipt["combined_validation"] is not None, receipt
         assert receipt["combined_validation"]["validation_scope"] == "COMBINED"
+        assert receipt["combined_validation"]["security_execution_status"] == "COMPLETED"
+        assert receipt["combined_validation"]["security_status"] == "CLEAN"
         assert client.get(endpoint, headers=owner).content == complete.content
 
         if missing_cpd:
