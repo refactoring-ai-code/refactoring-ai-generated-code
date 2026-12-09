@@ -1195,6 +1195,16 @@
       "issue_number": 32,
       "allowed_paths": [
         "backend/language_adapters/python/",
+        "backend/language_adapters/analysis.py",
+        "backend/language_adapters/router.py",
+        "backend/pyproject.toml",
+        "backend/uv.lock",
+        "backend/validation/sandbox/docker.py",
+        "backend/validation/sandbox/reports.py",
+        "backend/validation/sandbox/service.py",
+        "infrastructure/sandbox/Dockerfile",
+        "infrastructure/sandbox/python-requirements.txt",
+        "infrastructure/sandbox/runner.py",
         "tests/",
         "docs/"
       ],
