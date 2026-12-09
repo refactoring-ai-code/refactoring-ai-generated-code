@@ -71,7 +71,10 @@ def _owned(actor):
 
 
 def _summary(row):
-    fields = ("run_id", "analysis_id", "version_id", "state", "created_at", "report_available")
+    fields = (
+        "run_id", "analysis_id", "version_id", "project_id", "source_revision",
+        "state", "created_at", "report_available",
+    )
     return {key: row[key] for key in fields}
 
 
