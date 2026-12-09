@@ -20,6 +20,7 @@ from test_f08_issue_selection import (
 )
 
 from backend.api.issue_analysis import _pilot_inputs
+from backend.app.main import app
 from backend.core.schemas.validation import PatchPolicy, canonical_sha256
 from backend.core.workflow import State
 from backend.refactoring.conflicts.dag import Job, TaskDAG
@@ -28,6 +29,9 @@ from backend.refactoring.patch_manager import Egress, PatchManager
 from backend.refactoring.patch_scope import Limits
 from backend.refactoring.providers import Generation
 from backend.refactoring.retry.ledger import RetryLedger, ValidationReceipt
+from backend.reporting import routes as reporting_routes
+from backend.storage.database import state_write
+from backend.storage.input_schema import snapshots
 from backend.storage.source_snapshots import CONSENT_KINDS
 from backend.validation.candidates.pilot import JavaPilot
 from backend.validation.candidates.service import CandidateValidator
@@ -208,3 +212,54 @@ def test_real_java_quality_and_security_produce_owner_zip(gate_api, real_tools, 
         assert all(item in page.text for item in target[side]["evidence_ids"])
     assert bundle.scope.run_id in page.text
     assert "int spare" not in report.text and "int spare" not in page.text
+    pdf_url = report_url + ".pdf"
+    assert client.get(pdf_url, headers=other).status_code == 404
+    assert client.post(report_url + "/narrative", headers=other).status_code == 404
+    assert client.get("/api/analyses/history", headers=other).json()["runs"] == []
+
+    def fail_render(_):
+        raise OSError("Private renderer detail")
+
+    with monkeypatch.context() as failure:
+        failure.setattr(reporting_routes, "pdf_report", fail_render)
+        failed = client.get(pdf_url, headers=owner)
+        assert failed.status_code == 503 and "Private renderer" not in failed.text
+        during_failure = client.get(download, headers=owner)
+        assert during_failure.status_code == 200 and during_failure.content == first.content
+
+    pdf = client.get(pdf_url, headers=owner)
+    assert pdf.status_code == 200
+    assert b"Before: 1.0" in pdf.content and b"After: 0.0" in pdf.content
+    assert rb"Change \(%\): -100.0" in pdf.content
+    assert b"int spare" not in pdf.content
+    for side in ("before", "after"):
+        assert target[side]["id"].encode() in pdf.content
+        assert all(item.encode() in pdf.content for item in target[side]["evidence_ids"])
+    assert bundle.scope.run_id.encode() in pdf.content
+    assert bundle.scope.version_id.encode() in pdf.content
+    assert client.get(report_url, headers=owner).json()["zip_artifact_id"] == receipt["artifact_id"]
+    again = client.get(download, headers=owner)
+    assert again.status_code == 200 and again.content == first.content
+    assert again.headers["ETag"] == first.headers["ETag"]
+
+    async def choose(options):
+        return [next(item["choice"] for item in options
+                     if item["measurement"] == target["label"])]
+
+    monkeypatch.setattr(app.state, "report_selector", choose, raising=False)
+    narration = client.post(report_url + "/narrative", headers=owner)
+    assert narration.status_code == 200
+    (statement,) = narration.json()["statements"]
+    expected_evidence = {identifier for side in ("before", "after")
+                         for identifier in target[side]["evidence_ids"]}
+    assert set(statement["evidence_ids"]) == expected_evidence
+    assert "before 1.0, after 0.0" in statement["text"]
+
+    with state_write(store.engine) as db:
+        db.execute(snapshots.update().where(snapshots.c.version_id == bundle.scope.version_id)
+                   .values(expires_at="2000-01-01T00:00:00.000000Z"))
+    (expired,) = client.get("/api/analyses/history", headers=owner).json()["runs"]
+    assert expired["run_id"] == bundle.scope.run_id and not expired["report_available"]
+    for url in (report_url, report_url + ".html", pdf_url, download):
+        assert client.get(url, headers=owner).status_code == 404
+    assert client.post(report_url + "/narrative", headers=owner).status_code == 404

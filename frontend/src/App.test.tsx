@@ -293,4 +293,62 @@ describe("owner history", () => {
       request.mockRestore();
     }
   });
+
+  it("keeps ZIP available after a PDF error and submits narration only on request", async () => {
+    const run = {
+      run_id: "run:completed", analysis_id: "analysis:completed", version_id: "version:completed",
+      project_id: "project:completed", source_revision: "a".repeat(40),
+      state: "FINALIZED", created_at: "2026-12-09T14:00:00.000000Z", report_available: true,
+    };
+    const originalUrl = URL;
+    const downloads = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.stubGlobal("URL", class extends originalUrl {
+      static createObjectURL = () => "blob:download";
+      static revokeObjectURL = vi.fn();
+    });
+    let pdfAttempts = 0;
+    const request = vi.spyOn(globalThis, "fetch").mockImplementation(async (path) => {
+      const url = String(path);
+      if (url.includes("?offset=")) return Response.json({ runs: [run], next_offset: null });
+      if (url.endsWith("/report.pdf") && pdfAttempts++ === 0) {
+        return new Response(null, { status: 503 });
+      }
+      if (url.endsWith(".pdf") || url.endsWith("/download")) return new Response("download");
+      if (url.endsWith("/narrative")) {
+        return Response.json({ statements: [{
+          text: "Recorded measure.", evidence_ids: ["evidence:verified"],
+        }] });
+      }
+      return Response.json({
+        ...run, zip_artifact_id: "artifact:final", narrative_available: true,
+        measurements: [], attempts: [], timeline: [], new_quality_findings: [],
+        new_security_finding_ids: [],
+      });
+    });
+    try {
+      await render();
+      await click(button("History"));
+      await settle(() => expect(host.textContent).toContain("analysis:completed"));
+      await click(button("analysis:completed"));
+      await settle(() => expect(host.textContent).toContain("project:completed"));
+      expect(host.textContent).toContain("version:completed");
+      expect(request.mock.calls.some(([path]) => String(path).endsWith("/narrative"))).toBe(false);
+      await click(button("Download PDF"));
+      await settle(() => expect(host.textContent).toContain("PDF: The report service is unavailable."));
+      expect(button("Download final ZIP").disabled).toBe(false);
+      await click(button("Download final ZIP"));
+      await click(button("Download PDF"));
+      await settle(() => expect(downloads).toHaveBeenCalledTimes(2));
+      expect(host.textContent).not.toContain("PDF: The report service is unavailable.");
+      await click(button("Generate AI evidence summary"));
+      await settle(() => expect(host.textContent).toContain("evidence:verified"));
+      expect(request).toHaveBeenCalledWith(
+        "/api/analyses/analysis%3Acompleted/report/narrative",
+        expect.objectContaining({ method: "POST", credentials: "same-origin" }),
+      );
+    } finally {
+      downloads.mockRestore();
+      request.mockRestore();
+    }
+  });
 });

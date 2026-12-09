@@ -1,5 +1,8 @@
 """Reporting contract checks without requiring a local Java sandbox."""
 
+import asyncio
+from html import escape
+
 import pytest
 import test_f08_issue_selection
 from test_f08_issue_selection import ACTOR, browser_session, upload
@@ -10,7 +13,11 @@ from backend.core.schemas.models import Evidence, Metric, Scope
 from backend.core.schemas.validation import metric_comparison_key
 from backend.core.workflow import Mutation, Workflow, utc_now
 from backend.refactoring.retry.ledger import RetryLedger, _history
+from backend.reporting import narrative as narrative_service
 from backend.reporting.comparison import comparison_row
+from backend.reporting.narrative import NarrativeUnavailable, narrative
+from backend.reporting.pdf import pdf_report
+from backend.reporting.routes import html_report
 from backend.storage.database import state_write
 from backend.storage.state_schema import attempts
 
@@ -129,6 +136,9 @@ def test_history_reports_only_owned_active_runs_and_escapes_html(gate_api):
     url = f"/api/analyses/{run['analysis_id']}/report"
     assert client.get(url, headers=other).status_code == 404
     assert client.get(url + ".html", headers=other).status_code == 404
+    assert client.get(url + ".pdf", headers=other).status_code == 404
+    assert client.post(url + "/narrative", headers=other).status_code == 404
+    assert client.post(url + "/narrative", headers=owner).status_code == 503
     body = client.get(url, headers=owner)
     assert body.status_code == 200
     assert body.json()["run_id"] == run["run_id"]
@@ -142,10 +152,99 @@ def test_history_reports_only_owned_active_runs_and_escapes_html(gate_api):
     assert html.headers["Content-Security-Policy"] == "default-src 'none'; sandbox"
     assert html.headers["Cache-Control"].startswith("no-store")
     assert run["run_id"] in html.text
+    pdf = client.get(url + ".pdf", headers=owner)
+    assert pdf.status_code == 200
+    assert pdf.headers["Content-Type"] == "application/pdf"
+    assert pdf.headers["Content-Disposition"] == 'attachment; filename="genesis-report.pdf"'
+    assert pdf.headers["Cache-Control"].startswith("no-store")
+    assert pdf.headers["X-Content-Type-Options"] == "nosniff"
+    assert pdf.content.startswith(b"%PDF-")
+    assert run["run_id"].encode() in pdf.content
     assert "PRIVATE-REPORT-CONTENT" not in body.text + html.text
+    assert b"PRIVATE-REPORT-CONTENT" not in pdf.content
     browser_session(client, owner)
     authenticated = client.get("/api/analyses/history", headers={"X-Genesis-Explorer": "1"})
     assert authenticated.status_code == 200
     assert authenticated.json()["runs"] == [run]
     assert client.get("/api/analyses/history").status_code == 403
     assert client.get(url, headers={"X-Genesis-Explorer": "1"}).status_code == 200
+
+
+def _report_with_measurements():
+    before, left = _reading("BASELINE", 50)
+    after, right = _reading("CANDIDATE", 75)
+    zero, proof = _reading("CANDIDATE", 0, unit="COUNT")
+    rows = [
+        comparison_row(before.name, before, after, {left.id: left, right.id: right}),
+        comparison_row(zero.name, None, zero, {proof.id: proof}),
+    ]
+    return {
+        "run_id": "run:verified", "version_id": "version:verified", "state": "FINALIZED",
+        "measurements": rows, "attempts": [], "timeline": [],
+        "new_quality_findings": [], "new_security_finding_ids": [],
+        "private_source": "PRIVATE-REPORT-CONTENT", "provider_message": "PRIVATE-PROVIDER-TOKEN",
+    }
+
+
+def test_pdf_and_html_use_the_same_measurements_and_distinguish_missing_from_zero():
+    data = _report_with_measurements()
+    pdf = pdf_report(data)
+    html = html_report(data)
+    fields = {
+        "Before": "50.0", "After": "75.0", "Change (%)": "50.0", "Percentage points": "25.0",
+        "Before status": "MEASURED", "Before measurement ID": "metric:BASELINE",
+        "After evidence": "evidence:CANDIDATE", "Comparison": "COMPARABLE",
+        "Reason": "MEASUREMENT_MISSING",
+    }
+    for label, value in fields.items():
+        escaped_label = label.replace("(", r"\(").replace(")", r"\)")
+        assert f"{escaped_label}: {value}".encode() in pdf
+        assert f"<td>{escape(value)}</td>" in html
+    assert b"Before: N/A" in pdf and b"After: 0.0" in pdf
+    assert "<td>COUNT</td><td>N/A</td><td>0.0</td>" in html
+    for identity in ("run:verified", "version:verified", "FINALIZED"):
+        assert identity.encode() in pdf and identity in html
+    assert pdf == pdf_report(data)
+
+
+@pytest.mark.asyncio
+async def test_narrative_sends_only_bounded_choices_and_renders_own_evidence():
+    data = _report_with_measurements()
+
+    async def choose(options):
+        assert options == (
+            {"choice": 1, "measurement": "Business logic line coverage",
+             "unit": "PERCENT", "comparable": True},
+            {"choice": 2, "measurement": "Business logic line coverage",
+             "unit": "COUNT", "comparable": False},
+        )
+        return [2, 1]
+
+    second, first = await narrative(data, choose)
+    assert second["text"] == (
+        "Business logic line coverage (COUNT): before N/A, after 0.0. "
+        "Comparison: NOT_COMPARABLE."
+    )
+    assert second["evidence_ids"] == ["evidence:CANDIDATE"]
+    assert first["evidence_ids"] == ["evidence:BASELINE", "evidence:CANDIDATE"]
+    assert "PRIVATE" not in str([first, second])
+
+
+@pytest.mark.parametrize("result", [[3], [True], [1, 1], {"text": "955 evidence:invented"}])
+@pytest.mark.asyncio
+async def test_narrative_rejects_model_generated_claims_and_invalid_choices(result):
+    async def choose(_):
+        return result
+
+    with pytest.raises(NarrativeUnavailable):
+        await narrative(_report_with_measurements(), choose)
+
+
+@pytest.mark.asyncio
+async def test_slow_selector_never_publishes_partial_output(monkeypatch):
+    async def choose(_):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(narrative_service, "timeout", lambda _: asyncio.timeout(0))
+    with pytest.raises(NarrativeUnavailable):
+        await narrative(_report_with_measurements(), choose)
