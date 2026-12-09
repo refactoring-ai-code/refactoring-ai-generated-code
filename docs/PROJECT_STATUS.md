@@ -734,7 +734,7 @@ and İsmail Çevik. The only direct native prerequisite is #30.
 
 ## 2026-12-10 — F13-ADV delivery in verification
 
-The [advanced report](F13-ADV.md) adds an owner-scoped PDF, independent
+[Task PR #114](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/114) delivers the [advanced report](F13-ADV.md) with an owner-scoped PDF, independent
 downloads, source-linked History and optional model selection of verified
 evidence. The [delivery report](../report.md) records local evidence and the
 remaining hosted checks. The registry owner remains İsmail Çevik (rotation 3).

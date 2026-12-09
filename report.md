@@ -4,7 +4,7 @@
   1391020028, branch feature/31-f13-adv and pinned main
   1219d4845698fbb3ad65c1e1210d3354f56dbb4f.
 - [Issue #31](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/31)
-  and [technical report](docs/F13-ADV.md). The one native prerequisite,
+  [task PR #114](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/114), and [technical report](docs/F13-ADV.md). The one native prerequisite,
   F13-BASIC #30, is VERIFIED_COMPLETE. [Task PR #112](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112)
   and [acceptance PR #113](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/113)
   are merged. The [pinned report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/2ffef051d847b1bbd217ad035746dd6150e19400/report.md)
