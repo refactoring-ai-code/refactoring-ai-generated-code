@@ -4,8 +4,8 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> Alperen Enes Yaman (@Yaman-A-E) owns the active registry task [F13-BASIC #30](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/30), rotation index 2.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW and F12-FINAL are accepted (23 of 34).
+> İsmail Çevik (@ismail-cevik) owns the active registry task [F13-ADV #31](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/31), rotation index 3.
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL and F13-BASIC are accepted (24 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
@@ -13,7 +13,7 @@
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
-> The [F13-BASIC #30 implementation](F13-BASIC.md) is in hosted verification. Separate acceptance is pending.
+> **2026-12-09 — [F13-BASIC #30](F13-BASIC.md) accepted.** [Task PR #112](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112) passed hosted PR and actual main checks. The real Java scenario verified evidence-linked before/after values and owner-only access.
 > **2026-12-08 — [F12-FINAL #29](F12-FINAL.md) accepted.** [Task PR #108](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/108) passed hosted PR and main checks. A separately pinned Java test input produced a real PMD target. The sandbox and security scanners verified the combined result and owner-only ZIP output. The registry advances to [F13-BASIC #30](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/30) and @Yaman-A-E.
 > **2026-12-08 — [F12-REVIEW #28](F12-REVIEW.md) accepted.** [Task PR #106](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/106) passed hosted PR and main checks. The registry advances to F12-FINAL #29 and @caferkilinc.
 > **2026-12-08 — [F12-REVIEW #28](F12-REVIEW.md) delivered.** The CIR fixture workspace exposes file diffs, attempt and test evidence, snapshot-bound patch selection and a separate draft export. Hosted verification and separate acceptance are pending.
@@ -718,3 +718,16 @@ The [Gate 2 server and final ZIP](F12-FINAL.md) are in verification. Java securi
 ## 2026-12-09 — F13-BASIC implementation verification
 
 The [owner History view and evidence report](F13-BASIC.md) are in verification in [task PR #112](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112). The separate acceptance and registry handoff remain pending. See the [delivery report](../report.md).
+
+## 2026-12-09 — F13-BASIC acceptance and F13-ADV assignment
+
+[Task PR #112](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112) merged from 7547453af03e1f5e0d572cdb212b518c8f8c5746 to actual main 2ffef051d847b1bbd217ad035746dd6150e19400.
+The [pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/2ffef051d847b1bbd217ad035746dd6150e19400/report.md) and
+[technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/2ffef051d847b1bbd217ad035746dd6150e19400/docs/F13-BASIC.md) describe the owner
+History view, comparison, HTML export and unchanged Gate 2 ZIP behavior.
+[PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/7547453af03e1f5e0d572cdb212b518c8f8c5746/checks) and
+[actual main checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/2ffef051d847b1bbd217ad035746dd6150e19400/checks) passed.
+Independent review was requested from @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews.
+
+The rotation advances from index 2 to 3 for [F13-ADV #31](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/31)
+and İsmail Çevik. The only direct native prerequisite is #30.
