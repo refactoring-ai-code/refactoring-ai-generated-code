@@ -1104,6 +1104,8 @@
       "allowed_paths": [
         "frontend/",
         "backend/reporting/",
+        "backend/app/main.py",
+        "backend/Dockerfile",
         "tests/",
         "docs/"
       ],
