@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { History } from "./History";
 import { LiveWorkspaceForm } from "./LiveWorkspaceForm";
 import { LiveAnalysisError, loadLiveWorkspace, prepareSelection, saveSelection } from "./liveAnalysis";
 import { SecurityScanPanel } from "./SecurityScanPanel";
@@ -51,6 +52,7 @@ export function App({
   const [chosen, setChosen] = useState<string[]>([]);
   const [preview, setPreview] = useState(false);
   const [liveId, setLiveId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [patchReviewOpen, setPatchReviewOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -153,6 +155,10 @@ export function App({
     }
   }
 
+  if (historyOpen) {
+    return <History initialAnalysisId={liveId} onClose={() => setHistoryOpen(false)} />;
+  }
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#findings">
@@ -170,6 +176,7 @@ export function App({
         <span className="workspace-name">
           Contract workspace <span aria-hidden="true">/</span> {patchReviewOpen ? "Second approval" : "First approval"}
         </span>
+        <button className="history-link" type="button" onClick={() => setHistoryOpen(true)}>History</button>
         <span className="connection">
           <span className="status-dot" />
           {liveId ? "Live analysis" : "Approval fixture"}

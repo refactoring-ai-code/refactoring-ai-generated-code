@@ -13,6 +13,7 @@
 > **2026-12-03 — F09-CONTEXT #23 accepted.** The [Context Builder](F09-CONTEXT.md) merged in [PR #91](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/91). The registry assigns [F07B-PILOT #19](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/19) to Taha Uğur Toyran (@tahaugurtoyran).
 > **2026-12-03 — [F07B-PILOT #19](F07B-PILOT.md) accepted.** A developer-approved exception uses the archived RX 9070 XT 8K and 16K evidence. Live pilot measurement remains NOT_RUN. The registry assigns [F07B-LOCAL #20](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/20) to Burkay Çakar (@cakarburkayy).
 > **2026-12-05 — [F07B-LOCAL #20](F07B-LOCAL.md) accepted.** The live 16K benchmark and two-reviewer evaluation are recorded. The registry assigns [F09-SCHED #24](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/24) to Cafer Tayyar Kılınç (@caferkilinc).
+> The [F13-BASIC #30 implementation](F13-BASIC.md) is in hosted verification. Separate acceptance is pending.
 > **2026-12-08 — [F12-FINAL #29](F12-FINAL.md) accepted.** [Task PR #108](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/108) passed hosted PR and main checks. A separately pinned Java test input produced a real PMD target. The sandbox and security scanners verified the combined result and owner-only ZIP output. The registry advances to [F13-BASIC #30](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/30) and @Yaman-A-E.
 > **2026-12-08 — [F12-REVIEW #28](F12-REVIEW.md) accepted.** [Task PR #106](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/106) passed hosted PR and main checks. The registry advances to F12-FINAL #29 and @caferkilinc.
 > **2026-12-08 — [F12-REVIEW #28](F12-REVIEW.md) delivered.** The CIR fixture workspace exposes file diffs, attempt and test evidence, snapshot-bound patch selection and a separate draft export. Hosted verification and separate acceptance are pending.
@@ -713,3 +714,7 @@ The registry advances from rotation index 0 to 1 and assigns [F12-FINAL #29](htt
 ## 2026-12-08 — F12-FINAL implementation verification
 
 The [Gate 2 server and final ZIP](F12-FINAL.md) are in verification. Java security coverage is pending under the current scanner policy. The active assignment and accepted-task count remain at #29 and 22.
+
+## 2026-12-09 — F13-BASIC implementation verification
+
+The [owner History view and evidence report](F13-BASIC.md) are in verification in [task PR #112](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112). The separate acceptance and registry handoff remain pending. See the [delivery report](../report.md).

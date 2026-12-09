@@ -20,7 +20,7 @@ COPY core ./backend/core
 COPY storage ./backend/storage
 COPY analyzers/security ./backend/analyzers/security
 COPY refactoring/security_context.py ./backend/refactoring/security_context.py
-COPY reporting/security_scan.py ./backend/reporting/security_scan.py
+COPY reporting ./backend/reporting
 
 RUN mkdir /data && chown -R genesis:genesis /data /workspace
 

@@ -208,6 +208,10 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
         assert client.get(endpoint, headers=owner).content == complete.content
 
         if missing_cpd:
+            report = client.get(prefix + "/report", headers=owner)
+            assert report.status_code == 200
+            assert report.json()["state"] == "UNVERIFIED"
+            assert report.json()["zip_artifact_id"] is None
             assert receipt["state"] == "UNVERIFIED"
             assert receipt["verdict"] == "INCOMPLETE"
             assert "STATIC_SCAN_INCOMPLETE" in receipt["reasons"]
@@ -232,6 +236,10 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
             with state_write(snapshots.engine) as db:
                 db.execute(snapshot_rows.update().values(expires_at="2000-01-01T00:00:00.000000Z"))
             assert snapshots.purge_expired() == 1
+            history = client.get("/api/analyses/history", headers=owner).json()["runs"]
+            assert history[0]["run_id"] == baseline.scope.run_id
+            assert history[0]["report_available"] is False
+            assert client.get(prefix + "/report", headers=owner).status_code == 404
             assert client.get(download, headers=owner).status_code == 404
     with snapshots.engine.connect() as db:
         count = db.scalar(select(func.count()).select_from(approvals).where(
