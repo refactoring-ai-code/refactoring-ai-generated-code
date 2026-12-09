@@ -4,7 +4,7 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> Taha Uğur Toyran (@tahaugurtoyran) owns the active registry task [F14-PY #32](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/32), rotation index 4. [F13-ADV](F13-ADV.md) is accepted.
+> Taha Uğur Toyran (@tahaugurtoyran) owns the active registry task [F14-PY #32](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/32), rotation index 4. [F14-PY implementation](F14-PY.md) is in [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117) with acceptance pending. [F13-ADV](F13-ADV.md) is accepted.
 > F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC and F13-ADV are accepted (25 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
@@ -748,3 +748,10 @@ Independent review was requested from @cakarburkayy. No review had been submitte
 
 Rotation advances once from index 3 to 4 for [F14-PY #32](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/32) and Taha Uğur Toyran.
 The next native prerequisites are accepted issues #14 and #30.
+
+## 2026-12-10 — F14-PY implementation submitted
+
+[Task PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117)
+adds CPython AST and LibCST analysis, Ruff quality evidence and a sealed
+pytest/coverage.py path on the existing sandbox. The Linux PR and merge
+checks govern explicit acceptance. Taha Uğur Toyran remains the active owner.

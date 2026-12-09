@@ -27,6 +27,15 @@ from backend.core.schemas.models import (
 )
 from backend.core.schemas.validation import canonical_sha256, validate_bundle
 from backend.core.workflow import utc_now
+from backend.language_adapters.python.sandbox import (
+    PythonEvidence,
+    PythonTestPlan,
+    collect_test_evidence,
+)
+from backend.language_adapters.python.sandbox import (
+    observe_tests as observe_python_tests,
+)
+from backend.language_adapters.router import Component, route
 from backend.storage.input_validation import MAX_ENTRIES, MAX_TOTAL_BYTES, relative_path
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
 from backend.storage.state_schema import runs
@@ -90,6 +99,7 @@ class SandboxOutcome:
     receipt: bytes
     evidence: ContractBundle | None
     java: PilotEvidence | None = None
+    python: PythonEvidence | None = None
 
 
 class SandboxWorker:
@@ -113,25 +123,32 @@ class SandboxWorker:
         java_pilot: bool = False,
         characterization: bytes | None = None,
         baseline_scope: Scope | None = None,
+        python_component: Component | None = None,
     ) -> SandboxOutcome:
         manifest_hash = source_hash = command_hash = frozen_hash = None
         result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
         operation_name = operation if operation in ("build", "test", "characterize") else None
         java_hashes = None
+        python_plan = None
         comparison_baseline = None
         try:
             if java_pilot:
                 if argv or (operation == "characterize" and frozen is not None):
                     return _outcome(scope, operation_name, result)
                 argv = java_command(operation)
+            if python_component is not None and (
+                argv or java_pilot or operation != "test" or python_component.language != "PYTHON"
+            ):
+                return _outcome(scope, operation_name, result)
             if (
-                operation_name is None or not _valid_command(argv)
+                operation_name is None or (python_component is None and not _valid_command(argv))
                 or (not java_pilot and operation == "characterize")
                 or (not java_pilot and characterization is not None)
                 or (baseline_scope is not None and (not java_pilot or operation != "test"))
             ):
                 return _outcome(scope, operation_name, result)
-            command_hash = canonical_sha256(list(argv))
+            if python_component is None:
+                command_hash = canonical_sha256(list(argv))
             if not self.consent_version:
                 result = RuntimeResult("UNAVAILABLE", "SANDBOX_NOT_CONFIGURED")
             elif operation == "test" and frozen is None:
@@ -154,6 +171,22 @@ class SandboxWorker:
                             if set(frozen_files) != expected_files or ids != frozen.suite.case_ids:
                                 raise SnapshotCorrupt("Pilot suite inventory differs from seal.")
                         protected = java_hashes if java_hashes is not None else frozen_files
+                        if python_component is not None:
+                            if json.loads(frozen.manifest).get("case_ids") != frozen.suite.case_ids:
+                                raise SnapshotCorrupt("Python suite case IDs differ from the seal.")
+                            python_plan = _python_plan(
+                                python_component, metadata, files, frozen_files,
+                            )
+                            argv = python_plan.command()
+                            if not _valid_command(argv):
+                                return _outcome(scope, operation_name, RuntimeResult(
+                                    "NOT_RUN", "PYTHON_TEST_PLAN_TOO_LARGE",
+                                ))
+                            command_hash = canonical_sha256(list(argv))
+                            protected = {**frozen_files, **{
+                                path: sha256(files[path]).hexdigest()
+                                for path in python_plan.coverage_paths
+                            }}
                         frozen_hash = frozen.suite.sha256 if frozen is not None else None
                         if (
                             baseline_scope is not None and java_hashes is not None
@@ -164,12 +197,18 @@ class SandboxWorker:
                                 actor_id=actor_id, scope=baseline_scope, operation="characterize",
                                 argv=(), java_pilot=True, characterization=characterization,
                             ).evidence
-                        collect = java_pilot and operation != "build"
-                        message = _encode(argv, files, protected, collect_java_reports=collect)
-                        result = (
-                            self.runtime.execute(message, collect_java_reports=True)
-                            if collect else self.runtime.execute(message)
+                        collect_java = java_pilot and operation != "build"
+                        collect_python = python_plan is not None
+                        message = _encode(
+                            argv, files, protected, collect_java_reports=collect_java,
+                            collect_python_reports=collect_python,
                         )
+                        if collect_java:
+                            result = self.runtime.execute(message, collect_java_reports=True)
+                        elif collect_python:
+                            result = self.runtime.execute(message, collect_python_reports=True)
+                        else:
+                            result = self.runtime.execute(message)
                         if result.reason == "COMMAND_EXITED_NONZERO":
                             reason = (
                                 "BUILD_COMMAND_NONZERO" if operation == "build"
@@ -197,9 +236,15 @@ class SandboxWorker:
             observed_tests(result, operation, suite.case_ids if suite else None)
             if java_pilot and manifest_hash and java_hashes and command_hash else None
         )
+        python_tests = (
+            observe_python_tests(result, suite) if python_plan and suite and manifest_hash else None
+        )
+        behavior_status = tests.outcome if tests is not None else "UNVERIFIED"
+        if python_tests is not None:
+            behavior_status = python_tests[0]["outcome"]
         outcome = _outcome(
             scope, operation_name, result, command_hash, manifest_hash, source_hash, frozen_hash,
-            behavior_status=tests.outcome if tests is not None else "UNVERIFIED",
+            behavior_status=behavior_status,
         )
         if tests is not None and outcome.evidence is not None:
             java = pilot_evidence(
@@ -208,6 +253,11 @@ class SandboxWorker:
                 comparison_baseline=comparison_baseline,
             )
             return replace(outcome, evidence=java.bundle, java=java)
+        if python_plan is not None and outcome.evidence is not None and suite and command_hash:
+            python = collect_test_evidence(
+                outcome.evidence, result, python_plan, suite, command_hash, python_tests,
+            )
+            return replace(outcome, evidence=python.bundle, python=python)
         return outcome
 
     def _authorized(self, actor_id: str, scope: Scope, metadata: dict) -> bool:
@@ -241,6 +291,16 @@ def _pilot_inputs(files, operation, characterization):
         raise SnapshotCorrupt("Ambiguous Java pilot input paths.")
     files = {aliases.get(path, path): raw for path, raw in files.items()}
     return verified_inputs(files, operation, characterization)
+
+
+def _python_plan(component: Component, metadata: dict, files: dict, frozen: dict) -> PythonTestPlan:
+    if (
+        component not in route(metadata["manifest"]).components
+        or not frozen or not frozen.keys() <= set(component.paths)
+        or any(path.split("/", 1)[0] == ".genesis-python-results" for path in files)
+    ):
+        raise SnapshotCorrupt("Python test inputs do not match the routed component and seal.")
+    return PythonTestPlan(component, tuple(sorted(frozen)))
 
 
 def _valid_command(argv: tuple[str, ...]) -> bool:
@@ -283,12 +343,12 @@ def _verified_workspace(root: Path, inventory: list[dict]) -> tuple[dict[str, by
 
 def _encode(
     argv: tuple[str, ...], files: dict[str, bytes], frozen: dict[str, str], *,
-    collect_java_reports: bool = False,
+    collect_java_reports: bool = False, collect_python_reports: bool = False,
 ) -> bytes:
     data = json.dumps(
         {"argv": argv, "files": {path: base64.b64encode(content).decode("ascii")
                                  for path, content in files.items()}, "frozen": frozen,
-         "java_reports": collect_java_reports},
+         "java_reports": collect_java_reports, "python_reports": collect_python_reports},
         ensure_ascii=False,
         separators=(",", ":"),
     ).encode("utf-8")

@@ -25,6 +25,7 @@ MAX_INPUT = 12 * 1024 * 1024
 MAX_SOURCE = 8 * 1024 * 1024
 UID = 65532
 REPORT_ROOT = "experiments/original-ai-code/java-inventory-v0/target"
+PYTHON_REPORT_ROOT = ".genesis-python-results"
 REPORT_NAME = re.compile(r"TEST-[A-Za-z0-9_.-]{1,160}\.xml")
 MAX_REPORTS = 32
 MAX_REPORT_BYTES = 256 * 1024
@@ -144,9 +145,12 @@ def _read_request():
     ):
         raise ValueError("Invalid command or frozen inventory")
     java_reports = request.get("java_reports", False)
-    if type(java_reports) is not bool:
+    python_reports = request.get("python_reports", False)
+    if type(java_reports) is not bool or type(python_reports) is not bool or (
+        java_reports and python_reports
+    ):
         raise ValueError("Invalid report profile")
-    return argv, frozen, java_reports
+    return argv, frozen, java_reports, python_reports
 
 
 def _unchanged(frozen):
@@ -223,6 +227,19 @@ def _java_reports():
     except FileNotFoundError:
         pass
     return {"junit": junit, "jacoco": jacoco}
+
+
+def _python_reports():
+    with _report_directory(PYTHON_REPORT_ROOT) as directory:
+        test = _report_bytes(directory, "pytest.json", MAX_REPORT_BYTES)
+        try:
+            coverage = _report_bytes(directory, "coverage.json", MAX_REPORT_BYTES)
+        except FileNotFoundError:
+            coverage = None
+        return {
+            "pytest": base64.b64encode(test).decode("ascii"),
+            "coverage": base64.b64encode(coverage).decode("ascii") if coverage else None,
+        }
 
 
 def _counters():
@@ -320,7 +337,7 @@ def main():
     signal.signal(signal.SIGALRM, _abort_input)
     signal.alarm(8)
     try:
-        argv, frozen, java_reports = _read_request()
+        argv, frozen, java_reports, python_reports = _read_request()
         if not _unchanged(frozen):
             return FROZEN_CHANGED
     except (KeyError, TypeError, ValueError, OSError, struct.error):
@@ -331,9 +348,9 @@ def main():
 
     try:
         code = _execute(argv, frozen)
-        if java_reports and code in (0, COMMAND_FAILED):
+        if (java_reports or python_reports) and code in (0, COMMAND_FAILED):
             try:
-                reports = _java_reports()
+                reports = _java_reports() if java_reports else _python_reports()
             except (OSError, ValueError):
                 reports = None
             sys.stdout.write(json.dumps(reports, separators=(",", ":")))
