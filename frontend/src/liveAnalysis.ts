@@ -9,7 +9,7 @@ import {
 
 const analysisPattern = /^analysis:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const actorPattern = /^actor:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
-const explorerHeaders = { "X-Genesis-Explorer": "1" };
+export const explorerHeaders = { "X-Genesis-Explorer": "1" };
 
 export class LiveAnalysisError extends Error {
   constructor(public code: string) {
@@ -17,7 +17,7 @@ export class LiveAnalysisError extends Error {
   }
 }
 
-function analysisPath(id: string) {
+export function analysisPath(id: string) {
   if (!analysisPattern.test(id)) throw new LiveAnalysisError("INVALID_ANALYSIS_ID");
   return "/api/analyses/" + encodeURIComponent(id);
 }

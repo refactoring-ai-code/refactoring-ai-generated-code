@@ -246,3 +246,50 @@ describe("first approval fixture UI", () => {
     expect(host.querySelector("mark")?.textContent).toBe("α😀x");
   });
 });
+
+describe("owner history", () => {
+  it("uses the Explorer session and distinguishes measured zero from missing", async () => {
+    const run = {
+      run_id: "run:history",
+      analysis_id: "analysis:history",
+      version_id: "version:history",
+      state: "UNVERIFIED",
+      created_at: "2026-12-09T14:00:00.000000Z",
+    };
+    const request = vi.spyOn(globalThis, "fetch").mockImplementation(async (path) => {
+      if (String(path).includes("?offset=")) {
+        return Response.json({ runs: [run], next_offset: null });
+      }
+      return Response.json({
+        ...run, zip_artifact_id: null, timeline: [], new_quality_findings: [],
+        new_security_finding_ids: [], attempts: [{
+          attempt_id: "attempt:failed", created_at: run.created_at, stage: "REJECTED",
+          transport_failure_count: 1,
+        }],
+        measurements: [{
+          label: "PMD findings", unit: "COUNT", percent_change: null, percentage_points: null,
+          status: "NOT_COMPARABLE", reason: "MEASUREMENT_MISSING",
+          before: { id: "metric:baseline", value: 0, measurement: "MEASURED", evidence_ids: ["evidence:baseline"] },
+          after: { id: null, value: null, measurement: "MISSING", evidence_ids: [] },
+        }],
+      });
+    });
+    try {
+      await render();
+      await click(button("History"));
+      await settle(() => expect(host.textContent).toContain("analysis:history"));
+      await click(button("analysis:history"));
+      await settle(() => expect(host.textContent).toContain("evidence:baseline"));
+      expect(host.textContent).toContain("One or both measurements are missing.");
+      expect(host.textContent).toContain("attempt:failed");
+      expect(host.textContent).not.toContain("Download final ZIP");
+      expect(host.querySelector("tbody td")?.textContent).toBe("0metric:baselineevidence:baseline");
+      expect(request).toHaveBeenCalledWith("/api/analyses/history?offset=0", expect.objectContaining({
+        credentials: "same-origin", headers: { "X-Genesis-Explorer": "1" },
+      }));
+      expect(request).toHaveBeenCalledWith("/api/analyses/analysis%3Ahistory/report", expect.anything());
+    } finally {
+      request.mockRestore();
+    }
+  });
+});

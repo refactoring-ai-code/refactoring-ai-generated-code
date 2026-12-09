@@ -13,10 +13,12 @@ from backend.api.source_input import input_lifespan
 from backend.api.source_input import router as input_router
 from backend.app.config import Settings
 from backend.app.health import ComponentHealth, check_redis, check_storage
+from backend.reporting.routes import router as reporting_router
 
 app = FastAPI(title="Project Genesis", version="0.1.0", lifespan=input_lifespan)
 app.include_router(input_router)
 app.include_router(analysis_router)
+app.include_router(reporting_router)
 
 
 @app.get("/health/live", tags=["health"])

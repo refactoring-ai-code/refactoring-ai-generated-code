@@ -1138,3 +1138,76 @@ h1 {
   .patch-layout, .patch-heading { grid-template-columns: minmax(0, 1fr); }
   .patch-heading .text-button { justify-self: start; }
 }
+
+.report-history {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 4vw, 48px) 64px;
+}
+.report-history button,
+.history-link {
+  border: 1px solid #91aa9d;
+  border-radius: 8px;
+  background: #fbfcf8;
+  color: #183b32;
+  padding: 8px 12px;
+}
+.history-runs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.history-runs button {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+  text-align: left;
+}
+.history-runs button[aria-pressed="true"] {
+  border-color: #417f69;
+  background: #edf4ec;
+}
+.history-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.report-history code {
+  overflow-wrap: anywhere;
+}
+.history-table {
+  overflow: auto;
+  margin: 24px 0;
+  background: #fbfcf8;
+  border: 1px solid #dbe1d6;
+  border-radius: 8px;
+}
+.history-table table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.history-table caption,
+.history-table th,
+.history-table td {
+  padding: 10px;
+}
+.history-table caption {
+  text-align: left;
+  font-weight: 650;
+}
+.history-table th,
+.history-table td {
+  border-top: 1px solid #dbe1d6;
+  vertical-align: top;
+}
+.history-table small,
+.history-table code {
+  display: block;
+  margin-top: 4px;
+  max-width: 20ch;
+}

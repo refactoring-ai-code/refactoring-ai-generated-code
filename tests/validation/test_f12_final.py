@@ -208,6 +208,10 @@ def test_approval_api_owner_replay_and_download(prepare, monkeypatch, missing_cp
         assert client.get(endpoint, headers=owner).content == complete.content
 
         if missing_cpd:
+            report = client.get(prefix + "/report", headers=owner)
+            assert report.status_code == 200
+            assert report.json()["state"] == "UNVERIFIED"
+            assert report.json()["zip_artifact_id"] is None
             assert receipt["state"] == "UNVERIFIED"
             assert receipt["verdict"] == "INCOMPLETE"
             assert "STATIC_SCAN_INCOMPLETE" in receipt["reasons"]

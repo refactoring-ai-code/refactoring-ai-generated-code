@@ -180,3 +180,31 @@ def test_real_java_quality_and_security_produce_owner_zip(gate_api, real_tools, 
             **inventory, UPLOADED_SOURCE: SOURCE_BYTES,
         }
     assert store.download(ACTOR, bundle.scope.version_id) == v0
+
+    listing = client.get("/api/analyses/history", headers=owner)
+    assert listing.status_code == 200
+    assert listing.json()["runs"][0]["run_id"] == bundle.scope.run_id
+    report_url = endpoint + "/report"
+    assert client.get(report_url, headers=other).status_code == 404
+    assert client.get(report_url + ".html", headers=other).status_code == 404
+    report = client.get(report_url, headers=owner)
+    assert report.status_code == 200
+    data = report.json()
+    assert data["zip_artifact_id"] == receipt["artifact_id"]
+    assert data["run_id"] == bundle.scope.run_id
+    assert data["version_id"] == bundle.scope.version_id
+    target = next(row for row in data["measurements"]
+                  if row["label"] == "Selected rule occurrences")
+    assert target["status"] == "COMPARABLE"
+    assert (target["before"]["value"], target["after"]["value"]) == (1, 0)
+    assert target["percent_change"] == -100
+    assert {item["tool"]: item["new_findings"] for item in data["new_quality_findings"]} == {
+        "pmd": 0, "cpd": 0,
+    }
+    page = client.get(report_url + ".html", headers=owner)
+    assert page.status_code == 200
+    for side in ("before", "after"):
+        assert target[side]["id"] in page.text
+        assert all(item in page.text for item in target[side]["evidence_ids"])
+    assert bundle.scope.run_id in page.text
+    assert "int spare" not in report.text and "int spare" not in page.text
