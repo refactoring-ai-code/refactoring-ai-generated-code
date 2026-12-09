@@ -1,4 +1,4 @@
-"""Validate the report envelope before handing XML to the Java adapter."""
+"""Bound sandbox report envelopes before handing bytes to language adapters."""
 
 from __future__ import annotations
 
@@ -47,3 +47,32 @@ def decode_java_reports(data: bytes) -> JavaReports:
         return JavaReports(tests, jacoco)
     except (ValueError, RecursionError):
         raise ValueError("Invalid Java report envelope.") from None
+
+
+@dataclass(frozen=True)
+class PythonReports:
+    pytest: bytes
+    coverage: bytes | None
+
+
+def decode_python_reports(data: bytes) -> PythonReports:
+    if not 0 < len(data) <= _MAX_WIRE_BYTES:
+        raise ValueError("Invalid report envelope size.")
+    try:
+        envelope = json.loads(data)
+        if not isinstance(envelope, dict) or set(envelope) != {"pytest", "coverage"}:
+            raise ValueError
+
+        def report(encoded: str) -> bytes:
+            if not isinstance(encoded, str):
+                raise ValueError
+            value = base64.b64decode(encoded, validate=True)
+            if not 0 < len(value) <= _MAX_XML_BYTES:
+                raise ValueError
+            return value
+
+        tests = report(envelope["pytest"])
+        coverage = report(envelope["coverage"]) if envelope["coverage"] is not None else None
+        return PythonReports(tests, coverage)
+    except (ValueError, RecursionError):
+        raise ValueError("Invalid Python report envelope.") from None

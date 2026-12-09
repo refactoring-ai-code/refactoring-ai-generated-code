@@ -1,4 +1,4 @@
-"""F04-JAVA entry point: immutable V0 -> routing plan -> Java symbols -> validated CIR bundle.
+"""Analyze an immutable V0 with its routed language adapters and validate the CIR bundle.
 
 `analyze_version` reads a V0 snapshot through F03-INPUT `SourceSnapshots.workspace`, which
 materialises a verified temporary copy and re-verifies V0 afterwards. `analyze_snapshot`
@@ -32,6 +32,7 @@ from backend.language_adapters.java.adapter import (
     evidence_tool,
     toolchain,
 )
+from backend.language_adapters.python.adapter import analyze_component
 from backend.language_adapters.router import RoutingPlan, route
 
 
@@ -96,6 +97,7 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
     artifacts = {manifest_artifact["id"]: manifest_artifact}
     records: list[dict] = []
     component_reports = []
+    python_reports = []
 
     java_paths = [item.path for item in plan.for_language("JAVA")]
     run = adapter.run(root, java_paths) if java_paths else None
@@ -112,6 +114,15 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
         builder.index_run(run.data)
 
     for component in plan.components:
+        if component.language == "PYTHON" and component.adapter_id:
+            python_records, python_artifacts, details, file_reports = analyze_component(
+                component, base=base, identify=_identifier, files=files, sources=sources,
+            )
+            records.extend(python_records)
+            artifacts.update((artifact["id"], artifact) for artifact in python_artifacts)
+            component_reports.append(details)
+            python_reports.extend(file_reports)
+            continue
         is_java = component.language == "JAVA"
         states = {}
         reported_tool = None
@@ -191,7 +202,7 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
                      "source_roots": run.data["source_roots"] if run.data else None}
         if run else {"status": "NOT_RUN", "reason": "no Java files were routed"},
         "components": component_reports,
-        "files": builder.report if builder else [],
+        "files": (builder.report if builder else []) + python_reports,
     }
     return AnalysisResult(plan, bundle, json.loads(json.dumps(report)))
 

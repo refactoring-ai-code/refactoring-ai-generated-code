@@ -18,7 +18,9 @@ from uuid import uuid4
 from backend.core.schemas.models import ExecutionStatus
 from backend.core.schemas.validation import canonical_sha256
 
-from .reports import JavaReports, decode_java_reports
+from .reports import JavaReports, PythonReports, decode_java_reports, decode_python_reports
+
+ReportProfile = Literal["java", "python"]
 
 _IMAGE = re.compile(r"sha256:[0-9a-f]{64}")
 _CONTAINER = re.compile(r"[0-9a-f]{64}")
@@ -63,6 +65,7 @@ class RuntimeResult:
     report_status: Literal["NOT_REQUESTED", "UNAVAILABLE", "INVALID", "COLLECTED"] = (
         "NOT_REQUESTED"
     )
+    python_reports: PythonReports | None = field(default=None, repr=False)
 
 
 class RuntimeUnavailable(Exception):
@@ -182,7 +185,17 @@ class DockerSandbox:
     def __init__(self, image_id: str | None):
         self.image_id = image_id
 
-    def execute(self, payload: bytes, *, collect_java_reports: bool = False) -> RuntimeResult:
+    def execute(
+        self, payload: bytes, *, collect_java_reports: bool = False,
+        collect_python_reports: bool = False,
+    ) -> RuntimeResult:
+        if collect_java_reports and collect_python_reports:
+            return RuntimeResult("NOT_RUN", "INVALID_WORKSPACE_INPUT")
+        profile: ReportProfile | None = None
+        if collect_java_reports:
+            profile = "java"
+        elif collect_python_reports:
+            profile = "python"
         cli = shutil.which("docker", path="/usr/local/bin:/usr/bin:/bin")
         if (
             sys.platform != "linux" or not cli or not self.image_id
@@ -194,13 +207,13 @@ class DockerSandbox:
                 return RuntimeResult("UNAVAILABLE", "SANDBOX_UNAVAILABLE")
             with TemporaryDirectory(prefix="genesis-docker-config-") as config:
                 docker = [cli, "--config", config, "--host", "unix:///var/run/docker.sock"]
-                return self._run(docker, self.image_id, payload, collect_java_reports)
+                return self._run(docker, self.image_id, payload, profile)
         except (OSError, ValueError, KeyError, TypeError, RuntimeUnavailable,
                 subprocess.SubprocessError):
             return RuntimeResult("UNAVAILABLE", "SANDBOX_UNAVAILABLE")
 
     def _run(
-        self, docker: list[str], image_id: str, payload: bytes, collect_java_reports: bool,
+        self, docker: list[str], image_id: str, payload: bytes, profile: ReportProfile | None,
     ) -> RuntimeResult:
         info = _query(docker, "info")
         if not (
@@ -233,7 +246,7 @@ class DockerSandbox:
                 "attach_seconds": _ATTACH_TIMEOUT, "seccomp": "builtin",
             })
             result = self._attach(
-                docker, container, payload, version, environment, image_id, collect_java_reports,
+                docker, container, payload, version, environment, image_id, profile,
             )
         except (OSError, ValueError, KeyError, TypeError, RuntimeUnavailable,
                 subprocess.SubprocessError):
@@ -247,14 +260,14 @@ class DockerSandbox:
     @staticmethod
     def _attach(
         docker: list[str], container: str, payload: bytes, version: str, environment: str,
-        image_id: str, collect_java_reports: bool,
+        image_id: str, profile: ReportProfile | None,
     ) -> RuntimeResult:
         started = time.monotonic()
         try:
             attached = subprocess.run(
                 [*docker, "container", "start", "--attach", "--interactive", container],
                 input=payload,
-                stdout=subprocess.PIPE if collect_java_reports else subprocess.DEVNULL,
+                stdout=subprocess.PIPE if profile else subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 env={"PATH": os.defpath},
                 check=False,
@@ -278,12 +291,15 @@ class DockerSandbox:
             else _GUEST_RESULT.get(code, ("UNAVAILABLE", "SANDBOX_UNAVAILABLE"))
         )
         result = RuntimeResult(status, reason, version, environment, code, duration, image_id)
-        if not collect_java_reports:
+        if profile is None:
             return result
         if code not in (0, 20) or not attached.stdout:
             return replace(result, report_status="UNAVAILABLE")
         try:
-            reports = decode_java_reports(attached.stdout)
+            if profile == "java":
+                reports = decode_java_reports(attached.stdout)
+                return replace(result, java_reports=reports, report_status="COLLECTED")
+            python_reports = decode_python_reports(attached.stdout)
         except ValueError:
             return replace(result, report_status="INVALID")
-        return replace(result, java_reports=reports, report_status="COLLECTED")
+        return replace(result, python_reports=python_reports, report_status="COLLECTED")

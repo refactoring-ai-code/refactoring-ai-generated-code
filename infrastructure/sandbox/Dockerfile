@@ -18,6 +18,11 @@ COPY --from=java /opt/genesis/maven /opt/genesis/maven
 RUN ln -s /opt/java/openjdk/bin/java /usr/local/bin/java \
     && ln -s /usr/share/maven/bin/mvn /usr/local/bin/mvn \
     && java -version && mvn -v
+COPY python-requirements.txt /tmp/python-requirements.txt
+RUN /usr/local/bin/python -m pip install --disable-pip-version-check --no-cache-dir \
+        --only-binary=:all: --require-hashes -r /tmp/python-requirements.txt \
+    && mkdir -p /opt/genesis \
+    && printf '[pytest]\n' > /opt/genesis/pytest.ini
 COPY runner.py /opt/genesis/runner.py
 USER 65532:65532
 WORKDIR /work

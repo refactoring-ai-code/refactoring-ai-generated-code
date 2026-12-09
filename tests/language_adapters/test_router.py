@@ -34,10 +34,14 @@ def test_mixed_project_routes_only_java_files_to_the_java_adapter():
     plan = route(manifest_for(MIXED), "java")
     files = by_path(plan)
     routed = {item.path for item in plan.files if item.status == ROUTED}
-    assert routed == {"service/src/main/java/a/Api.java", "service/src/main/java/a/Impl.JAVA"}
-    assert all(files[path].adapter_id == "adapter:java-javaparser" for path in routed)
+    assert routed == {
+        "service/src/main/java/a/Api.java", "service/src/main/java/a/Impl.JAVA", "tools/gen.py",
+    }
+    java_paths = routed - {"tools/gen.py"}
+    assert all(files[path].adapter_id == "adapter:java-javaparser" for path in java_paths)
+    assert files["tools/gen.py"].adapter_id == "adapter:python-ast-libcst"
     assert plan.mixed_language
-    for path in ("web/src/app.ts", "web/src/legacy.js", "tools/gen.py", "native/lib.c"):
+    for path in ("web/src/app.ts", "web/src/legacy.js", "native/lib.c"):
         assert files[path].status == UNSUPPORTED_LANGUAGE and files[path].adapter_id is None
         assert files[path].reason
     for path in ("docs/readme.txt", "scripts/Build.java.txt", "Makefile", "service/pom.xml",

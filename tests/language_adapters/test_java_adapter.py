@@ -172,7 +172,7 @@ def test_mixed_and_unknown_files_are_never_sent_to_the_java_parser(snapshot, hel
         assert declarations[language].implementation_state == "CONTRACT_DEFINED"
     statuses = {item["path"]: item["status"] for item in result.report["routing"]["files"]}
     assert statuses["notes/Snippet.java.txt"] == statuses["data/blob.dat"] == "UNKNOWN_LANGUAGE"
-    assert statuses["app/src/main/java/a/script.py"] == "UNSUPPORTED_LANGUAGE"
+    assert statuses["app/src/main/java/a/script.py"] == "ROUTED"
     assert result.report["routing"]["mixed_language"] is True
 
 
