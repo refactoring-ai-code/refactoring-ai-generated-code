@@ -4,8 +4,8 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> İsmail Çevik (@ismail-cevik) owns the active registry task [F13-ADV #31](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/31), rotation index 3. [PDF and extended History](F13-ADV.md) are in verification. Separate acceptance is pending.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL and F13-BASIC are accepted (24 of 34).
+> Taha Uğur Toyran (@tahaugurtoyran) owns the active registry task [F14-PY #32](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/32), rotation index 4. [F13-ADV](F13-ADV.md) is accepted.
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC and F13-ADV are accepted (25 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
@@ -738,3 +738,13 @@ and İsmail Çevik. The only direct native prerequisite is #30.
 downloads, source-linked History and optional model selection of verified
 evidence. The [delivery report](../report.md) records local evidence and the
 remaining hosted checks. The registry owner remains İsmail Çevik (rotation 3).
+
+## 2026-12-10 — F13-ADV acceptance and F14-PY assignment
+
+[Task PR #114](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/114) merged from 3ca6878f07db83307a6fbb32af3c6681f6fb8fc5 to main 287367e7c1ddc4f548d77e5a4c7c974725f6dd29.
+[Pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/287367e7c1ddc4f548d77e5a4c7c974725f6dd29/report.md) and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/287367e7c1ddc4f548d77e5a4c7c974725f6dd29/docs/F13-ADV.md) document the delivery.
+The real Java acceptance passed on the [PR](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108480/job/148686828501) and [main](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620507/job/148692039693).
+Independent review was requested from @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews.
+
+Rotation advances once from index 3 to 4 for [F14-PY #32](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/32) and Taha Uğur Toyran.
+The next native prerequisites are accepted issues #14 and #30.
