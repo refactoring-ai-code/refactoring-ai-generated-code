@@ -1099,7 +1099,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 30,
       "allowed_paths": [
         "frontend/",
@@ -1146,7 +1146,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 31,
       "allowed_paths": [
         "frontend/",
@@ -1640,16 +1640,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "Yaman-A-E",
-    "active_task_plan_id": "F13-BASIC",
-    "last_confirmed_task_id": "F12-FINAL",
-    "last_confirmed_commit": "757f0936966ee36bfa22427b23400cab5806c5cd",
-    "rotation_index": 2,
+    "active_owner": "ismail-cevik",
+    "active_task_plan_id": "F13-ADV",
+    "last_confirmed_task_id": "F13-BASIC",
+    "last_confirmed_commit": "2ffef051d847b1bbd217ad035746dd6150e19400",
+    "rotation_index": 3,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "ismail-cevik",
-    "last_accepted_handoff_key": "F12-FINAL:08f58e1ed2b3ace981db2e7c6e3464114f5962ba",
+    "next_owner_if_accepted": "tahaugurtoyran",
+    "last_accepted_handoff_key": "F13-BASIC:7547453af03e1f5e0d572cdb212b518c8f8c5746",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-08 — F12-FINAL #29 PR #108 passed final PR and actual main checks. The real Java, PMD/CPD and security acceptance verified owner-only ZIP download. Independent review was requested from @cakarburkayy. No review was submitted at merge. Main required zero approving reviews. Rotation advances once from index 1 to 2 for Yaman-A-E and F13-BASIC #30, with native prerequisites #29 and #15."
+    "note": "2026-12-09 — F13-BASIC #30 PR #112 passed hosted PR and main checks. The real Java acceptance verified the persisted before/after measurement, matching HTML identifiers and owner-only report and ZIP access. Independent review was requested from @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews. Rotation advances once from index 2 to 3 for ismail-cevik and F13-ADV #31 with native prerequisite #30."
   },
   "assignment_migration": {
     "status": "PARTIAL",
