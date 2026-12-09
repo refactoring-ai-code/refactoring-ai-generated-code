@@ -38,7 +38,7 @@ def _observation(metric: Metric | None, proofs: dict[str, Evidence]) -> dict:
 def _reason(before, after, left, right) -> str | None:
     if before is None or after is None:
         return "MEASUREMENT_MISSING"
-    if before.denominator == 0 or after.denominator == 0:
+    if any(metric.denominator == 0 or metric.reason == "ZERO_LINES" for metric in (before, after)):
         return "ZERO_MEASUREMENT_DENOMINATOR"
     if left["measurement"] != "MEASURED" or right["measurement"] != "MEASURED":
         return "MEASUREMENT_UNAVAILABLE"

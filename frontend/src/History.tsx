@@ -7,6 +7,7 @@ type Run = {
   version_id: string;
   state: string;
   created_at: string;
+  report_available: boolean;
 };
 type Page = { runs: Run[]; next_offset: number | null };
 type Observation = {
@@ -191,7 +192,7 @@ export function History({ onClose, initialAnalysisId }: {
       {page && !!page.runs.length && <ul className="history-runs">
         {page.runs.map((item) => (
           <li key={item.run_id}>
-            <button type="button" aria-pressed={selected === item.analysis_id}
+            <button type="button" disabled={!item.report_available} aria-pressed={selected === item.analysis_id}
               onClick={() => {
                 if (selected === item.analysis_id) return;
                 setReport(null);
@@ -199,7 +200,7 @@ export function History({ onClose, initialAnalysisId }: {
                 setSelected(item.analysis_id);
               }}>
               <time dateTime={item.created_at}>{item.created_at}</time>
-              <span>{item.state.replaceAll("_", " ")}</span>
+              <span>{item.state.replaceAll("_", " ")}{!item.report_available && " · Report expired"}</span>
               <code>{item.analysis_id}</code>
             </button>
           </li>

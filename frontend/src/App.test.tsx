@@ -255,6 +255,7 @@ describe("owner history", () => {
       version_id: "version:history",
       state: "UNVERIFIED",
       created_at: "2026-12-09T14:00:00.000000Z",
+      report_available: true,
     };
     const request = vi.spyOn(globalThis, "fetch").mockImplementation(async (path) => {
       if (String(path).includes("?offset=")) {

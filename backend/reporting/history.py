@@ -57,19 +57,22 @@ def _owned(actor):
             runs.c.id.label("run_id"), runs.c.analysis_id, runs.c.state, runs.c.created_at,
             runs.c.source_revision, versions.c.project_id, versions.c.id.label("version_id"),
             versions.c.manifest_sha256,
+            and_(
+                snapshots.c.purged_at.is_(None), snapshots.c.expires_at > utc_now(),
+            ).label("report_available"),
         )
         .join(versions, versions.c.id == runs.c.v0_id)
         .join(snapshots, snapshots.c.version_id == versions.c.id)
         .where(
             runs.c.actor_id == actor, versions.c.actor_id == actor,
-            versions.c.v0_id == versions.c.id, snapshots.c.purged_at.is_(None),
-            snapshots.c.expires_at > utc_now(),
+            versions.c.v0_id == versions.c.id,
         )
     )
 
 
 def _summary(row):
-    return {key: row[key] for key in ("run_id", "analysis_id", "version_id", "state", "created_at")}
+    fields = ("run_id", "analysis_id", "version_id", "state", "created_at", "report_available")
+    return {key: row[key] for key in fields}
 
 
 def history(engine, actor, limit, offset):
@@ -204,7 +207,7 @@ def report(engine, actor, analysis_id):
         db.exec_driver_sql("BEGIN")
         query = _owned(actor).where(runs.c.analysis_id == analysis_id)
         row = db.execute(query).mappings().one_or_none()
-        if row is None:
+        if row is None or not row.report_available:
             raise SnapshotUnavailable()
         result = _summary(row)
         scope = Scope(
