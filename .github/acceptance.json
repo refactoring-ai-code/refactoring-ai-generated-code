@@ -517,6 +517,36 @@
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48399554712/job/148645165120",
         "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48399554699/job/148645164767"
       ]
+    },
+    "31": {
+      "pr": 114,
+      "head_sha": "3ca6878f07db83307a6fbb32af3c6681f6fb8fc5",
+      "ci_sha": "287367e7c1ddc4f548d77e5a4c7c974725f6dd29",
+      "evidence": [
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/31",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/114",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/3ca6878f07db83307a6fbb32af3c6681f6fb8fc5/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/287367e7c1ddc4f548d77e5a4c7c974725f6dd29/checks",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/287367e7c1ddc4f548d77e5a4c7c974725f6dd29/report.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/287367e7c1ddc4f548d77e5a4c7c974725f6dd29/docs/F13-ADV.md",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108544/job/148686641659",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620316/job/148692039526",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108544/job/148686640972",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620316/job/148692039713",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108544/job/148686641588",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620316/job/148692039046",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108538/job/148686641213",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620336/job/148692038631",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108428/job/148686686205",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620675/job/148692040840",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108549/job/148686641650",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620776/job/148692042811",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108507/job/148686818003",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620280/job/148692039189",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411108480/job/148686828501",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48412620507/job/148692039693",
+        "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48411136853/job/148686747212"
+      ]
     }
   }
 }

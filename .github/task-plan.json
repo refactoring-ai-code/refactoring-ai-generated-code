@@ -1146,7 +1146,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 31,
       "allowed_paths": [
         "frontend/",
@@ -1191,7 +1191,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 32,
       "allowed_paths": [
         "backend/language_adapters/python/",
@@ -1640,16 +1640,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "ismail-cevik",
-    "active_task_plan_id": "F13-ADV",
-    "last_confirmed_task_id": "F13-BASIC",
-    "last_confirmed_commit": "2ffef051d847b1bbd217ad035746dd6150e19400",
-    "rotation_index": 3,
+    "active_owner": "tahaugurtoyran",
+    "active_task_plan_id": "F14-PY",
+    "last_confirmed_task_id": "F13-ADV",
+    "last_confirmed_commit": "287367e7c1ddc4f548d77e5a4c7c974725f6dd29",
+    "rotation_index": 4,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "tahaugurtoyran",
-    "last_accepted_handoff_key": "F13-BASIC:7547453af03e1f5e0d572cdb212b518c8f8c5746",
+    "next_owner_if_accepted": "cakarburkayy",
+    "last_accepted_handoff_key": "F13-ADV:3ca6878f07db83307a6fbb32af3c6681f6fb8fc5",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-09 — F13-BASIC #30 PR #112 passed hosted PR and main checks. The real Java acceptance verified the persisted before/after measurement, matching HTML identifiers and owner-only report and ZIP access. Independent review was requested from @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews. Rotation advances once from index 2 to 3 for ismail-cevik and F13-ADV #31 with native prerequisite #30."
+    "note": "2026-12-10: F13-ADV #31 PR #114 passed hosted PR and main checks. Real Java acceptance verified PDF and HTML parity, original ZIP after retry, and owner and expiration boundaries. Independent review was requested from @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews. Rotation advances once from index 3 to 4 for tahaugurtoyran and F14-PY #32."
   },
   "assignment_migration": {
     "status": "PARTIAL",
