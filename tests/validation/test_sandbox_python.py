@@ -116,3 +116,13 @@ def test_missing_sandbox_keeps_test_and_coverage_unavailable(subject):
     for name in ("test", "coverage"):
         assert caps[name].status == "UNAVAILABLE" and not caps[name].evidence_ids
     assert not any(item.kind in ("TestResult", "Metric") for item in outcome.evidence.records)
+
+
+def test_python_rejects_case_ids_different_from_frozen_manifest(subject):
+    snapshots, scope, component, original = subject
+    case = "case:" + "0" * 64
+    suite = original.suite.model_copy(update={"case_ids": [case]})
+    outcome = _run((snapshots, scope, component, FrozenTests(suite, original.manifest)),
+                   DockerSandbox(None))
+    assert outcome.result.reason == "SOURCE_OR_FROZEN_INTEGRITY"
+    assert outcome.evidence is None and outcome.python is None

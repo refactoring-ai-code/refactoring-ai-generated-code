@@ -172,6 +172,8 @@ class SandboxWorker:
                                 raise SnapshotCorrupt("Pilot suite inventory differs from seal.")
                         protected = java_hashes if java_hashes is not None else frozen_files
                         if python_component is not None:
+                            if json.loads(frozen.manifest).get("case_ids") != frozen.suite.case_ids:
+                                raise SnapshotCorrupt("Python suite case IDs differ from the seal.")
                             python_plan = _python_plan(
                                 python_component, metadata, files, frozen_files,
                             )

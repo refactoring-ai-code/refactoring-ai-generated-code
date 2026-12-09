@@ -26,7 +26,8 @@
 
 - Windows with uv 0.13.7, locked Python 3.13.17, LibCST 1.9.0, pytest 9.2.0
   and Ruff 0.17.4. The focused adapter, routing, coordinate and missing-sandbox
-  suite passed 19 tests. One real Docker test was deselected locally.
+  suite passed 20 tests. One real Docker test was deselected locally.
+  The frozen-suite test verifies that mismatched case IDs cannot be measured.
 - The backend health and integration suite passed 40 tests and reproduced one
   existing Windows failure. The ZIP test builder normalizes a backslash before
   the API sees it. Linux `backend-checks` is required.
@@ -46,7 +47,11 @@
   scoped Dockerfile. The mixed-routing regression asserts the Java parser's
   original input and the separate Python symbol and adapter registration.
 
-[Task PR #117 checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117/checks)
+The [Linux F06 run on 736424e](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48425685749/job/148738555895)
+passed 56 tests without skips, including eight Java sandbox cases and the
+Python fixture. The fixture recorded two passing pytest cases and four of
+four covered statements. The subsequent sealed-case check protects the
+same measurement path. [Task PR #117 checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117/checks)
 are the source for final hosted outcomes. Independent review and actual merge
 checks are recorded at merge. The separate acceptance PR controls closure and
 rotation after verified task delivery.
