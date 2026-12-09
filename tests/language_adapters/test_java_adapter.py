@@ -164,12 +164,18 @@ def test_mixed_and_unknown_files_are_never_sent_to_the_java_parser(snapshot, hel
     spy = SpyAdapter(helper_jar=helper_jar)
     result = analyze_snapshot(root, manifest, digest, scope, adapter=spy, selected_language="java")
     assert spy.seen == ["app/src/main/java/a/Main.java"]
-    symbol_paths = {index(result)[s.location_id].path for s in records(result, "Symbol")}
-    assert symbol_paths == {"app/src/main/java/a/Main.java"}
+    locations = index(result)
+    symbols = records(result, "Symbol")
+    assert {locations[s.location_id].path for s in symbols if s.language == "JAVA"} == {
+        "app/src/main/java/a/Main.java",
+    }
+    assert {locations[s.location_id].path for s in symbols if s.language == "PYTHON"} == {
+        "app/src/main/java/a/script.py",
+    }
     declarations = {c.language: c for c in records(result, "LanguageAdapterCapabilities")}
     assert declarations["JAVA"].implementation_state == "RUNTIME_IMPLEMENTED"
-    for language in ("PYTHON", "TYPESCRIPT"):
-        assert declarations[language].implementation_state == "CONTRACT_DEFINED"
+    assert declarations["PYTHON"].implementation_state == "RUNTIME_IMPLEMENTED"
+    assert declarations["TYPESCRIPT"].implementation_state == "CONTRACT_DEFINED"
     statuses = {item["path"]: item["status"] for item in result.report["routing"]["files"]}
     assert statuses["notes/Snippet.java.txt"] == statuses["data/blob.dat"] == "UNKNOWN_LANGUAGE"
     assert statuses["app/src/main/java/a/script.py"] == "ROUTED"

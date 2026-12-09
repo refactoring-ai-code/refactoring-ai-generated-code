@@ -18,9 +18,15 @@ COPY --from=java /opt/genesis/maven /opt/genesis/maven
 RUN ln -s /opt/java/openjdk/bin/java /usr/local/bin/java \
     && ln -s /usr/share/maven/bin/mvn /usr/local/bin/mvn \
     && java -version && mvn -v
-COPY python-requirements.txt /tmp/python-requirements.txt
-RUN /usr/local/bin/python -m pip install --disable-pip-version-check --no-cache-dir \
-        --only-binary=:all: --require-hashes -r /tmp/python-requirements.txt \
+RUN printf '%s\n' \
+        'coverage==7.18.0 --hash=sha256:b4f867fe47373534b6caed43cbe3882a0f14766aa272e448a1cfc78595538185' \
+        'iniconfig==2.3.1 --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7' \
+        'packaging==26.3 --hash=sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c' \
+        'pluggy==1.7.0 --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec' \
+        'pygments==2.21.0 --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9' \
+        'pytest==9.2.0 --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588' \
+    | /usr/local/bin/python -m pip install --disable-pip-version-check --no-cache-dir \
+        --only-binary=:all: --require-hashes -r /dev/stdin \
     && mkdir -p /opt/genesis \
     && printf '[pytest]\n' > /opt/genesis/pytest.ini
 COPY runner.py /opt/genesis/runner.py
