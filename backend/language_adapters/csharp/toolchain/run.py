@@ -12,6 +12,7 @@ from pathlib import Path
 DOTNET = "/opt/genesis/dotnet/dotnet"
 TOOLCHAIN = Path("/opt/genesis/csharp")
 RESULTS = Path("/work/.genesis-csharp-results")
+RUNTIME_DIR = Path("/tmp/home/run")
 MAX_FILE = 80 * 1024
 SDK = "10.0.405"
 
@@ -20,6 +21,7 @@ def command(args, *, capture=False):
     env = {
         **os.environ,
         "DOTNET_CLI_HOME": os.environ["HOME"],
+        "XDG_RUNTIME_DIR": str(RUNTIME_DIR),
         "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
         "DOTNET_NOLOGO": "1",
         "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
@@ -103,6 +105,15 @@ def execute(operation, facts):
                 )
             )
         )[:10]
+        facts["restore_assemblies"] = sorted(
+            {
+                name.decode("ascii")
+                for name in re.findall(
+                    rb"File name: '((?:System|Microsoft|NuGet)[.][A-Za-z0-9_.-]{1,90})(?:,|')",
+                    restore.stdout,
+                )
+            }
+        )[:8]
         diagnostics = {
             "PERMISSION_DENIED": b"permission denied",
             "READ_ONLY": b"read-only file system",
@@ -167,6 +178,9 @@ def main():
     if operation not in ("build", "test"):
         return 1
     RESULTS.mkdir(mode=0o700)
+    # The patched Linux runtime stores named mutexes here. The worker UID
+    # has no persistent profile in the read-only image.
+    RUNTIME_DIR.mkdir(mode=0o700)
     facts = {"operation": operation}
     facts["status"] = execute(operation, facts)
     # Refuse a replaced result directory. The supervisor independently checks

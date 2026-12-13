@@ -221,6 +221,7 @@ def observe_csharp(runtime, plan, suite, operation):
             for name, pattern in (
                 ("restore_exceptions", r"(?:System|Microsoft)(?:\.[A-Za-z0-9_]+)+Exception"),
                 ("restore_frames", r"(?:System|Microsoft|NuGet)[.][A-Za-z0-9_.+<>`]{1,180}"),
+                ("restore_assemblies", r"(?:System|Microsoft|NuGet)[.][A-Za-z0-9_.-]{1,90}"),
                 ("restore_diagnostics", r"[A-Z_]{1,40}"),
             ):
                 values = report.get(name, [])
