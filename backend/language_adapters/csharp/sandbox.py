@@ -343,7 +343,9 @@ def collect_csharp(bundle, plan, suite, operation, command_sha, facts):
             name="business_logic_line_coverage",
             unit="PERCENT",
             currency_code=None,
-            phase="BASELINE",
+            phase="BASELINE"
+            if base["subject_sha256"] == bundle.scope.baseline_sha256
+            else "CANDIDATE",
             value=facts["coverage"]["percent"],
             measurement="MEASURED",
             reason=None,

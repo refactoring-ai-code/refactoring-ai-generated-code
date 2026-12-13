@@ -190,12 +190,8 @@ def _run_csharp_regression(worker, pilot, before, after, identity, data):
                            canonical_sha256(hashes), suite.sha256,
                            behavior_status=facts["test"]["outcome"])
         evidence = collect_csharp(outcome.evidence, plan, suite, operation, command_sha, facts)
-        items = []
-        for record in evidence.bundle.records:
-            if isinstance(record, Metric) and evaluated == subject:
-                record = record.model_copy(update={"phase": "CANDIDATE"})
-            if isinstance(record, (Evidence, Metric, TestResult)):
-                items.append(record)
+        items = [record for record in evidence.bundle.records
+                 if isinstance(record, (Evidence, Metric, TestResult))]
         data.records.extend(items)
         data.artifacts.extend(evidence.bundle.artifacts)
         payloads = {sha256(raw).hexdigest(): raw for raw in (outcome.receipt, rfc8785.dumps(facts))}
