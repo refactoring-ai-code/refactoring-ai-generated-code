@@ -1,5 +1,6 @@
 """Sealed .NET behavior, coverage and candidate checks through the Linux sandbox."""
 
+import base64
 import json
 import os
 from difflib import unified_diff
@@ -27,7 +28,7 @@ from backend.core.schemas.validation import (
 )
 from backend.core.workflow import Mutation, Workflow, utc_now
 from backend.language_adapters.analysis import analyze_snapshot
-from backend.language_adapters.csharp.sandbox import TOOLCHAIN
+from backend.language_adapters.csharp.sandbox import TOOLCHAIN, observe_csharp, plan_csharp
 from backend.language_adapters.router import route
 from backend.refactoring.patch_manager import PatchDraft
 from backend.refactoring.patch_scope import Limits, redact_source, validate_diff
@@ -35,7 +36,7 @@ from backend.storage.database import migrate_state, state_engine
 from backend.storage.input_validation import Intake
 from backend.storage.source_snapshots import CONSENT_KINDS, Policy, SourceSnapshots
 from backend.validation.candidates.service import CandidateValidator, CSharpPilot
-from backend.validation.sandbox.docker import DockerSandbox
+from backend.validation.sandbox.docker import DockerSandbox, RuntimeResult
 from backend.validation.sandbox.service import FrozenTests, SandboxWorker
 
 _ACTOR = "actor:f14-csharp"
@@ -177,6 +178,47 @@ def test_runtime_absence_never_measures_zero(fixture):
     assert no_runtime.result.reason == "SANDBOX_UNAVAILABLE"
     assert no_runtime.csharp.facts["coverage"]["percent"] is None
     assert no_runtime.csharp.facts["test"]["outcome"] == "UNVERIFIED"
+
+
+def test_malformed_coverage_cannot_become_a_measured_zero(fixture):
+    _, _, component, frozen, raw, _ = fixture()
+    plan = plan_csharp(component, raw, frozen.verify(raw))
+    trx = b"""<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+      <TestDefinitions>
+        <UnitTest id="1"><TestMethod className="Genesis.Fixture.CalculatorTests"
+          name="Negative" /></UnitTest>
+        <UnitTest id="2"><TestMethod className="Genesis.Fixture.CalculatorTests"
+          name="Nonnegative" /></UnitTest>
+      </TestDefinitions>
+      <Results>
+        <UnitTestResult testId="1" outcome="Passed" />
+        <UnitTestResult testId="2" outcome="Passed" />
+      </Results>
+      <ResultSummary><Counters total="2" passed="2" failed="0" /></ResultSummary>
+    </TestRun>"""
+    broken = b'<coverage lines-covered="0" lines-valid="0" />'
+    runtime = RuntimeResult(
+        "COMPLETED",
+        "COMMAND_EXITED_ZERO",
+        environment_sha256="c" * 64,
+        container_exit_code=0,
+        report_status="COLLECTED",
+        csharp_report=json.dumps(
+            {
+                "operation": "test",
+                "status": "TEST_REPORTED",
+                "sdk": "10.0.405",
+                "build": "PASSED",
+                "test_exit": 0,
+                "trx": base64.b64encode(trx).decode(),
+                "coverage": base64.b64encode(broken).decode(),
+            }
+        ).encode(),
+    )
+    facts = observe_csharp(runtime, plan, frozen.suite, "test")
+    assert facts["test"]["outcome"] == "PASSED"
+    assert facts["reason"] == "DOTNET_COVERAGE_UNVERIFIED"
+    assert facts["coverage"]["percent"] is None
 
 
 def _candidate(fixture, baseline, replacement):

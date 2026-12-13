@@ -203,6 +203,7 @@ def observe_csharp(runtime, plan, suite, operation):
     ):
         return facts
     try:
+        facts["report_sha256"] = sha256(runtime.csharp_report).hexdigest()
         report = json.loads(runtime.csharp_report)
         if report["operation"] != operation or runtime.container_exit_code not in (0, 20):
             return facts
@@ -245,17 +246,18 @@ class CSharpEvidence:
     facts: dict
 
 
-def _identifier(kind, *parts):
-    return f"{kind}:{canonical_sha256(list(parts))}"
-
-
 def collect_csharp(bundle, plan, suite, operation, command_sha, facts):
     base = bundle.records[0].model_dump(
         mode="json",
         include={"schema_version", "scope", "recorded_at", "subject_sha256"},
     )
     component = plan.component
-    records = CSharpRecords(base, _identifier, component.component_id, {}, {})
+    receipt_id = bundle.records[0].id
+
+    def identify(kind, *parts):
+        return f"{kind}:{canonical_sha256([receipt_id, *parts])}"
+
+    records = CSharpRecords(base, identify, component.component_id, {}, {})
     states = {
         name: CapabilityState("UNAVAILABLE", facts["reason"] or "No scoped proof")
         for name in ("build", "test", "coverage", "safe_patch")
@@ -326,7 +328,7 @@ def collect_csharp(bundle, plan, suite, operation, command_sha, facts):
     records.entries.extend(
         capability_records(
             record_base=base,
-            identifier=_identifier,
+            identifier=identify,
             language="CSHARP",
             component_id=component.component_id,
             adapter_id=component.adapter_id,
