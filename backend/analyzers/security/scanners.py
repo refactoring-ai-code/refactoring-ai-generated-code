@@ -21,8 +21,9 @@ SEMGREP_RULES = {
     "genesis.python.dynamic-evaluation",
     "genesis.javascript.dynamic-evaluation",
     "genesis.java.insecure-random",
+    "genesis.csharp.insecure-random",
 }
-SEMGREP_EXT = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java"}
+SEMGREP_EXT = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java", ".cs"}
 LOCKS = {
     "Cargo.lock": "crates.io",
     "package-lock.json": "npm",
@@ -30,6 +31,7 @@ LOCKS = {
     "uv.lock": "PyPI",
     "go.sum": "Go",
     "pom.xml": "Maven",
+    "packages.lock.json": "NuGet",
 }
 MAX_REPORT = 2 * 1024 * 1024
 MAX_FINDINGS = 500

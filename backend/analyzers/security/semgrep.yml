@@ -26,3 +26,16 @@ rules:
                   import java.util.Random;
                   ...
               - pattern: new Random(...)
+
+  - id: genesis.csharp.insecure-random
+    languages: [csharp]
+    severity: WARNING
+    message: Review System.Random use in security-sensitive code.
+    pattern-either:
+      - pattern: new System.Random(...)
+      - pattern: System.Random.Shared
+      - patterns:
+          - pattern-inside: |
+              using System;
+              ...
+          - pattern: new Random(...)

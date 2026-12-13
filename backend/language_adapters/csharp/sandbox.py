@@ -220,12 +220,13 @@ def observe_csharp(runtime, plan, suite, operation):
                 facts["restore_codes"] = codes
             for name, pattern in (
                 ("restore_exceptions", r"(?:System|Microsoft)(?:\.[A-Za-z0-9_]+)+Exception"),
+                ("restore_frames", r"(?:System|Microsoft|NuGet)[.][A-Za-z0-9_.+<>`]{1,180}"),
                 ("restore_diagnostics", r"[A-Z_]{1,40}"),
             ):
                 values = report.get(name, [])
                 if (
                     isinstance(values, list)
-                    and len(values) <= 8
+                    and len(values) <= 10
                     and all(
                         isinstance(value, str) and re.fullmatch(pattern, value) for value in values
                     )

@@ -94,9 +94,22 @@ def execute(operation, facts):
                 )
             }
         )[:8]
+        facts["restore_frames"] = list(
+            dict.fromkeys(
+                match.decode("ascii")
+                for match in re.findall(
+                    rb"(?m)^\s+at ((?:System|Microsoft|NuGet)[.][A-Za-z0-9_.+<>]+`?[0-9]*)\(",
+                    restore.stdout,
+                )
+            )
+        )[:10]
         diagnostics = {
             "PERMISSION_DENIED": b"permission denied",
             "READ_ONLY": b"read-only file system",
+            "FILE_MISSING": b"no such file or directory",
+            "ASSEMBLY_MISSING": b"could not load file or assembly",
+            "DEVICE_PATH": b"/dev/",
+            "PROC_PATH": b"/proc/",
             "NO_SPACE": b"no space left on device",
             "NOT_SUPPORTED": b"operation not supported",
             "TEMP_PATH": b"/tmp/",
