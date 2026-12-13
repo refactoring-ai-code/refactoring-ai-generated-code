@@ -1503,7 +1503,9 @@
         "infrastructure/sandbox/Dockerfile",
         "infrastructure/sandbox/runner.py",
         ".github/workflows/backend-checks.yml",
-        ".github/workflows/f06-tests-acceptance.yml"
+        ".github/workflows/f06-tests-acceptance.yml",
+        "backend/analyzers/security/scanners.py",
+        "backend/analyzers/security/semgrep.yml"
       ],
       "required_checks": [
         "governance-tests",
