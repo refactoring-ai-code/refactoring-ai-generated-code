@@ -65,7 +65,8 @@ def _tmpfs_is_bounded():
     return True
 
 
-def _isolated():
+def _isolated(csharp=False):
+    nofile = 256 if csharp else 128
     status = dict(
         line.split(":\t", 1)
         for line in Path("/proc/self/status").read_text().splitlines()
@@ -89,7 +90,7 @@ def _isolated():
         and _tmpfs_is_bounded()
         and resource.getrlimit(resource.RLIMIT_CPU) == (30, 31)
         and resource.getrlimit(resource.RLIMIT_CORE) == (0, 0)
-        and resource.getrlimit(resource.RLIMIT_NOFILE) == (128, 128)
+        and resource.getrlimit(resource.RLIMIT_NOFILE) == (nofile, nofile)
     ):
         return False
     quota, period = map(int, (CGROUP / "cpu.max").read_text().split())
@@ -326,8 +327,12 @@ def _abort_input(signum, frame):
 
 
 def main():
+    arguments = sys.argv[1:]
+    if arguments not in ([], ["--csharp"]):
+        return UNSAFE
+    csharp = arguments == ["--csharp"]
     try:
-        if not _isolated():
+        if not _isolated(csharp):
             return UNSAFE
         # Prevent the workload from opening the supervising process's descriptors.
         if ctypes.CDLL(None).prctl(PR_SET_DUMPABLE, 0, 0, 0, 0) != 0:
@@ -339,6 +344,11 @@ def main():
     signal.alarm(8)
     try:
         argv, frozen, java_reports, python_reports, jsts_reports, csharp_reports = _read_request()
+        if csharp_reports != csharp or (csharp and (
+            argv[:-1] != ["/usr/local/bin/python", "-IB", "/opt/genesis/csharp/run.py"]
+            or argv[-1] not in ("build", "test")
+        )):
+            return INVALID_INPUT
         if not _unchanged(frozen):
             return FROZEN_CHANGED
     except (KeyError, TypeError, ValueError, OSError, struct.error):
