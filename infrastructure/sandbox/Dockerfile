@@ -10,7 +10,7 @@ RUN set -eu; \
     done; \
     chmod -R a+rX /opt/genesis/maven
 
-FROM python:3.13.17-slim@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962
+FROM python:3.13.17-slim@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962 AS java-python
 
 COPY --from=java /opt/java/openjdk /opt/java/openjdk
 COPY --from=java /usr/share/maven /usr/share/maven
@@ -33,3 +33,27 @@ COPY runner.py /opt/genesis/runner.py
 USER 65532:65532
 WORKDIR /work
 ENTRYPOINT ["/usr/local/bin/python", "-IB", "/opt/genesis/runner.py"]
+
+FROM node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS jsts-tools
+WORKDIR /opt/genesis/jsts
+COPY --from=jsts-toolchain package.json package-lock.json sandbox.mjs ./
+RUN npm ci --ignore-scripts --no-audit --no-fund \
+    && mkdir -p /opt/genesis/node-libs \
+    && ldconfig -p | awk '/libstdc\+\+\.so\.6 / {print $NF; exit}' | xargs -r -I '{}' \
+        cp -L '{}' /opt/genesis/node-libs/libstdc++.so.6 \
+    && test -f /opt/genesis/node-libs/libstdc++.so.6
+
+FROM java-python AS jsts
+USER root
+COPY --from=jsts-tools /usr/local/bin/node /usr/local/bin/node
+COPY --from=jsts-tools /opt/genesis/jsts /opt/genesis/jsts
+COPY --from=jsts-tools /opt/genesis/node-libs /opt/genesis/node-libs
+RUN printf '%s\n' '#!/bin/sh' \
+    'exec env LD_LIBRARY_PATH=/opt/genesis/node-libs /usr/local/bin/node "$@"' \
+    > /opt/genesis/jsts-node \
+    && chmod 755 /opt/genesis/jsts-node \
+    && /opt/genesis/jsts-node --version
+USER 65532:65532
+
+# Retain the existing default build without a named JS/TS context.
+FROM java-python AS default

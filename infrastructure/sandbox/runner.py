@@ -26,6 +26,7 @@ MAX_SOURCE = 8 * 1024 * 1024
 UID = 65532
 REPORT_ROOT = "experiments/original-ai-code/java-inventory-v0/target"
 PYTHON_REPORT_ROOT = ".genesis-python-results"
+JSTS_REPORT_ROOT = ".genesis-jsts-results"
 REPORT_NAME = re.compile(r"TEST-[A-Za-z0-9_.-]{1,160}\.xml")
 MAX_REPORTS = 32
 MAX_REPORT_BYTES = 256 * 1024
@@ -144,13 +145,12 @@ def _read_request():
         or not argv[0] or not isinstance(frozen, dict) or not frozen.keys() <= files.keys()
     ):
         raise ValueError("Invalid command or frozen inventory")
-    java_reports = request.get("java_reports", False)
-    python_reports = request.get("python_reports", False)
-    if type(java_reports) is not bool or type(python_reports) is not bool or (
-        java_reports and python_reports
-    ):
+    profiles = tuple(request.get(name, False) for name in (
+        "java_reports", "python_reports", "jsts_reports",
+    ))
+    if any(type(item) is not bool for item in profiles) or sum(profiles) > 1:
         raise ValueError("Invalid report profile")
-    return argv, frozen, java_reports, python_reports
+    return argv, frozen, *profiles
 
 
 def _unchanged(frozen):
@@ -337,7 +337,7 @@ def main():
     signal.signal(signal.SIGALRM, _abort_input)
     signal.alarm(8)
     try:
-        argv, frozen, java_reports, python_reports = _read_request()
+        argv, frozen, java_reports, python_reports, jsts_reports = _read_request()
         if not _unchanged(frozen):
             return FROZEN_CHANGED
     except (KeyError, TypeError, ValueError, OSError, struct.error):
@@ -348,6 +348,12 @@ def main():
 
     try:
         code = _execute(argv, frozen)
+        if jsts_reports and code in (0, COMMAND_FAILED):
+            try:
+                with _report_directory(JSTS_REPORT_ROOT) as directory:
+                    sys.stdout.buffer.write(_report_bytes(directory, "jsts.json", MAX_REPORT_BYTES))
+            except (OSError, ValueError):
+                pass
         if (java_reports or python_reports) and code in (0, COMMAND_FAILED):
             try:
                 reports = _java_reports() if java_reports else _python_reports()

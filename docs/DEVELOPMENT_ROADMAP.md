@@ -61,7 +61,7 @@ Only ONE active implementation developer at a time: Burkay → Cafer → Alperen
 | F13-BASIC | #30 | P0 | [Report real before/after values and basic history](F13-BASIC.md) | F12-FINAL, F05-QUALITY | VERIFIED_COMPLETE via [PR #112](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112) |
 | F13-ADV | #31 | P0 | [Add PDF and extended report/history presentation](F13-ADV.md) | F13-BASIC | VERIFIED_COMPLETE via [PR #114](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/114) |
 | F14-PY | #32 | P0 | [Python AST, quality and isolated tests](F14-PY.md) | F13-BASIC, F04-JAVA | VERIFIED_COMPLETE via [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117) |
-| F14-JSTS | #33 | P0 | Implement JavaScript and TypeScript adapters | F13-BASIC, F04-JAVA | ASSIGNED (Burkay Çakar) |
+| F14-JSTS | #33 | P0 | [JavaScript and TypeScript analysis and isolated tests](F14-JSTS.md) | F13-BASIC, F04-JAVA | ASSIGNED (Burkay Çakar), implementation awaiting hosted verification |
 | F14-MIX | #34 | P0 | Validate mixed-language capability integration | F14-PY, F14-JSTS, F14-CS, F14-GO, F14-CPP | NOT STARTED |
 | F15-P0 | #35 | P0 | Run P0 end-to-end acceptance and regression matrix | F13-BASIC, F13-ADV, F07B-LOCAL, F14-MIX | NOT STARTED |
 | F15-EXPERIMENT | #36 | P0 | Evaluate refactoring tasks and sequential versus parallel execution | F15-P0, F00-PLAN | NOT STARTED |

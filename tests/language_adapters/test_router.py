@@ -36,14 +36,16 @@ def test_mixed_project_routes_only_java_files_to_the_java_adapter():
     routed = {item.path for item in plan.files if item.status == ROUTED}
     assert routed == {
         "service/src/main/java/a/Api.java", "service/src/main/java/a/Impl.JAVA", "tools/gen.py",
+        "web/src/app.ts", "web/src/legacy.js",
     }
-    java_paths = routed - {"tools/gen.py"}
+    java_paths = {path for path in routed if path.lower().endswith(".java")}
     assert all(files[path].adapter_id == "adapter:java-javaparser" for path in java_paths)
     assert files["tools/gen.py"].adapter_id == "adapter:python-ast-libcst"
     assert plan.mixed_language
-    for path in ("web/src/app.ts", "web/src/legacy.js", "native/lib.c"):
-        assert files[path].status == UNSUPPORTED_LANGUAGE and files[path].adapter_id is None
-        assert files[path].reason
+    assert files["web/src/app.ts"].adapter_id == "adapter:typescript-ts-compiler"
+    assert files["web/src/legacy.js"].adapter_id == "adapter:javascript-ts-compiler"
+    assert files["native/lib.c"].status == UNSUPPORTED_LANGUAGE
+    assert files["native/lib.c"].adapter_id is None and files["native/lib.c"].reason
     for path in ("docs/readme.txt", "scripts/Build.java.txt", "Makefile", "service/pom.xml",
                  "native/lib.h"):
         assert files[path].status == UNKNOWN_LANGUAGE, path
@@ -59,7 +61,8 @@ def test_components_are_split_per_build_root_and_language():
                                "service/src/main/java/a/Impl.JAVA"}
     typescript, javascript = components[("web", "TYPESCRIPT")], components[("web", "JAVASCRIPT")]
     assert typescript.component_id != javascript.component_id
-    assert components[("web", "TYPESCRIPT")].adapter_id is None
+    assert typescript.adapter_id == "adapter:typescript-ts-compiler"
+    assert javascript.adapter_id == "adapter:javascript-ts-compiler"
     assert components[("", "PYTHON")].paths == ("tools/gen.py",)
     assert java.component_id == component_identifier("service", "JAVA")
 

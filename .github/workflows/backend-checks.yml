@@ -94,6 +94,8 @@ jobs:
         if: hashFiles('backend/language_adapters/java/helper/pom.xml') != ''
         with:
           node-version: '24.22.2'
+      - name: Install locked ECMAScript analysis tools
+        run: npm ci --prefix backend/language_adapters/javascript/toolchain --ignore-scripts --no-audit --no-fund
       - name: Lint, build and test language adapters
         shell: bash
         run: |

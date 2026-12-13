@@ -27,6 +27,20 @@ from backend.core.schemas.models import (
 )
 from backend.core.schemas.validation import canonical_sha256, validate_bundle
 from backend.core.workflow import utc_now
+from backend.language_adapters.javascript.sandbox import (
+    ComponentUnavailable,
+    JstsEvidence,
+    observed_report,
+)
+from backend.language_adapters.javascript.sandbox import (
+    collect_evidence as collect_jsts_evidence,
+)
+from backend.language_adapters.javascript.sandbox import (
+    observe_tests as observe_jsts_tests,
+)
+from backend.language_adapters.javascript.sandbox import (
+    plan_tests as jsts_test_plan,
+)
 from backend.language_adapters.python.sandbox import (
     PythonEvidence,
     PythonTestPlan,
@@ -100,6 +114,7 @@ class SandboxOutcome:
     evidence: ContractBundle | None
     java: PilotEvidence | None = None
     python: PythonEvidence | None = None
+    jsts: JstsEvidence | None = None
 
 
 class SandboxWorker:
@@ -124,12 +139,14 @@ class SandboxWorker:
         characterization: bytes | None = None,
         baseline_scope: Scope | None = None,
         python_component: Component | None = None,
+        jsts_component: Component | None = None,
     ) -> SandboxOutcome:
         manifest_hash = source_hash = command_hash = frozen_hash = None
         result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
         operation_name = operation if operation in ("build", "test", "characterize") else None
         java_hashes = None
         python_plan = None
+        jsts_plan = None
         comparison_baseline = None
         try:
             if java_pilot:
@@ -140,14 +157,20 @@ class SandboxWorker:
                 argv or java_pilot or operation != "test" or python_component.language != "PYTHON"
             ):
                 return _outcome(scope, operation_name, result)
+            if jsts_component is not None and (
+                argv or java_pilot or python_component is not None or operation != "test"
+                or jsts_component.language not in ("JAVASCRIPT", "TYPESCRIPT")
+            ):
+                return _outcome(scope, operation_name, result)
+            supplied_component = python_component is not None or jsts_component is not None
             if (
-                operation_name is None or (python_component is None and not _valid_command(argv))
+                operation_name is None or (not supplied_component and not _valid_command(argv))
                 or (not java_pilot and operation == "characterize")
                 or (not java_pilot and characterization is not None)
                 or (baseline_scope is not None and (not java_pilot or operation != "test"))
             ):
                 return _outcome(scope, operation_name, result)
-            if python_component is None:
+            if not supplied_component:
                 command_hash = canonical_sha256(list(argv))
             if not self.consent_version:
                 result = RuntimeResult("UNAVAILABLE", "SANDBOX_NOT_CONFIGURED")
@@ -187,6 +210,25 @@ class SandboxWorker:
                                 path: sha256(files[path]).hexdigest()
                                 for path in python_plan.coverage_paths
                             }}
+                        if jsts_component is not None:
+                            if (
+                                jsts_component not in route(metadata["manifest"]).components
+                                or json.loads(frozen.manifest).get("case_ids")
+                                != frozen.suite.case_ids
+                            ):
+                                raise SnapshotCorrupt("JS/TS scope or suite differs from its seal.")
+                            jsts_plan = jsts_test_plan(jsts_component, files, frozen_files)
+                            argv = jsts_plan.command()
+                            if not _valid_command(argv):
+                                raise ComponentUnavailable("JSTS_TEST_PLAN_TOO_LARGE")
+                            command_hash = canonical_sha256(list(argv))
+                            files = {path: files[path] for path in (
+                                *jsts_plan.tests, *jsts_plan.sources,
+                                jsts_plan.manifest_path, jsts_plan.lock_path,
+                            )}
+                            protected = {
+                                path: sha256(raw).hexdigest() for path, raw in files.items()
+                            }
                         frozen_hash = frozen.suite.sha256 if frozen is not None else None
                         if (
                             baseline_scope is not None and java_hashes is not None
@@ -202,11 +244,14 @@ class SandboxWorker:
                         message = _encode(
                             argv, files, protected, collect_java_reports=collect_java,
                             collect_python_reports=collect_python,
+                            collect_jsts_reports=jsts_plan is not None,
                         )
                         if collect_java:
                             result = self.runtime.execute(message, collect_java_reports=True)
                         elif collect_python:
                             result = self.runtime.execute(message, collect_python_reports=True)
+                        elif jsts_plan is not None:
+                            result = self.runtime.execute(message, collect_jsts_reports=True)
                         else:
                             result = self.runtime.execute(message)
                         if result.reason == "COMMAND_EXITED_NONZERO":
@@ -222,6 +267,8 @@ class SandboxWorker:
                             if java_pilot:
                                 after, _ = _pilot_inputs(after, operation, characterization)
                             frozen.verify(after)
+        except ComponentUnavailable as error:
+            result = RuntimeResult("NOT_RUN", str(error))
         except (SnapshotCorrupt, OSError, KeyError, TypeError, ValueError, RecursionError):
             result = RuntimeResult("FAILED", "SOURCE_OR_FROZEN_INTEGRITY")
             manifest_hash = source_hash = frozen_hash = None
@@ -242,6 +289,10 @@ class SandboxWorker:
         behavior_status = tests.outcome if tests is not None else "UNVERIFIED"
         if python_tests is not None:
             behavior_status = python_tests[0]["outcome"]
+        report = observed_report(result) if jsts_plan and manifest_hash else {}
+        jsts_tests = observe_jsts_tests(report, suite, result) if report and suite else None
+        if jsts_tests:
+            behavior_status = jsts_tests["outcome"]
         outcome = _outcome(
             scope, operation_name, result, command_hash, manifest_hash, source_hash, frozen_hash,
             behavior_status=behavior_status,
@@ -258,6 +309,11 @@ class SandboxWorker:
                 outcome.evidence, result, python_plan, suite, command_hash, python_tests,
             )
             return replace(outcome, evidence=python.bundle, python=python)
+        if jsts_plan is not None and outcome.evidence is not None and suite and command_hash:
+            jsts = collect_jsts_evidence(
+                outcome.evidence, result, jsts_plan, suite, command_hash, report, jsts_tests,
+            )
+            return replace(outcome, evidence=jsts.bundle, jsts=jsts)
         return outcome
 
     def _authorized(self, actor_id: str, scope: Scope, metadata: dict) -> bool:
@@ -344,11 +400,13 @@ def _verified_workspace(root: Path, inventory: list[dict]) -> tuple[dict[str, by
 def _encode(
     argv: tuple[str, ...], files: dict[str, bytes], frozen: dict[str, str], *,
     collect_java_reports: bool = False, collect_python_reports: bool = False,
+    collect_jsts_reports: bool = False,
 ) -> bytes:
     data = json.dumps(
         {"argv": argv, "files": {path: base64.b64encode(content).decode("ascii")
                                  for path, content in files.items()}, "frozen": frozen,
-         "java_reports": collect_java_reports, "python_reports": collect_python_reports},
+         "java_reports": collect_java_reports, "python_reports": collect_python_reports,
+         "jsts_reports": collect_jsts_reports},
         ensure_ascii=False,
         separators=(",", ":"),
     ).encode("utf-8")

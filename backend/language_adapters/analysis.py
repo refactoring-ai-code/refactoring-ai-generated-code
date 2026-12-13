@@ -32,8 +32,10 @@ from backend.language_adapters.java.adapter import (
     evidence_tool,
     toolchain,
 )
-from backend.language_adapters.python.adapter import analyze_component
+from backend.language_adapters.javascript.adapter import analyze_component as analyze_javascript
+from backend.language_adapters.python.adapter import analyze_component as analyze_python
 from backend.language_adapters.router import RoutingPlan, route
+from backend.language_adapters.typescript.adapter import analyze_component as analyze_typescript
 
 
 class SnapshotIntegrityError(RuntimeError):
@@ -97,7 +99,12 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
     artifacts = {manifest_artifact["id"]: manifest_artifact}
     records: list[dict] = []
     component_reports = []
-    python_reports = []
+    adapter_file_reports = []
+    component_adapters = {
+        "PYTHON": analyze_python,
+        "JAVASCRIPT": analyze_javascript,
+        "TYPESCRIPT": analyze_typescript,
+    }
 
     java_paths = [item.path for item in plan.for_language("JAVA")]
     run = adapter.run(root, java_paths) if java_paths else None
@@ -114,14 +121,15 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
         builder.index_run(run.data)
 
     for component in plan.components:
-        if component.language == "PYTHON" and component.adapter_id:
-            python_records, python_artifacts, details, file_reports = analyze_component(
+        analyze_component = component_adapters.get(component.language)
+        if analyze_component and component.adapter_id:
+            observed_records, observed_artifacts, details, file_reports = analyze_component(
                 component, base=base, identify=_identifier, files=files, sources=sources,
             )
-            records.extend(python_records)
-            artifacts.update((artifact["id"], artifact) for artifact in python_artifacts)
+            records.extend(observed_records)
+            artifacts.update((artifact["id"], artifact) for artifact in observed_artifacts)
             component_reports.append(details)
-            python_reports.extend(file_reports)
+            adapter_file_reports.extend(file_reports)
             continue
         is_java = component.language == "JAVA"
         states = {}
@@ -202,7 +210,7 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
                      "source_roots": run.data["source_roots"] if run.data else None}
         if run else {"status": "NOT_RUN", "reason": "no Java files were routed"},
         "components": component_reports,
-        "files": (builder.report if builder else []) + python_reports,
+        "files": (builder.report if builder else []) + adapter_file_reports,
     }
     return AnalysisResult(plan, bundle, json.loads(json.dumps(report)))
 

@@ -5,6 +5,7 @@
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
 > Burkay Çakar (@cakarburkayy) owns the active registry task [F14-JSTS #33](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/33), rotation index 0. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> The [F14-JSTS implementation](F14-JSTS.md) is prepared. The scope amendment has merged and hosted verification is pending.
 > F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV and F14-PY are accepted (26 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
@@ -763,3 +764,7 @@ main merge. The Linux sandbox verified two passing frozen pytest cases,
 four covered Python statements and the Java E2E suite without unexpected skips.
 Independent review was requested and the observed result is recorded in the
 registry. Rotation advances once from 4 to 0 for Burkay Çakar and [F14-JSTS #33](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/33).
+
+## 2026-12-13 — F14-JSTS local implementation
+
+The [JavaScript and TypeScript adapters](F14-JSTS.md) and real guest fixture evidence are ready in the task checkout. The scope amendment has merged. Hosted verification and separate acceptance are pending. See the [delivery report](../report.md).
