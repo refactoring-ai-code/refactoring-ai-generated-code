@@ -1250,6 +1250,14 @@
       "allowed_paths": [
         "backend/language_adapters/javascript/",
         "backend/language_adapters/typescript/",
+        "backend/language_adapters/analysis.py",
+        "backend/language_adapters/router.py",
+        "backend/validation/sandbox/docker.py",
+        "backend/validation/sandbox/service.py",
+        "infrastructure/sandbox/Dockerfile",
+        "infrastructure/sandbox/runner.py",
+        ".github/workflows/backend-checks.yml",
+        ".github/workflows/f06-tests-acceptance.yml",
         "tests/",
         "docs/"
       ],
