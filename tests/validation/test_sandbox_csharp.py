@@ -350,6 +350,16 @@ def test_real_csharp_candidate(fixture, regression):
     assert result.validation.quality_outcome == "IMPROVED", result.facts
     assert result.validation.behavior_status == ("FAILED" if regression else "PASSED"), result.facts
     assert result.validation.security_status in {"CLEAN", "FINDINGS"}, result.facts
+    evidence = [json.loads(raw) for raw in result.artifact_payloads.values()]
+    (security,) = (
+        item
+        for item in evidence
+        if isinstance(item, dict) and "comparable" in item and "new_finding_ids" in item
+    )
+    scanned = {item["tool"]: item["included"] for item in security["baseline"]}
+    assert security["comparable"]
+    assert _SRC in scanned["semgrep"]
+    assert "app/packages.lock.json" in scanned["osv-scanner"]
     assert result.applicability == ("REJECTED" if regression else "APPLICABLE"), result.reasons
     if regression:
         assert "REGRESSION" in result.reasons

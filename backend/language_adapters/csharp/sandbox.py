@@ -212,6 +212,12 @@ def observe_csharp(runtime, plan, suite, operation):
             status in {"DOTNET_SDK_UNAVAILABLE", "NUGET_RESTORE_UNAVAILABLE"}
             and runtime.container_exit_code == 20
         ):
+            codes = report.get("restore_codes", [])
+            if isinstance(codes, list) and all(
+                isinstance(code, str) and re.fullmatch(r"(?:NU|MSB|NETSDK)[0-9]{4}", code)
+                for code in codes
+            ):
+                facts["restore_codes"] = codes
             return {**facts, "reason": status}
         if report["sdk"] != SDK:
             return facts

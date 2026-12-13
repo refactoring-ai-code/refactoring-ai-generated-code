@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -27,7 +28,7 @@ def command(args, *, capture=False):
         "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
         "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
         "MSBUILDDISABLENODEREUSE": "1",
-        "NUGET_PACKAGES": "/opt/genesis/nuget",
+        "NUGET_PACKAGES": "/work/.nuget",
     }
     return subprocess.run(
         [DOTNET, *args],
@@ -68,9 +69,20 @@ def execute(operation, facts):
             "--configfile",
             str(TOOLCHAIN / "Offline.Config"),
             "-p:NuGetAudit=false",
-        ]
+            "-p:RestoreFallbackFolders=/opt/genesis/nuget",
+            "--verbosity",
+            "quiet",
+        ],
+        capture=True,
     )
     if restore.returncode:
+        # Retain only tool codes. Build output can contain submitted source.
+        facts["restore_codes"] = sorted(
+            {
+                match.decode("ascii")
+                for match in re.findall(rb"\b(?:NU|MSB|NETSDK)[0-9]{4}\b", restore.stdout)
+            }
+        )
         return "NUGET_RESTORE_UNAVAILABLE"
     build = command(
         [

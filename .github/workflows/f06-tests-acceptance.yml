@@ -48,6 +48,16 @@ jobs:
         env:
           GENESIS_INSTALL_MAVEN_ADVISORIES: '1'
         run: bash .github/scanners/install-linux.sh
+      - name: Fetch the official NuGet advisory archive for offline candidate checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          nuget="$GENESIS_OSV_CACHE/osv-scalibr/NuGet"
+          mkdir -p "$nuget"
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+            --retry 1 --max-time 120 --max-filesize 536870912 --output "$nuget/all.zip" \
+            https://osv-vulnerabilities.storage.googleapis.com/NuGet/all.zip
+          sha256sum "$nuget/all.zip"
       - name: Install pinned PMD and CPD
         run: uv run --project backend --locked python -m backend.analyzers.quality.distribution
       - name: Verify pilot and prepare sandbox image
@@ -82,14 +92,17 @@ jobs:
           uv run --project backend --locked ruff check --config backend/pyproject.toml \
             backend/validation/sandbox backend/validation/test_adapters backend/workers/sandbox.py \
             tests/validation
+          dotnet_results="$RUNNER_TEMP/f06-csharp.xml"
           results="$RUNNER_TEMP/f06-tests.xml"
           uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
-            tests/validation -v -ra --junitxml="$results"
-          uv run --project backend --locked python - "$results" <<'PY'
+            tests/validation/test_sandbox_csharp.py -v -ra --junitxml="$dotnet_results"
+          uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
+            tests/validation --ignore=tests/validation/test_sandbox_csharp.py -v -ra --junitxml="$results"
+          uv run --project backend --locked python - "$results" "$dotnet_results" <<'PY'
           import sys
           import xml.etree.ElementTree as ET
 
-          cases = list(ET.parse(sys.argv[1]).iter("testcase"))
+          cases = [case for path in sys.argv[1:] for case in ET.parse(path).iter("testcase")]
           sandbox = [
               case for case in cases
               if case.get("classname", "").rsplit(".", 1)[-1] == "test_sandbox_java"
