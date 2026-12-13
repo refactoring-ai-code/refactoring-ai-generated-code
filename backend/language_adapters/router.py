@@ -39,10 +39,13 @@ HEADER_HINTS = {"cpp": "cpp", "c++": "cpp", "c": "c"}
 HEADER_SUFFIXES = {".h"}
 
 # Implemented runtime adapters. Others are declared CONTRACT_DEFINED by the manifest.
-RUNTIME_ADAPTERS = {"JAVA": "adapter:java-javaparser", "PYTHON": "adapter:python-ast-libcst"}
+RUNTIME_ADAPTERS = {
+    "JAVA": "adapter:java-javaparser",
+    "PYTHON": "adapter:python-ast-libcst",
+    "JAVASCRIPT": "adapter:javascript-ts-compiler",
+    "TYPESCRIPT": "adapter:typescript-ts-compiler",
+}
 PENDING_ADAPTER_TASKS = {
-    "JAVASCRIPT": "F14-JSTS (#33)",
-    "TYPESCRIPT": "F14-JSTS (#33)",
     "CSHARP": "F14-CS (#40)",
     "GO": "F14-GO (#41)",
     "CPP": "F14-CPP (#42)",

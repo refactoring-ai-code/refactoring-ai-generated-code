@@ -175,7 +175,10 @@ def test_mixed_and_unknown_files_are_never_sent_to_the_java_parser(snapshot, hel
     declarations = {c.language: c for c in records(result, "LanguageAdapterCapabilities")}
     assert declarations["JAVA"].implementation_state == "RUNTIME_IMPLEMENTED"
     assert declarations["PYTHON"].implementation_state == "RUNTIME_IMPLEMENTED"
-    assert declarations["TYPESCRIPT"].implementation_state == "CONTRACT_DEFINED"
+    assert declarations["TYPESCRIPT"].implementation_state == "RUNTIME_IMPLEMENTED"
+    assert {locations[s.location_id].path for s in symbols if s.language == "TYPESCRIPT"} == {
+        "web/index.ts",
+    }
     statuses = {item["path"]: item["status"] for item in result.report["routing"]["files"]}
     assert statuses["notes/Snippet.java.txt"] == statuses["data/blob.dat"] == "UNKNOWN_LANGUAGE"
     assert statuses["app/src/main/java/a/script.py"] == "ROUTED"

@@ -1,57 +1,51 @@
-# F14-PY #32 delivery report
+# F14-JSTS #33 delivery report
 
-- Taha Uğur Toyran (@tahaugurtoyran), rotation index 4. Canonical repository ID 1391020028.
-  Branch `feature/32-f14-py`, pinned main `bf322026866c5fc03c3ed8e7db1157ebebf2c1cc`.
-- [Issue #32](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/32),
-  [task PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117)
-  and [technical report](docs/F14-PY.md). [Scope PR #116](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/116)
-  merged and passed main CI before implementation began.
-- Native prerequisites [F04-JAVA #14](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/67)
-  and [F13-BASIC #30](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112)
-  are closed/completed and VERIFIED_COMPLETE in the pinned registry and acceptance record.
-  The predecessor's [pinned report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/287367e7c1ddc4f548d77e5a4c7c974725f6dd29/report.md)
-  and [technical evidence](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/287367e7c1ddc4f548d77e5a4c7c974725f6dd29/docs/F13-ADV.md)
-  record the accepted Java evidence flow and delivery limits.
+- Owner Burkay Çakar (@cakarburkayy), rotation index 0. Canonical repository ID
+  `1391020028`. Local branch `feature/33-f14-jsts` from
+  `6d4822b8a7a4e5d70e2bdc759f442649267081d5`. [Issue #33](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/33).
+- Native prerequisites [#14 F04-JAVA](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/67) and
+  [#30 F13-BASIC](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112) are closed/completed and have trusted acceptance records.
+- F14-PY predecessor [task PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117),
+  [pinned delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/95debab868ee3f1dc0662a7f299c01c0d7aee82c/report.md),
+  [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/95debab868ee3f1dc0662a7f299c01c0d7aee82c/docs/F14-PY.md),
+  and [acceptance PR #118](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/118).
+  Both final F06 runs passed 57 tests with zero skips after a bounded Maven 429 retry.
 
-## Acceptance evidence
+## Implementation and results
 
-| Criterion | Delivery and verification |
+| Criterion | Evidence |
 | --- | --- |
-| Real Python fixture parse and quality | `backend/language_adapters/python/` and the shared analysis entry point emit validated CIR using CPython AST, LibCST and Ruff. The local fixture test verifies exact V0 bytes, CRLF with an astral scalar, lexical symbols, and a real Ruff F401 finding. A malformed fixture verifies syntax failure without invented symbols. |
-| Isolated pytest and coverage.py | `SandboxWorker` routes a sealed Python suite to the existing Linux Docker boundary. The F06 acceptance job runs a two-case fixture and checks coverage.py's four executable covered statements and separate report digests. The local missing-image case verifies unavailable test and coverage capabilities. Real Docker verification is required on the final PR and merge revisions. |
-| Dynamic uncertainty and capability gates | Rebound, decorated, attribute and computed call targets remain unresolved. The adapter withholds unsupported safe patching and unmeasured capabilities. Tests verify missing Ruff and Docker evidence. |
-| Java E2E regression | The Java parser, compiler, frozen tests and reporting profile remain on their existing paths. The changed-path F06 job runs the existing Java sandbox and application regressions alongside the Python fixture. Final PR and main evidence is required. |
+| Real JavaScript and TypeScript parsing | The production router and CIR entry dispatch to the new adapters. The real TypeScript Compiler API checks both fixtures, with separate parse, symbols, and import evidence. Invalid syntax, absent Node and uncertain or foreign-package imports have explicit statuses. |
+| ESLint and TypeScript | The versioned package lock binds ESLint and its TS parser. A fixed no-debugger finding is observed in each language and remains ineligible for patching. The pinned guest typechecked the TypeScript fixture with no diagnostics. |
+| Tests and coverage | The bounded Docker guest ran two passing Vitest cases and measured two of two executable lines for each language using V8. The JavaScript failure returned one failed case with guest exit 20. The TypeScript skip retained one skipped case. The host keeps missing or unverified coverage unavailable. |
+| Workspace and lockfile | The isolated worker verifies owner, consent, manifest, routed package, matching lockfile and sealed case IDs. The guest receives only the component inventory and protects its source, tests and lock against mutation. Scope leakage and absent tool/report paths are tested. |
 
 ## Local verification
 
-- Windows with uv 0.13.7, locked Python 3.13.17, LibCST 1.9.0, pytest 9.2.0
-  and Ruff 0.17.4. The focused adapter, routing, coordinate and missing-sandbox
-  suite passed 20 tests. One real Docker test was deselected locally.
-  The frozen-suite test verifies that mismatched case IDs cannot be measured.
-- The backend health and integration suite passed 40 tests and reproduced one
-  existing Windows failure. The ZIP test builder normalizes a backslash before
-  the API sees it. Linux `backend-checks` is required.
-- The validation sample passed 30 tests. Two real Java cases could not start
-  because this host has no configured Linux acceptance image. They are required
-  in the hosted F06 job.
-- Ruff, diff checks, documentation and repository hygiene passed. The local
-  governance suite ran 91 tests with two Windows symlink-privilege errors.
-  The Linux governance result is required. The Java pilot integrity check
-  matched all five original source files and the fixed test.
-- Focused runs exposed an incomplete metric fingerprint, a fixture literal
-  and an evaluated type-only annotation. These were corrected before the
-  successful focused run. The scope PR's first pilot attempt hit a Maven
-  Central rate limit and the one retry and resulting main check passed.
-  The first task PR F06 attempt stopped before tests because the Docker build
-  context excludes new files by default. The same wheel pins now live in the
-  scoped Dockerfile. The mixed-routing regression asserts the Java parser's
-  original input and the separate Python symbol and adapter registration.
+- Windows Python 3.13.17 and Node.js 26.13.1. The locked portable adapter,
+  Java/Python, coordinate, routing, and evidence package passed 39 selected
+  tests with zero skips. Eight cases were outside this selection, including
+  Linux worker cases and a Monaco check. OpenJDK 21.0.13.1 and Maven 3.9.11
+  executed the real Java adapter.
+- Docker Engine 29.6.2 built the `jsts` target with Node.js 24.22.2.
+  The four fixture runs used the shipped guest with the existing isolation
+  and resource options. The positive JS and TS runs each recorded Vitest
+  5.1.0 with two passed cases and V8 5.1.0 with two covered lines of two.
+  Type checking passed in both TypeScript guest runs.
+- The Linux container backend suite passed 41 tests with zero skips. The
+  corresponding Windows suite passed 40 and failed the existing ZIP test
+  whose fixture writer normalizes backslashes on that platform.
+- Linux governance passed 91 tests with zero skips.
+- Local Ruff, repository hygiene, documentation, diff and sealed pilot
+  integrity checks passed. See the [technical report](docs/F14-JSTS.md).
 
-The [Linux F06 run on 736424e](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/48425685749/job/148738555895)
-passed 56 tests without skips, including eight Java sandbox cases and the
-Python fixture. The fixture recorded two passing pytest cases and four of
-four covered statements. The subsequent sealed-case check protects the
-same measurement path. [Task PR #117 checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117/checks)
-are the source for final hosted outcomes. Independent review and actual merge
-checks are recorded at merge. The separate acceptance PR controls closure and
-rotation after verified task delivery.
+## Publication state
+
+[Scope PR #119](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/119)
+merged on main and passed the applicable main checks. The task implementation
+and evidence are ready for hosted verification. The task PR will record
+independent review and final CI state. Acceptance and rotation follow the
+verified task merge.
+The supported dynamic component profile requires a self-contained npm lock.
+Mixed-language acceptance, external workspace resolution, and ECMAScript
+safe patching remain outside this delivery.

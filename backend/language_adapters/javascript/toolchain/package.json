@@ -1,0 +1,15 @@
+{
+  "name": "genesis-jsts-toolchain",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "^24.22.2 || ^26.0.0"
+  },
+  "dependencies": {
+    "@typescript-eslint/parser": "8.75.0",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}
