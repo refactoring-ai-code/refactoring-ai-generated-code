@@ -1493,7 +1493,17 @@
       "allowed_paths": [
         "backend/language_adapters/csharp/",
         "tests/",
-        "docs/"
+        "docs/",
+        "backend/language_adapters/router.py",
+        "backend/language_adapters/analysis.py",
+        "backend/validation/sandbox/docker.py",
+        "backend/validation/sandbox/service.py",
+        "backend/validation/candidates/analysis.py",
+        "backend/validation/candidates/service.py",
+        "infrastructure/sandbox/Dockerfile",
+        "infrastructure/sandbox/runner.py",
+        ".github/workflows/backend-checks.yml",
+        ".github/workflows/f06-tests-acceptance.yml"
       ],
       "required_checks": [
         "governance-tests",
