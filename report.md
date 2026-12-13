@@ -42,10 +42,10 @@
 ## Publication state
 
 [Scope PR #119](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/119)
-merged on main and passed the applicable main checks. The task implementation
-and evidence are ready for hosted verification. The task PR will record
-independent review and final CI state. Acceptance and rotation follow the
-verified task merge.
+merged on main and passed the applicable main checks.
+[Task PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120)
+publishes this implementation. Review and [GitHub checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120/checks)
+record the final verification. Acceptance and rotation follow the verified task merge.
 The supported dynamic component profile requires a self-contained npm lock.
 Mixed-language acceptance, external workspace resolution, and ECMAScript
 safe patching remain outside this delivery.

@@ -60,3 +60,5 @@ uv run --project backend --locked python -m pytest -c backend/pyproject.toml --r
 
 Use the existing approved Linux worker for the full SandboxWorker verification.
 Local Docker guest and regression evidence is in the [delivery report](../report.md).
+See [task PR #120 checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120/checks)
+for hosted verification.
