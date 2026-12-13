@@ -1245,7 +1245,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 33,
       "allowed_paths": [
         "backend/language_adapters/javascript/",
@@ -1488,7 +1488,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 40,
       "allowed_paths": [
         "backend/language_adapters/csharp/",
@@ -1658,16 +1658,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "cakarburkayy",
-    "active_task_plan_id": "F14-JSTS",
-    "last_confirmed_task_id": "F14-PY",
-    "last_confirmed_commit": "95debab868ee3f1dc0662a7f299c01c0d7aee82c",
-    "rotation_index": 0,
+    "active_owner": "caferkilinc",
+    "active_task_plan_id": "F14-CS",
+    "last_confirmed_task_id": "F14-JSTS",
+    "last_confirmed_commit": "a312507e59f0c6e76eb148231a3613c447fe68a1",
+    "rotation_index": 1,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "caferkilinc",
-    "last_accepted_handoff_key": "F14-PY:6fdfaeb66bef6c06776ce72d84a21dbe5a63e6e0",
+    "next_owner_if_accepted": "Yaman-A-E",
+    "last_accepted_handoff_key": "F14-JSTS:e12973ce7e5237befbc84940e7dc3273adafbba4",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-10: F14-PY #32 PR #117 passed all applicable hosted PR and main checks. Real Python sandbox evidence verified two passing frozen pytest cases and four of four covered statements. The final PR F06 run passed 57 tests, including eight Java sandbox tests, with zero skips. The first final-head F06 run hit Maven Central HTTP 429 and the one bounded retry passed. Review requests were open for @caferkilinc, @ismail-cevik and @cakarburkayy. No review had been submitted at merge. Main required zero approving reviews. Rotation advances once from index 4 to 0 for cakarburkayy and F14-JSTS #33."
+    "note": "2026-12-13 — F14-JSTS #33 PR #120 passed all applicable hosted PR and main checks. Both Linux F06 runs passed 64 tests, including eight Java sandbox tests and the four real JavaScript/TypeScript scenarios, with zero skips. The first PR backend run could not resolve a Maven Central plugin. One bounded retry passed. Independent review was requested from @tahaugurtoyran, with no review submitted at merge. Main required zero approving reviews. Rotation advances once from 0 to 1 for caferkilinc and F14-CS #40, whose native prerequisites are #11, #16 and #26."
   },
   "assignment_migration": {
     "status": "PARTIAL",
