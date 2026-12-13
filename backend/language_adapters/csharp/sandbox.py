@@ -218,6 +218,19 @@ def observe_csharp(runtime, plan, suite, operation):
                 for code in codes
             ):
                 facts["restore_codes"] = codes
+            for name, pattern in (
+                ("restore_exceptions", r"(?:System|Microsoft)(?:\.[A-Za-z0-9_]+)+Exception"),
+                ("restore_diagnostics", r"[A-Z_]{1,40}"),
+            ):
+                values = report.get(name, [])
+                if (
+                    isinstance(values, list)
+                    and len(values) <= 8
+                    and all(
+                        isinstance(value, str) and re.fullmatch(pattern, value) for value in values
+                    )
+                ):
+                    facts[name] = values
             return {**facts, "reason": status}
         if report["sdk"] != SDK:
             return facts

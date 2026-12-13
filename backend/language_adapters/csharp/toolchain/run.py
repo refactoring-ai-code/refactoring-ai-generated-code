@@ -26,7 +26,7 @@ def command(args, *, capture=False):
         "DOTNET_PROCESSOR_COUNT": "1",
         "DOTNET_EnableDiagnostics": "0",
         "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
-        "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+        "DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER": "1",
         "MSBUILDDISABLENODEREUSE": "1",
         "NUGET_PACKAGES": "/work/.nuget",
     }
@@ -35,7 +35,7 @@ def command(args, *, capture=False):
         env=env,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stderr=subprocess.STDOUT if capture else subprocess.DEVNULL,
         check=False,
     )
 
@@ -66,6 +66,9 @@ def execute(operation, facts):
             "restore",
             "Fixture.csproj",
             "--locked-mode",
+            "--disable-build-servers",
+            "--disable-parallel",
+            "-m:1",
             "--configfile",
             str(TOOLCHAIN / "Offline.Config"),
             "-p:NuGetAudit=false",
@@ -83,6 +86,26 @@ def execute(operation, facts):
                 for match in re.findall(rb"\b(?:NU|MSB|NETSDK)[0-9]{4}\b", restore.stdout)
             }
         )
+        facts["restore_exceptions"] = sorted(
+            {
+                match.decode("ascii")
+                for match in re.findall(
+                    rb"\b(?:System|Microsoft)(?:\.[A-Za-z0-9_]+)+Exception\b", restore.stdout
+                )
+            }
+        )[:8]
+        diagnostics = {
+            "PERMISSION_DENIED": b"permission denied",
+            "READ_ONLY": b"read-only file system",
+            "NO_SPACE": b"no space left on device",
+            "NOT_SUPPORTED": b"operation not supported",
+            "TEMP_PATH": b"/tmp/",
+            "MSBUILD_DEBUG_LOG_PATH": b"path '/logs'",
+            "NATIVE_IPC": b"System.IO.Pipes",
+        }
+        facts["restore_diagnostics"] = [
+            key for key, marker in diagnostics.items() if marker.lower() in restore.stdout.lower()
+        ]
         return "NUGET_RESTORE_UNAVAILABLE"
     build = command(
         [
