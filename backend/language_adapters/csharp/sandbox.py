@@ -144,10 +144,16 @@ def _tests(report, suite, exit_code):
     }
 
 
+class CoverageUnavailable(ValueError):
+    """A Cobertura report lacks verifiable production-source measurements."""
+
+
 def _coverage(report, plan):
+    if not report.get("coverage"):
+        raise CoverageUnavailable("REPORT_MISSING")
     document = _xml(report["coverage"])
     if document.tag != "coverage":
-        raise ValueError("unexpected coverage schema")
+        raise CoverageUnavailable("SCHEMA_UNSUPPORTED")
     roots = [row.text or "" for row in document.findall("sources/source")]
     lines = {}
     for row in document.findall("packages/package/classes/class"):
@@ -156,24 +162,24 @@ def _coverage(report, plan):
         options.update((root.rstrip("/") + "/" + filename).removeprefix("/work/") for root in roots)
         matches = options & plan.sources.keys()
         if len(matches) != 1:
-            raise ValueError("coverage source mapping is outside or ambiguous")
+            raise CoverageUnavailable("SOURCE_MAPPING_UNVERIFIED")
         (relative,) = matches
         max_line = plan.files[relative].count(b"\n") + 1
         counts = lines.setdefault(relative, {})
         for item in row.findall("lines/line"):
             line, hits = (int(item.attrib[key]) for key in ("number", "hits"))
             if not 1 <= line <= max_line or hits < 0:
-                raise ValueError("invalid source coverage position")
+                raise CoverageUnavailable("SOURCE_POSITION_UNVERIFIED")
             counts[line] = max(counts.get(line, 0), hits)
     if lines.keys() != plan.sources.keys() or not all(lines.values()):
-        raise ValueError("coverage did not measure every admitted source")
+        raise CoverageUnavailable("SOURCE_INVENTORY_INCOMPLETE")
     count = sum(len(items) for items in lines.values())
     covered = sum(hits > 0 for items in lines.values() for hits in items.values())
     if (int(document.attrib["lines-valid"]), int(document.attrib["lines-covered"])) != (
         count,
         covered,
     ):
-        raise ValueError("coverage counters disagree with mapped source lines")
+        raise CoverageUnavailable("COUNTERS_UNVERIFIED")
     return {
         "percent": round(100 * covered / count, 6),
         "covered": covered,
@@ -256,6 +262,9 @@ def observe_csharp(runtime, plan, suite, operation):
         return {**facts, "reason": "DOTNET_FROZEN_TEST_SKIPPED"}
     try:
         facts["coverage"] = _coverage(report, plan)
+    except CoverageUnavailable as error:
+        facts["coverage"]["diagnostic"] = str(error)
+        return {**facts, "reason": "DOTNET_COVERAGE_UNVERIFIED"}
     except (KeyError, TypeError, ValueError, ElementTree.ParseError):
         return {**facts, "reason": "DOTNET_COVERAGE_UNVERIFIED"}
     return {**facts, "reason": "DOTNET_REGRESSION" if facts["test"]["failed"] else None}
