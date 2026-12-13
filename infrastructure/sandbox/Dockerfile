@@ -55,5 +55,21 @@ RUN printf '%s\n' '#!/bin/sh' \
     && /opt/genesis/jsts-node --version
 USER 65532:65532
 
+FROM jsts AS csharp
+USER root
+ADD --checksum=sha256:503f51433c556f1e9c7dacfd2f30d0c77fa4a4d0d9fb0d80859255a15f7fd56f https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz /tmp/dotnet.tar.gz
+RUN mkdir -p /opt/genesis/dotnet /opt/genesis/csharp /opt/genesis/nuget \
+    && tar -xzf /tmp/dotnet.tar.gz -C /opt/genesis/dotnet \
+    && rm /tmp/dotnet.tar.gz
+COPY --from=csharp-toolchain Fixture.csproj packages.lock.json global.json NuGet.Config Offline.Config coverage.runsettings run.py /opt/genesis/csharp/
+RUN cd /opt/genesis/csharp \
+    && DOTNET_CLI_HOME=/tmp DOTNET_GENERATE_ASPNET_CERTIFICATE=false DOTNET_NOLOGO=1 \
+       DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
+       NUGET_PACKAGES=/opt/genesis/nuget \
+       /opt/genesis/dotnet/dotnet restore Fixture.csproj --locked-mode --configfile NuGet.Config \
+       -p:NuGetAudit=true -p:WarningsAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904 \
+    && chmod -R a+rX /opt/genesis/nuget
+USER 65532:65532
+
 # Retain the existing default build without a named JS/TS context.
 FROM java-python AS default

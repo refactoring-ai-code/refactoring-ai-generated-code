@@ -1,4 +1,4 @@
-name: F06 Java sandbox acceptance
+name: F06 sandbox acceptance
 on:
   pull_request:
     branches: [main]
@@ -6,6 +6,7 @@ on:
       - 'backend/validation/sandbox/**'
       - 'backend/validation/test_adapters/**'
       - 'backend/workers/sandbox.py'
+      - 'backend/language_adapters/csharp/**'
       - 'backend/language_adapters/javascript/**'
       - 'backend/language_adapters/typescript/**'
       - 'infrastructure/sandbox/**'
@@ -16,6 +17,7 @@ on:
       - 'backend/validation/sandbox/**'
       - 'backend/validation/test_adapters/**'
       - 'backend/workers/sandbox.py'
+      - 'backend/language_adapters/csharp/**'
       - 'backend/language_adapters/javascript/**'
       - 'backend/language_adapters/typescript/**'
       - 'infrastructure/sandbox/**'
@@ -46,6 +48,16 @@ jobs:
         env:
           GENESIS_INSTALL_MAVEN_ADVISORIES: '1'
         run: bash .github/scanners/install-linux.sh
+      - name: Fetch the official NuGet advisory archive for offline candidate checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          nuget="$GENESIS_OSV_CACHE/osv-scalibr/NuGet"
+          mkdir -p "$nuget"
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+            --retry 1 --max-time 120 --max-filesize 536870912 --output "$nuget/all.zip" \
+            https://osv-vulnerabilities.storage.googleapis.com/NuGet/all.zip
+          sha256sum "$nuget/all.zip"
       - name: Install pinned PMD and CPD
         run: uv run --project backend --locked python -m backend.analyzers.quality.distribution
       - name: Verify pilot and prepare sandbox image
@@ -53,36 +65,61 @@ jobs:
           set -euo pipefail
           python -B experiments/java-pilot/verify_integrity.py
           docker version --format 'Docker Engine {{.Server.Version}}'
-          docker build --target jsts --tag genesis-sandbox:f06-tests \
+          docker build --target csharp --tag genesis-sandbox:f06-tests \
+            --build-context csharp-toolchain=backend/language_adapters/csharp/toolchain \
             --build-context jsts-toolchain=backend/language_adapters/javascript/toolchain \
             infrastructure/sandbox
           image_id="$(docker image inspect --format '{{.Id}}' genesis-sandbox:f06-tests)"
           test -n "$image_id"
           printf 'Sandbox image %s\n' "$image_id"
           printf 'GENESIS_TEST_SANDBOX_IMAGE_ID=%s\n' "$image_id" >> "$GITHUB_ENV"
-      - name: Lint test adapters and run Java sandbox acceptance
+          container="$(docker create --pull never "$image_id")"
+          trap 'docker rm "$container" >/dev/null' EXIT
+          docker cp "$container:/opt/genesis/dotnet" "$RUNNER_TEMP/dotnet-10.0.405"
+          sdk="$RUNNER_TEMP/dotnet-10.0.405/dotnet"
+          out="$RUNNER_TEMP/roslyn"
+          export DOTNET_NOLOGO=1 DOTNET_GENERATE_ASPNET_CERTIFICATE=false DOTNET_CLI_TELEMETRY_OPTOUT=1
+          (
+            cd backend/language_adapters/csharp/helper
+            "$sdk" build --artifacts-path "$out" -c Release
+          )
+          printf 'GENESIS_CSHARP_DOTNET=%s\n' "$sdk" >> "$GITHUB_ENV"
+          printf 'GENESIS_CSHARP_HELPER_DLL=%s/bin/Genesis.Roslyn/release/Genesis.Roslyn.dll\n' \
+            "$out" >> "$GITHUB_ENV"
+      - name: Lint test adapters and run sandbox acceptance
         run: |
           set -euo pipefail
           uv run --project backend --locked ruff check --config backend/pyproject.toml \
             backend/validation/sandbox backend/validation/test_adapters backend/workers/sandbox.py \
             tests/validation
+          dotnet_results="$RUNNER_TEMP/f06-csharp.xml"
           results="$RUNNER_TEMP/f06-tests.xml"
           uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
-            tests/validation -v -ra --junitxml="$results"
-          uv run --project backend --locked python - "$results" <<'PY'
+            tests/validation/test_sandbox_csharp.py -v -ra --junitxml="$dotnet_results"
+          uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
+            tests/validation --ignore=tests/validation/test_sandbox_csharp.py -v -ra --junitxml="$results"
+          uv run --project backend --locked python - "$results" "$dotnet_results" <<'PY'
           import sys
           import xml.etree.ElementTree as ET
 
-          cases = list(ET.parse(sys.argv[1]).iter("testcase"))
+          cases = [case for path in sys.argv[1:] for case in ET.parse(path).iter("testcase")]
           sandbox = [
               case for case in cases
               if case.get("classname", "").rsplit(".", 1)[-1] == "test_sandbox_java"
           ]
           if not sandbox:
               raise SystemExit("No real Java sandbox acceptance tests ran")
+          csharp = [
+              case for case in cases
+              if case.get("classname", "").rsplit(".", 1)[-1] == "test_sandbox_csharp"
+              and case.get("name", "").startswith("test_real_")
+          ]
+          if len(csharp) != 4:
+              raise SystemExit("Expected four real .NET sandbox acceptance cases")
           if any(case.find("skipped") is not None for case in cases):
               raise SystemExit("F06 tests unexpectedly skipped")
-          print(f"F06 tests executed: {len(cases)}, Java sandbox tests: {len(sandbox)}, skipped: 0")
+          print(f"F06 tests executed: {len(cases)}, Java sandbox tests: {len(sandbox)}, "
+                f".NET sandbox tests: {len(csharp)}, skipped: 0")
           PY
       - name: Verify pilot integrity after execution
         if: always()

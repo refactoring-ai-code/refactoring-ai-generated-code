@@ -20,7 +20,7 @@ from backend.core.schemas.validation import canonical_sha256
 
 from .reports import JavaReports, PythonReports, decode_java_reports, decode_python_reports
 
-ReportProfile = Literal["java", "python", "jsts"]
+ReportProfile = Literal["java", "python", "jsts", "csharp"]
 
 _IMAGE = re.compile(r"sha256:[0-9a-f]{64}")
 _CONTAINER = re.compile(r"[0-9a-f]{64}")
@@ -67,6 +67,7 @@ class RuntimeResult:
     )
     python_reports: PythonReports | None = field(default=None, repr=False)
     jsts_report: bytes | None = field(default=None, repr=False)
+    csharp_report: bytes | None = field(default=None, repr=False)
 
 
 class RuntimeUnavailable(Exception):
@@ -95,7 +96,9 @@ def _query(docker: list[str], *args: str) -> dict:
     return value
 
 
-def _create(docker: list[str], image: str, name: str) -> str:
+def _create(docker: list[str], image: str, name: str, args: list[str], limits: dict) -> str:
+    ulimits = [arg for key, pair in limits.items() for arg in
+               ("--ulimit", f"{key}={pair[0]}:{pair[1]}")]
     result = _control(
         docker, "container", "create", "--name", name,
         "--pull", "never", "--interactive", "--no-healthcheck", "--init=false",
@@ -107,8 +110,7 @@ def _create(docker: list[str], image: str, name: str) -> str:
         "--cpus", "1", "--memory", str(_MEMORY), "--memory-swap", str(_MEMORY),
         "--pids-limit", str(_PIDS),
         "--tmpfs", "/work:" + _TMPFS["/work"], "--tmpfs", "/tmp:" + _TMPFS["/tmp"],
-        "--ulimit", "cpu=30:31", "--ulimit", "core=0:0", "--ulimit", "nofile=128:128",
-        "--label", "org.genesis.sandbox=" + name, image, *_ENTRYPOINT[1:],
+        *ulimits, "--label", "org.genesis.sandbox=" + name, image, *args,
     )
     container = result.stdout.decode("ascii").strip()
     if result.returncode != 0 or not _CONTAINER.fullmatch(container):
@@ -116,7 +118,8 @@ def _create(docker: list[str], image: str, name: str) -> str:
     return container
 
 
-def _verify_container(state: dict, image: dict, name: str) -> dict:
+def _verify_container(state: dict, image: dict, name: str, args: list[str],
+                      expected_limits: dict) -> dict:
     host = state["HostConfig"]
     config = state["Config"]
     required = {
@@ -134,14 +137,14 @@ def _verify_container(state: dict, image: dict, name: str) -> dict:
     if not (
         all(host.get(key) == value for key, value in required.items())
         and not any(host.get(key) for key in prohibited)
-        and limits == _ULIMITS
+        and limits == expected_limits
         and host["SecurityOpt"] == ["no-new-privileges:true"]
         and host["LogConfig"]["Type"] == "none"
         and host["RestartPolicy"]["Name"] in {"", "no"}
         and state["State"]["Status"] == "created"
         and state["Image"] == image["Id"]
         and state["Path"] == _ENTRYPOINT[0]
-        and state["Args"] == _ENTRYPOINT[1:]
+        and state["Args"] == args
         and config["User"] == "65532:65532"
         and config["WorkingDir"] == "/work"
         and config["OpenStdin"] is True
@@ -189,8 +192,10 @@ class DockerSandbox:
     def execute(
         self, payload: bytes, *, collect_java_reports: bool = False,
         collect_python_reports: bool = False, collect_jsts_reports: bool = False,
+        collect_csharp_reports: bool = False,
     ) -> RuntimeResult:
-        if sum((collect_java_reports, collect_python_reports, collect_jsts_reports)) > 1:
+        if sum((collect_java_reports, collect_python_reports, collect_jsts_reports,
+                collect_csharp_reports)) > 1:
             return RuntimeResult("NOT_RUN", "INVALID_WORKSPACE_INPUT")
         profile: ReportProfile | None = None
         if collect_java_reports:
@@ -199,6 +204,8 @@ class DockerSandbox:
             profile = "python"
         elif collect_jsts_reports:
             profile = "jsts"
+        elif collect_csharp_reports:
+            profile = "csharp"
         cli = shutil.which("docker", path="/usr/local/bin:/usr/bin:/bin")
         if (
             sys.platform != "linux" or not cli or not self.image_id
@@ -238,13 +245,15 @@ class DockerSandbox:
         container = None
         environment = None
         try:
-            container = _create(docker, image_id, name)
+            args = _ENTRYPOINT[1:] + (["--csharp"] if profile == "csharp" else [])
+            limits = _ULIMITS | ({"nofile": (256, 256)} if profile == "csharp" else {})
+            container = _create(docker, image_id, name, args, limits)
             effective = _verify_container(_query(docker, "container", "inspect", container),
-                                          image, name)
+                                          image, name, args, limits)
             environment = canonical_sha256({
                 "engine": version, "kernel": info["KernelVersion"], "image": image_id,
                 "settings": effective,
-                "ulimits": {name: list(pair) for name, pair in _ULIMITS.items()},
+                "ulimits": {key: list(pair) for key, pair in limits.items()},
                 "workload_seconds": 45,
                 "attach_seconds": _ATTACH_TIMEOUT, "seccomp": "builtin",
             })
@@ -298,6 +307,10 @@ class DockerSandbox:
             return result
         if code not in (0, 20) or not attached.stdout:
             return replace(result, report_status="UNAVAILABLE")
+        if profile == "csharp":
+            if len(attached.stdout) > 256 * 1024:
+                return replace(result, report_status="INVALID")
+            return replace(result, csharp_report=attached.stdout, report_status="COLLECTED")
         if profile == "jsts":
             if len(attached.stdout) > 256 * 1024:
                 return replace(result, report_status="INVALID")

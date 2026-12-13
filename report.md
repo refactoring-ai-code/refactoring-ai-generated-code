@@ -1,51 +1,26 @@
-# F14-JSTS #33 delivery report
+# F14-CS · C# / Roslyn delivery report
 
-- Owner Burkay Çakar (@cakarburkayy), rotation index 0. Canonical repository ID
-  `1391020028`. Local branch `feature/33-f14-jsts` from
-  `6d4822b8a7a4e5d70e2bdc759f442649267081d5`. [Issue #33](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/33).
-- Native prerequisites [#14 F04-JAVA](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/67) and
-  [#30 F13-BASIC](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/112) are closed/completed and have trusted acceptance records.
-- F14-PY predecessor [task PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117),
-  [pinned delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/95debab868ee3f1dc0662a7f299c01c0d7aee82c/report.md),
-  [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/95debab868ee3f1dc0662a7f299c01c0d7aee82c/docs/F14-PY.md),
-  and [acceptance PR #118](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/118).
-  Both final F06 runs passed 57 tests with zero skips after a bounded Maven 429 retry.
+[Issue #40](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/40) / [work package #7](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/7). Active developer Cafer Tayyar Kılınç (@caferkilinc), rotation 1, branch `feature/40-f14-cs`. The original main baseline was `d06d1e1595adff226de45931071389af0984566e`. Scope maintenance [PR #122](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/122) merged and passed main checks at `eda0dfb355933eeafa5c4afcd8903a2eb7c2f158`.
+The scanner scope [PR #124](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/124) merged at `006e390d45e89579419d4e70e03fb55734fc3839`. The developer authorized one additional pilot attempt after the ordinary retry failed to resolve the same Maven plugin. The [third attempt](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49154217891/job/151209952862) passed.
 
-## Implementation and results
+The direct native prerequisites are completed and accepted in [#52](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/52), [#74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74), and [#102](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102). The [previous pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a312507e59f0c6e76eb148231a3613c447fe68a1/report.md) lists 57 tests. The final [PR](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49122192445/job/151105878062) and [main](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49123755990/job/151110727521) Linux jobs each recorded 64 F06 tests, including eight Java sandbox tests and zero skips. The predecessor's acceptance record uses these hosted counts.
 
-| Criterion | Evidence |
+## Coverage of the task criteria
+
+| Criterion | Evidence and current result |
 | --- | --- |
-| Real JavaScript and TypeScript parsing | The production router and CIR entry dispatch to the new adapters. The real TypeScript Compiler API checks both fixtures, with separate parse, symbols, and import evidence. Invalid syntax, absent Node and uncertain or foreign-package imports have explicit statuses. |
-| ESLint and TypeScript | The versioned package lock binds ESLint and its TS parser. A fixed no-debugger finding is observed in each language and remains ineligible for patching. The pinned guest typechecked the TypeScript fixture with no diagnostics. |
-| Tests and coverage | The bounded Docker guest ran two passing Vitest cases and measured two of two executable lines for each language using V8. The JavaScript failure returned one failed case with guest exit 20. The TypeScript skip retained one skipped case. The host keeps missing or unverified coverage unavailable. |
-| Workspace and lockfile | The isolated worker verifies owner, consent, manifest, routed package, matching lockfile and sealed case IDs. The guest receives only the component inventory and protects its source, tests and lock against mutation. Scope leakage and absent tool/report paths are tested. |
+| Roslyn AST, symbols, Unicode ranges and uncertain references | Local PASS. Actual SDK 10.0.405 / runtime 10.0.16 / Roslyn 5.9.0.0 through the snapshot and CIR entry points. Unicode ranges, intra-component relationships and explicit missing, dynamic and external references tested. |
+| Separate build, tests, coverage and static quality | Static quality PASS locally. Linux build, xUnit TRX and Coverlet evidence are pending hosted execution. The runner binds these to the component, net10.0, exact NuGet lock, project, suite, environment and configuration. |
+| Authorized patch and genuine regression, sealed V0 and tests | Candidate tests are implemented and pending hosted execution. The existing patch policy admits the same bounded derivative workflow and keeps the security decision independent. |
+| Explicit missing or untrusted evidence | Local PASS for missing SDK, missing package lock and unavailable sandbox. A real skipped-suite case is part of the hosted set. Coverage remains unmeasured if the report cannot be admitted. |
+| Existing language contracts and protected inputs | Local focused routing and F11 tests passed. The hosted F06 and backend checks cover the previous language adapters. Existing V0, frozen test and fixture inputs are untouched. |
 
 ## Local verification
 
-- Windows Python 3.13.17 and Node.js 26.13.1. The locked portable adapter,
-  Java/Python, coordinate, routing, and evidence package passed 39 selected
-  tests with zero skips. Eight cases were outside this selection, including
-  Linux worker cases and a Monaco check. OpenJDK 21.0.13.1 and Maven 3.9.11
-  executed the real Java adapter.
-- Docker Engine 29.6.2 built the `jsts` target with Node.js 24.22.2.
-  The four fixture runs used the shipped guest with the existing isolation
-  and resource options. The positive JS and TS runs each recorded Vitest
-  5.1.0 with two passed cases and V8 5.1.0 with two covered lines of two.
-  Type checking passed in both TypeScript guest runs.
-- The Linux container backend suite passed 41 tests with zero skips. The
-  corresponding Windows suite passed 40 and failed the existing ZIP test
-  whose fixture writer normalizes backslashes on that platform.
-- Linux governance passed 91 tests with zero skips.
-- Local Ruff, repository hygiene, documentation, diff and sealed pilot
-  integrity checks passed. See the [technical report](docs/F14-JSTS.md).
+- macOS 26.6.2 ARM64, CPython 3.13.17, locked backend environment. The pinned Roslyn helper compiled with zero warnings and zero errors. The exact NuGet dependency lock was generated by the official SDK.
+- Focused pytest selection `tests/language_adapters/test_csharp_adapter.py tests/language_adapters/test_router.py tests/validation/test_sandbox_csharp.py tests/validation/test_f11_candidates.py -k 'not test_real'` passed 24 selected cases with zero skips. Five real-sandbox cases were deselected on this macOS worker. Their evidence belongs to Linux F06.
+- The 41 backend tests, 55 pinned contract tests and 91 governance tests passed. Contract exports are current. Semgrep 1.187.0 observed the C# test rule and OSV Scanner 2.7.1 checked the NuGet lock against the offline archive locally. Ruff, documentation links, repository hygiene, Java pilot source and frozen test integrity, and `git diff --check` passed.
 
-## Publication state
+The first [Linux F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49153414606/job/151205284906) passed 66 cases. Four .NET cases stopped at locked restore. The guest now uses a writable empty package cache and the sealed package store as a read-only fallback. The trusted project restored locally with no package sources and an empty writable cache. Later sandbox runs still failed in MSBuild with MSB1025. .NET 10.0.13 and later require a private mutex directory when the worker UID has no entry in the image’s user database. The guest now supplies an owned XDG runtime directory on its existing tmpfs. [Microsoft .NET documentation](https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/11/named-mutexes-unix-default-scope) The original Maven-only backend and pilot failures passed on their authorized retry. A trusted locked restore reproduced SDK assembly load errors with the 128-descriptor ceiling and passed with 256. The verified C# profile uses 256 descriptors. The subsequent [Linux F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49156026138/job/151214229891) proved the skipped-suite and rejected-regression cases. The first full passing-test run lacked usable production coverage. Coverlet now selects the shared fixture assembly and excludes the frozen tests and the generated Test SDK entry point. The host rejects report lines that do not map to admitted production source. The next [Linux F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49157050632/job/151216931894) passed the independent build, xUnit, Coverlet and skipped-suite tests. The candidate coverage metric now receives its baseline or candidate phase before CIR validation, using the measured source identity.
 
-[Scope PR #119](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/119)
-merged on main and passed the applicable main checks.
-[Task PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120)
-publishes this implementation. Review and [GitHub checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120/checks)
-record the final verification. Acceptance and rotation follow the verified task merge.
-The supported dynamic component profile requires a self-contained npm lock.
-Mixed-language acceptance, external workspace resolution, and ECMAScript
-safe patching remain outside this delivery.
+The [technical report](docs/F14-CS.md) documents the supported profile and reproducible commands. [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123). Hosted verification, independent review and separate acceptance are pending. Handoff is conditional on the verified task and acceptance merges.

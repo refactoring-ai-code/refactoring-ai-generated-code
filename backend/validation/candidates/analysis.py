@@ -24,6 +24,7 @@ from backend.core.schemas.models import (
     ToolProvenance,
 )
 from backend.core.schemas.validation import canonical_sha256, metric_comparison_key
+from backend.language_adapters.csharp.adapter import quality_context, quality_warnings, run_sources
 
 _CONFIDENCE = Confidence(value=None, reason="Observed tool evidence, not a probability.")
 
@@ -71,6 +72,9 @@ def measure_quality(
 ) -> Quality:
     """Measure the exact selected rule in the same manifest scope on both source trees."""
     tool_id = target.tool.tool_id
+    if tool_id == "roslyn":
+        return _measure_roslyn(collection, baseline_root, candidate_root, paths, target,
+                               locations, inputs, identity, original_metrics)
     target_paths = sorted(location.path for location in locations)
     if (
         tool_id not in {"pmd", "cpd"} or not target.rule_id or not target_paths
@@ -151,6 +155,68 @@ def measure_quality(
         ))
     collection.records.extend(metrics)
     return Quality(compare_quality_metrics(*metrics), None, tuple(m.id for m in metrics), new_count)
+
+
+def _measure_roslyn(collection, baseline_root, candidate_root, paths, target, locations, inputs,
+                    identity, original_metrics):
+    if (not paths or len(locations) != 1 or locations[0].resolution != "RESOLVED"
+        or locations[0].path not in paths
+        or any(path not in inputs or not path.endswith(".cs") for path in paths)):
+        return Quality(reason="TARGET_SCOPE_UNVERIFIED")
+    before = {path: inputs[path] for path in paths}
+    after = {path: candidate_root.joinpath(path).read_bytes() for path in paths}
+    if any(baseline_root.joinpath(path).read_bytes() != before[path] for path in paths):
+        return Quality(reason="QUALITY_BASELINE_UNVERIFIED")
+    reports = [run_sources(data)[0] for data in (before, after)]
+    if any(report is None for report in reports):
+        return Quality(reason="QUALITY_REPORT_UNVERIFIED")
+    contexts = [
+        ComparisonContext.model_validate(quality_context(report, paths)) for report in reports
+    ]
+    context = contexts[0]
+    if (context != contexts[1] or context.tool != target.tool or not any(
+        metric.name == "roslyn_warning_count" and metric.phase == "BASELINE"
+        and metric.measurement == "MEASURED" and metric.comparison == context
+        for metric in original_metrics
+    )):
+        return Quality(reason="QUALITY_PROVENANCE_MISMATCH")
+    warnings = [quality_warnings(report, raw)
+                for report, raw in zip(reports, (before, after), strict=True)]
+    if any(items is None for items in warnings):
+        return Quality(reason="QUALITY_REPORT_UNVERIFIED")
+    location = locations[0]
+    selected = (location.path, target.rule_id)
+    start = (location.start_line, location.start_column, location.end_line, location.end_column)
+    initial, current = (Counter((path, rule) for path, rule, _ in rows) for rows in warnings)
+    if initial[selected] != 1 or (location.path, target.rule_id, start) not in warnings[0]:
+        return Quality(reason="BASELINE_TARGET_NOT_UNIQUE")
+    new_count = sum((current - initial).values())
+    narrowed = context.model_copy(update={
+        "measurement_scope_sha256": canonical_sha256([context.measurement_scope_sha256, selected]),
+    })
+    metrics = []
+    for phase, count, subject in (
+        ("BASELINE", initial[selected], identity["scope"].baseline_sha256),
+        ("CANDIDATE", current[selected], identity["subject_sha256"]),
+    ):
+        base = {**identity, "subject_sha256": subject}
+        evidence = collection.proof(base, "roslyn-candidate-quality", narrowed.tool, {
+            "subject_sha256": subject, "target_rule": target.rule_id, "occurrences": count,
+            "new_findings": new_count, "context": narrowed.model_dump(mode="json"),
+        })
+        fields = {
+            "name": "target_rule_occurrences", "unit": "COUNT", "currency_code": None,
+            "direction": "LOWER_IS_BETTER", "comparison": narrowed.model_dump(mode="json"),
+        }
+        metrics.append(Metric(
+            **base, **fields, kind="Metric", id=f"metric:{canonical_sha256([evidence.id])}",
+            phase=phase, value=float(count), measurement="MEASURED", reason=None,
+            comparison_key=metric_comparison_key(fields), population="NONE", denominator=None,
+            evidence_ids=[evidence.id], attempt_ids=[],
+        ))
+    collection.records.extend(metrics)
+    return Quality(compare_quality_metrics(*metrics), None,
+                   tuple(item.id for item in metrics), new_count)
 
 
 @dataclass(frozen=True)

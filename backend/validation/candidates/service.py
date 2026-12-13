@@ -1,5 +1,6 @@
 """Validate one F10 patch independently of generation and combined validation."""
 
+import json
 from dataclasses import dataclass, field
 from hashlib import sha256
 from uuid import uuid4
@@ -20,12 +21,30 @@ from backend.core.schemas.models import (
     TestResult,
     ValidationResult,
 )
-from backend.core.schemas.validation import ContractViolation, PatchPolicy, validate_bundle
+from backend.core.schemas.validation import (
+    ContractViolation,
+    PatchPolicy,
+    canonical_sha256,
+    validate_bundle,
+)
 from backend.core.workflow import utc_now
+from backend.language_adapters.csharp.sandbox import (
+    CSharpUnavailable,
+    collect_csharp,
+    observe_csharp,
+    plan_csharp,
+)
+from backend.language_adapters.router import Component, route
 from backend.refactoring.patch_manager import PatchDraft
 from backend.refactoring.patch_scope import Limits
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable
-from backend.validation.sandbox.service import SandboxWorker, _verified_workspace
+from backend.validation.sandbox.service import (
+    FrozenTests,
+    SandboxWorker,
+    _encode,
+    _outcome,
+    _verified_workspace,
+)
 
 from .analysis import Measurements, measure_quality, measure_security
 from .pilot import JavaPilot, execute_pilot
@@ -137,8 +156,88 @@ def _run_regression(worker, pilot, base, candidate, identity, data) -> Regressio
     )
 
 
+@dataclass(frozen=True)
+class CSharpPilot:
+    component: Component
+    frozen: FrozenTests
+
+
+def _run_csharp_regression(worker, pilot, before, after, identity, data):
+    scope = identity["scope"]
+    subject = identity["subject_sha256"]
+    suite = pilot.frozen.suite
+    try:
+        initial = plan_csharp(pilot.component, before, pilot.frozen.verify(before))
+        changed = plan_csharp(pilot.component, after, pilot.frozen.verify(after))
+        if (set(before) != set(after) or any(
+            before[path] != after[path] and path not in initial.sources.values() for path in before
+        ) or initial.project_sha256 != changed.project_sha256
+            or initial.lock_sha256 != changed.lock_sha256
+            or initial.config_sha256 != changed.config_sha256
+            or json.loads(pilot.frozen.manifest).get("case_ids") != suite.case_ids):
+            raise SnapshotCorrupt("C# derivative changed inputs outside its sealed source scope.")
+    except (SnapshotCorrupt, CSharpUnavailable, KeyError, ValueError):
+        return Regression(reason="CSHARP_INPUT_OR_FROZEN_INTEGRITY", execution="NOT_RUN")
+
+    def run(plan, operation, evaluated):
+        command = plan.command(operation)
+        command_sha = canonical_sha256(list(command))
+        hashes = {path: sha256(raw).hexdigest() for path, raw in plan.files.items()}
+        request = _encode(command, plan.files, hashes, collect_csharp_reports=True)
+        result = worker.runtime.execute(request, collect_csharp_reports=True)
+        facts = observe_csharp(result, plan, suite, operation)
+        outcome = _outcome(scope, operation, result, command_sha, evaluated,
+                           canonical_sha256(hashes), suite.sha256,
+                           behavior_status=facts["test"]["outcome"])
+        evidence = collect_csharp(outcome.evidence, plan, suite, operation, command_sha, facts)
+        items = [record for record in evidence.bundle.records
+                 if isinstance(record, (Evidence, Metric, TestResult))]
+        data.records.extend(items)
+        data.artifacts.extend(evidence.bundle.artifacts)
+        payloads = {sha256(raw).hexdigest(): raw for raw in (outcome.receipt, rfc8785.dumps(facts))}
+        for artifact in evidence.bundle.artifacts:
+            if artifact.sha256 in payloads:
+                data.payloads[artifact.id] = payloads[artifact.sha256]
+        return result, facts, items
+
+    build, built, build_records = run(changed, "build", subject)
+    build_state = built["build"]["status"]
+    if build_state != "PASSED":
+        return Regression(build=build_state, reason=built["reason"], facts={"build": built},
+                          execution="FAILED" if build_state == "FAILED" else "UNAVAILABLE")
+    original, base_facts, _ = run(initial, "test", scope.baseline_sha256)
+    trial, trial_facts, trial_records = run(changed, "test", subject)
+    baseline_coverage, candidate_coverage = base_facts["coverage"], trial_facts["coverage"]
+    comparable = bool(build.environment_sha256) and (
+        build.environment_sha256 == original.environment_sha256 == trial.environment_sha256
+        and base_facts["test"]["outcome"] == "PASSED"
+    )
+    behavior = trial_facts["test"]["outcome"] if comparable else "UNVERIFIED"
+    coverage_reason = "COVERAGE_NOT_COMPARABLE"
+    if (comparable and baseline_coverage["percent"] is not None
+        and candidate_coverage["percent"] is not None
+        and baseline_coverage["paths"] == candidate_coverage["paths"]):
+        if candidate_coverage["percent"] < baseline_coverage["percent"]:
+            coverage_reason = "COVERAGE_LOSS"
+        else:
+            coverage_reason = None
+    test_records = [record for record in trial_records if isinstance(record, TestResult)]
+    build_proofs = [record.id for record in build_records
+                    if isinstance(record, Evidence) and record.tool.tool_id == "dotnet-sdk"]
+    return Regression(
+        build="PASSED", behavior=behavior,
+        reason=None if behavior == "PASSED" else (trial_facts["reason"] if comparable
+                                                 else "BASELINE_COMPARISON_UNVERIFIED"),
+        execution="COMPLETED" if behavior != "UNVERIFIED" else "UNAVAILABLE",
+        test_ids=tuple(r.id for r in test_records),
+        evidence_ids=tuple(build_proofs + [eid for r in test_records for eid in r.evidence_ids]),
+        coverage_reason=coverage_reason,
+        facts={"build": built, "baseline_tests": base_facts, "candidate_tests": trial_facts},
+    )
+
+
 class CandidateValidator:
-    """The trusted dispatcher supplies the bounded patch policy and analyzed Java scope."""
+    """The trusted dispatcher supplies a bounded patch policy and analyzed scope."""
 
     def __init__(self, sandbox: SandboxWorker, quality: QualityAnalyzer | None = None):
         self.sandbox = sandbox
@@ -147,6 +246,7 @@ class CandidateValidator:
     def validate(
         self, *, actor_id: str, baseline: ContractBundle, draft: PatchDraft, policy: PatchPolicy,
         quality_paths: tuple[str, ...], pilot: JavaPilot | None = None, limits: Limits = Limits(),
+        csharp: CSharpPilot | None = None,
     ) -> CandidateOutcome:
         candidate = draft.candidate
         scope = baseline.scope
@@ -171,6 +271,13 @@ class CandidateValidator:
             metadata = snapshots.describe(actor_id, scope.version_id)
             if not self.sandbox._authorized(actor_id, scope, metadata):
                 return CandidateOutcome("UNVERIFIED", ("RUN_PRECONDITION_FAILED",))
+            if pilot is not None and csharp is not None:
+                return CandidateOutcome("REJECTED", ("MULTIPLE_EXECUTION_PROFILES",))
+            if csharp is not None and (
+                csharp.frozen.suite not in policy.expected_test_suites
+                or csharp.component not in route(metadata["manifest"]).components
+            ):
+                return CandidateOutcome("REJECTED", ("CSHARP_COMPONENT_OR_SUITE_UNVERIFIED",))
             if pilot and pilot.frozen.suite not in policy.expected_test_suites:
                 return CandidateOutcome("REJECTED", ("FROZEN_SUITE_OUTSIDE_POLICY",))
             with (
@@ -192,7 +299,7 @@ class CandidateValidator:
                 outputs = apply_candidate(derivative.path, before, draft, policy, limits)
                 return self._measure(
                     submitted, policy, candidate, before, outputs, v0.path, derivative.path,
-                    metadata, tuple(sorted(set(quality_paths))), pilot,
+                    metadata, tuple(sorted(set(quality_paths))), pilot, csharp,
                 )
         except InvalidCandidate as error:
             return CandidateOutcome("REJECTED", (str(error),))
@@ -203,7 +310,7 @@ class CandidateValidator:
 
     def _measure(
         self, submitted, policy, candidate, before, after, baseline_root, candidate_root,
-        metadata, quality_paths, pilot,
+        metadata, quality_paths, pilot, csharp,
     ) -> CandidateOutcome:
         manifest = manifest_bytes(after)
         subject = sha256(manifest).hexdigest()
@@ -216,7 +323,10 @@ class CandidateValidator:
             redaction="NO_SENSITIVE_CONTENT",
         )
         data = Measurements(artifacts=[artifact], payloads={artifact.id: manifest})
-        regression = _run_regression(self.sandbox, pilot, before, after, identity, data)
+        if csharp is not None:
+            regression = _run_csharp_regression(self.sandbox, csharp, before, after, identity, data)
+        else:
+            regression = _run_regression(self.sandbox, pilot, before, after, identity, data)
         records = {record.id: record for record in submitted.records}
         target = records[candidate.target_finding_id]
         quality = measure_quality(
