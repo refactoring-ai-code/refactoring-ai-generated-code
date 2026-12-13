@@ -25,6 +25,7 @@
 - [F13-ADV PDF, evidence summary and report downloads](F13-ADV.md)
 - [F14-PY Python analysis and isolated test evidence](F14-PY.md)
 - [F14-JSTS JavaScript and TypeScript evidence](F14-JSTS.md)
+- [F14-CS C# and Roslyn evidence](F14-CS.md)
 - [F07B-PILOT local model compatibility evidence](F07B-PILOT.md)
 - [F07B-LOCAL bounded local security review](F07B-LOCAL.md)
 - [Local AI/Groq resource readiness](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)

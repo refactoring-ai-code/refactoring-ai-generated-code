@@ -1,0 +1,134 @@
+"""Run the fixed, offline C# profile inside the approved sandbox image."""
+
+import base64
+import json
+import os
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+DOTNET = "/opt/genesis/dotnet/dotnet"
+TOOLCHAIN = Path("/opt/genesis/csharp")
+RESULTS = Path("/work/.genesis-csharp-results")
+MAX_FILE = 80 * 1024
+SDK = "10.0.405"
+
+
+def command(args, *, capture=False):
+    env = {
+        **os.environ,
+        "DOTNET_CLI_HOME": os.environ["HOME"],
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+        "DOTNET_NOLOGO": "1",
+        "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+        "DOTNET_PROCESSOR_COUNT": "1",
+        "DOTNET_EnableDiagnostics": "0",
+        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+        "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+        "MSBUILDDISABLENODEREUSE": "1",
+        "NUGET_PACKAGES": "/opt/genesis/nuget",
+    }
+    return subprocess.run(
+        [DOTNET, *args],
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+
+
+def report_bytes(path):
+    try:
+        if path.resolve(strict=True) != path or not stat.S_ISREG(path.lstat().st_mode):
+            return None
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                return None
+            data = stream.read(MAX_FILE + 1)
+        return base64.b64encode(data).decode("ascii") if 0 < len(data) <= MAX_FILE else None
+    except OSError:
+        return None
+
+
+def execute(operation, facts):
+    try:
+        sdk = command(["--version"], capture=True)
+    except OSError:
+        return "DOTNET_SDK_UNAVAILABLE"
+    if sdk.returncode or sdk.stdout.strip() != SDK.encode():
+        return "DOTNET_SDK_UNAVAILABLE"
+    facts["sdk"] = SDK
+    restore = command(
+        [
+            "restore",
+            "Fixture.csproj",
+            "--locked-mode",
+            "--configfile",
+            str(TOOLCHAIN / "Offline.Config"),
+            "-p:NuGetAudit=false",
+        ]
+    )
+    if restore.returncode:
+        return "NUGET_RESTORE_UNAVAILABLE"
+    build = command(
+        [
+            "build",
+            "Fixture.csproj",
+            "-c",
+            "Release",
+            "--no-restore",
+            "--disable-build-servers",
+            "-p:UseSharedCompilation=false",
+            "-m:1",
+        ]
+    )
+    facts["build"] = "FAILED" if build.returncode else "PASSED"
+    if build.returncode:
+        return "BUILD_FAILED"
+    if operation == "build":
+        return "BUILD_PASSED"
+    test = command(
+        [
+            "test",
+            "Fixture.csproj",
+            "-c",
+            "Release",
+            "--no-build",
+            "--no-restore",
+            "--settings",
+            str(TOOLCHAIN / "coverage.runsettings"),
+            "--collect",
+            "XPlat Code Coverage",
+            "--results-directory",
+            str(RESULTS),
+            "--logger",
+            "trx;LogFileName=results.trx",
+        ]
+    )
+    facts["test_exit"] = test.returncode
+    facts["trx"] = report_bytes(RESULTS / "results.trx")
+    reports = list(RESULTS.glob("*/coverage.cobertura.xml"))
+    facts["coverage"] = report_bytes(reports[0]) if len(reports) == 1 else None
+    return "TEST_REPORTED"
+
+
+def main():
+    (operation,) = sys.argv[1:]
+    if operation not in ("build", "test"):
+        return 1
+    RESULTS.mkdir(mode=0o700)
+    facts = {"operation": operation}
+    facts["status"] = execute(operation, facts)
+    # Refuse a replaced result directory. The supervisor independently checks
+    # report type, byte limits, exit status, and every staged input hash.
+    if RESULTS.resolve(strict=True) != RESULTS or not stat.S_ISDIR(RESULTS.lstat().st_mode):
+        return 1
+    with (RESULTS / "csharp.json").open("x", encoding="utf-8") as stream:
+        json.dump(facts, stream, separators=(",", ":"))
+    return int(facts["status"] != "BUILD_PASSED" and facts.get("test_exit") != 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

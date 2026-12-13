@@ -20,7 +20,7 @@ from backend.core.schemas.validation import canonical_sha256
 
 from .reports import JavaReports, PythonReports, decode_java_reports, decode_python_reports
 
-ReportProfile = Literal["java", "python", "jsts"]
+ReportProfile = Literal["java", "python", "jsts", "csharp"]
 
 _IMAGE = re.compile(r"sha256:[0-9a-f]{64}")
 _CONTAINER = re.compile(r"[0-9a-f]{64}")
@@ -67,6 +67,7 @@ class RuntimeResult:
     )
     python_reports: PythonReports | None = field(default=None, repr=False)
     jsts_report: bytes | None = field(default=None, repr=False)
+    csharp_report: bytes | None = field(default=None, repr=False)
 
 
 class RuntimeUnavailable(Exception):
@@ -189,8 +190,10 @@ class DockerSandbox:
     def execute(
         self, payload: bytes, *, collect_java_reports: bool = False,
         collect_python_reports: bool = False, collect_jsts_reports: bool = False,
+        collect_csharp_reports: bool = False,
     ) -> RuntimeResult:
-        if sum((collect_java_reports, collect_python_reports, collect_jsts_reports)) > 1:
+        if sum((collect_java_reports, collect_python_reports, collect_jsts_reports,
+                collect_csharp_reports)) > 1:
             return RuntimeResult("NOT_RUN", "INVALID_WORKSPACE_INPUT")
         profile: ReportProfile | None = None
         if collect_java_reports:
@@ -199,6 +202,8 @@ class DockerSandbox:
             profile = "python"
         elif collect_jsts_reports:
             profile = "jsts"
+        elif collect_csharp_reports:
+            profile = "csharp"
         cli = shutil.which("docker", path="/usr/local/bin:/usr/bin:/bin")
         if (
             sys.platform != "linux" or not cli or not self.image_id
@@ -298,6 +303,10 @@ class DockerSandbox:
             return result
         if code not in (0, 20) or not attached.stdout:
             return replace(result, report_status="UNAVAILABLE")
+        if profile == "csharp":
+            if len(attached.stdout) > 256 * 1024:
+                return replace(result, report_status="INVALID")
+            return replace(result, csharp_report=attached.stdout, report_status="COLLECTED")
         if profile == "jsts":
             if len(attached.stdout) > 256 * 1024:
                 return replace(result, report_status="INVALID")
