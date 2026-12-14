@@ -4,10 +4,10 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> Cafer Tayyar Kılınç (@caferkilinc) owns the active registry task [F14-CS #40](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/40), rotation index 1. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
-> **2026-12-13 — [F14-CS #40](F14-CS.md) task delivery.** Roslyn and the locked .NET sandbox profile are in the task branch. Hosted verification and separate acceptance are pending.
+> Alperen Enes Yaman (@Yaman-A-E) owns the active registry task [F14-GO #41](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/41), rotation index 2. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> **2026-12-14 — [F14-CS #40](F14-CS.md) accepted.** [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) passed the hosted PR and main checks for C# and the existing languages.
 > **2026-12-13 — [F14-JSTS #33](F14-JSTS.md) accepted.** [Task PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120) passed the hosted PR and main checks, including both real language fixtures and the failure/skip cases.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV, F14-PY and F14-JSTS are accepted (27 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV, F14-PY, F14-JSTS and F14-CS are accepted (28 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
@@ -789,3 +789,7 @@ and Cafer Tayyar Kılınç. Its native prerequisites are #11, #16 and #26.
 ## 2026-12-13 — F14-CS task delivery
 
 The [C# adapter](F14-CS.md) adds source-bound Roslyn analysis, an offline .NET execution profile and isolated candidate validation. The [delivery report](../report.md) records local evidence. Hosted verification and separate acceptance are pending for active owner Cafer Tayyar Kılınç.
+
+## 2026-12-14 — F14-CS acceptance and F14-GO assignment
+
+[Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) merged at 6a902d51e70fad8b32875edba78c25e495262832. The [pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/6a902d51e70fad8b32875edba78c25e495262832/report.md), [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/6a902d51e70fad8b32875edba78c25e495262832/docs/F14-CS.md), [PR Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49157530243/job/151218440730) and [main Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49158763437/job/151222435020) record the verified evidence. Both Linux runs passed 71 tests with zero skips. The registry advances from rotation 1 to 2 for Alperen Enes Yaman (@Yaman-A-E) and [F14-GO #41](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/41).
