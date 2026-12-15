@@ -102,16 +102,17 @@ USER 65532:65532
 
 FROM go AS cpp
 USER root
+ADD --checksum=sha256:88ebb839a7a54c97dceb647e2a2bfa2451d6f440801ceef3d56f654022637eb9 https://deb.debian.org/debian/pool/main/z/zlib/zlib1g-dev_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb /tmp/genesis-cpp-debs/zlib1g-dev_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb
+ADD --checksum=sha256:8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb /tmp/genesis-cpp-debs/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb
 COPY --from=cpp-toolchain debian-amd64.sha256 /opt/genesis/cpp/debian-amd64.sha256
 RUN set -eu; \
     test "$(dpkg --print-architecture)" = amd64; \
     apt-get update; \
-    mkdir /tmp/genesis-cpp-debs; \
+    mkdir -p /tmp/genesis-cpp-debs; \
     cd /tmp/genesis-cpp-debs; \
     apt-get download 'clang-19=1:19.1.7-3+b1' 'clang-tidy-19=1:19.1.7-3+b1' \
       'llvm-19=1:19.1.7-3+b1' 'libclang-rt-19-dev=1:19.1.7-3+b1' \
-      'cmake=3.31.6-2' 'cmake-data=3.31.6-2' 'ninja-build=1.12.1-1' \
-      'zlib1g-dev=1.3.dfsg+really1.3.1-1+deb13u1' 'zlib1g=1.3.dfsg+really1.3.1-1+deb13u1'; \
+      'cmake=3.31.6-2' 'cmake-data=3.31.6-2' 'ninja-build=1.12.1-1'; \
     for apt_file in *%3a*.deb; do [ ! -e "$apt_file" ] || mv "$apt_file" "$(printf '%s' "$apt_file" | sed 's/_[0-9][0-9]*%3[aA]/_/')"; done; \
     sha256sum -c /opt/genesis/cpp/debian-amd64.sha256; \
     apt-get install -y --no-install-recommends ./*.deb; \

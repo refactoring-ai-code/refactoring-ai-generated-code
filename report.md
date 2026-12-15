@@ -39,5 +39,10 @@ ConanCenter's offline advisory archive was unavailable. The fixture links Debian
 offline advisory archive for comparison. This profile does not weaken the
 security comparison for projects whose dependency inventory is unavailable.
 
-Task PR and hosted verification are pending. See the [technical report](docs/F14-CPP.md).
+[Task PR #132](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/132) requests independent review from @tahaugurtoyran.
+The [first hosted run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49654316163/job/152935333275)
+stopped at sandbox image setup because the APT index lacked the pinned zlib release.
+The image now fetches the same Debian package artifacts from the official archive
+using their published SHA-256 values. The revised hosted results are pending.
+See the [technical report](docs/F14-CPP.md).
 Acceptance and any handoff follow the verified task merge and separate acceptance PR.

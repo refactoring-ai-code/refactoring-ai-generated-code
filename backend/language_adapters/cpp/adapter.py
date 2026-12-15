@@ -205,7 +205,7 @@ def _graph(records, report, paths):
             edges.add((owner, target, path, start, end))
             target_id, resolved = declared.get(target, (None, False))
             records.add(
-                "DependencyEdge", records.id("edge", owner, target, path, start, end),
+                "DependencyEdge", records.id("dependency", owner, target, path, start, end),
                 from_symbol_id=declared[owner][0], to_symbol_id=target_id if resolved else None,
                 relationship="CALL", resolution="RESOLVED" if resolved else "UNRESOLVED",
                 reason=None if resolved else "call target is outside the resolved C++ symbol set",
