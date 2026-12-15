@@ -140,6 +140,8 @@ def observe_cpp(runtime, plan, suite, operation):
             or report.get("compile_flags") != plan.flags
         ):
             return {**facts, "reason": report.get("reason") or "CPP_TOOL_CONTEXT_UNVERIFIED"}
+        if "build" not in report and report.get("reason"):
+            return {**facts, "reason": report["reason"], "tools": report["tools"]}
         build = report["build"]
         if build not in {"PASSED", "FAILED", "UNVERIFIED"}:
             raise ValueError("CPP_BUILD_OUTCOME_UNVERIFIED")

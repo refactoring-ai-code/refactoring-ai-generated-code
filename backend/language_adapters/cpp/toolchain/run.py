@@ -202,14 +202,20 @@ def configure():
     return result == 0
 
 
-def verify_generated_database(units, sources):
+def verify_generated_database(units, sources, config):
     expected = {unit.path: unit.flags for unit in units}
     generated = json.loads((BUILD / "compile_commands.json").read_bytes())
     checked = {}
+    diagnostics = {}
+    config["generated_compile_context"] = diagnostics
     for row in generated:
         path = Path(row["file"]).relative_to(WORK).as_posix()
         args = shlex.split(row["command"], posix=True)
-        if args[0] != CLANG or path in checked or Path(row["directory"]) != BUILD:
+        diagnostics[path] = {"compiler": args[0], "directory": row["directory"]}
+        if (
+            Path(args[0]).resolve() != Path(CLANG).resolve() or path in checked
+            or Path(row["directory"]).resolve() != BUILD.resolve()
+        ):
             raise ValueError("CPP_CMAKE_COMPILE_CONTEXT_CHANGED")
         flags = []
         skip = False
@@ -226,6 +232,7 @@ def verify_generated_database(units, sources):
                 flags.extend(("-I", include))
             else:
                 flags.append(arg)
+        diagnostics[path].update(actual_flags=flags, expected_flags=expected.get(path))
         if path not in sources or sorted(flags) != sorted(expected.get(path, ())):
             raise ValueError("CPP_CMAKE_COMPILE_CONTEXT_CHANGED")
         checked[path] = True
@@ -273,7 +280,7 @@ def build_project(operation, config):
     config["compile_flags"] = {unit.path: unit.flags for unit in units}
     if not configure():
         return {**config, "build": "UNVERIFIED", "reason": "CPP_CMAKE_CONFIGURE_UNVERIFIED"}, 1
-    verify_generated_database(units, sources)
+    verify_generated_database(units, sources, config)
     status, _ = run(CMAKE, "--build", str(BUILD), "--parallel", "1")
     if status:
         return {**config, "build": "FAILED", "reason": "CPP_NATIVE_BUILD_FAILED"}, 1

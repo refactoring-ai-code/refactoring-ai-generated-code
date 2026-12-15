@@ -168,8 +168,10 @@ def test_real_cpp_build_test_coverage(fixture):
     case = fixture()
     build = _run(case, "build")
     tested = _run(case, "test")
-    assert build.cpp and build.cpp.facts["build"]["status"] == "PASSED", json.loads(build.receipt)
-    assert tested.cpp, json.loads(tested.receipt)
+    assert build.cpp and build.cpp.facts["build"]["status"] == "PASSED", (
+        json.loads(build.receipt), build.result.cpp_report,
+    )
+    assert tested.cpp, (json.loads(tested.receipt), tested.result.cpp_report)
     assert tested.cpp.facts["test"] == {
         "outcome": "PASSED", "total": 2, "passed": 2, "failed": 0, "skipped": 0,
     }, tested.cpp.facts

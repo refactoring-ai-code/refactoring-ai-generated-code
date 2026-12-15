@@ -131,11 +131,15 @@ jobs:
             tests/validation
           dotnet_results="$RUNNER_TEMP/f06-csharp.xml"
           results="$RUNNER_TEMP/f06-tests.xml"
+          cpp_results="$RUNNER_TEMP/f06-cpp.xml"
+          uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
+            tests/validation/test_sandbox_cpp.py -v -ra --junitxml="$cpp_results"
           uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
             tests/validation/test_sandbox_csharp.py -v -ra --junitxml="$dotnet_results"
           uv run --project backend --locked python -m pytest -c backend/pyproject.toml --rootdir . \
-            tests/validation --ignore=tests/validation/test_sandbox_csharp.py -v -ra --junitxml="$results"
-          uv run --project backend --locked python - "$results" "$dotnet_results" <<'PY'
+            tests/validation --ignore=tests/validation/test_sandbox_csharp.py \
+            --ignore=tests/validation/test_sandbox_cpp.py -v -ra --junitxml="$results"
+          uv run --project backend --locked python - "$results" "$dotnet_results" "$cpp_results" <<'PY'
           import sys
           import xml.etree.ElementTree as ET
 

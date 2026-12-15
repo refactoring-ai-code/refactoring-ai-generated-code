@@ -32,7 +32,14 @@ The repository hygiene script and the Java pilot V0 and fixed-test integrity scr
 passed. The governance suite ran 91 tests. The two symbolic-link tests returned
 WinError 1314 on Windows. Linux governance is required on GitHub. Docker-based
 F06 execution is NOT_RUN locally. Hosted F06 must verify the C++ cases and the full
-existing suite. Local lint and adapter test results are recorded before review.
+existing suite. Ruff passed across the language adapters, analyzers, sandbox and
+candidate validation. Focused pytest passed 17 tests, with eight real Linux cases
+deselected and zero skips. The Windows test interpreter used SQLAlchemy 2.1.9's
+pure-Python implementation because Windows Application Control rejected its DLL. All six non-real Go/
+.NET regression tests also passed. The Windows backend suite passed 40 of 41 tests.
+The unchanged ZIP intake fixture normalized its backslash before the API received it,
+so that one Windows case expected 422 and received 201. The Linux backend suite remains
+required for the task PR.
 
 ConanCenter's offline advisory archive was unavailable. The fixture links Debian
 13 zlib, records the exact Debian source package in SPDX, and uses the Debian 13
@@ -43,6 +50,11 @@ security comparison for projects whose dependency inventory is unavailable.
 The [first hosted run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49654316163/job/152935333275)
 stopped at sandbox image setup because the APT index lacked the pinned zlib release.
 The image now fetches the same Debian package artifacts from the official archive
-using their published SHA-256 values. The revised hosted results are pending.
+using their published SHA-256 values. The [next Linux run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49655007484/job/152937844638)
+built the image and verified the Clang symbol/overload/range, missing header,
+invalid syntax and pinned Semgrep scenarios. Four dynamic cases reported incomplete
+build evidence. The guest now preserves the generated compilation context on
+failure to distinguish a compiler identity or compiler-flag mismatch. The
+follow-up Linux validation is pending.
 See the [technical report](docs/F14-CPP.md).
 Acceptance and any handoff follow the verified task merge and separate acceptance PR.
