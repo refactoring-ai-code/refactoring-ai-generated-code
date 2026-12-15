@@ -4,7 +4,7 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> İsmail Çevik (@ismail-cevik) owns the active registry task [F14-CPP #42](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/42), rotation index 3. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> İsmail Çevik (@ismail-cevik), rotation index 3, delivered [F14-CPP #42](F14-CPP.md) for verification. Acceptance is pending. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
 > **2026-12-15 — [F14-GO #41](F14-GO.md) accepted.** [Task PR #129](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/129) passed the final hosted PR and main checks.
 > **2026-12-14 — [F14-CS #40](F14-CS.md) accepted.** [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) passed the hosted PR and main checks for C# and the existing languages.
 > **2026-12-13 — [F14-JSTS #33](F14-JSTS.md) accepted.** [Task PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120) passed the hosted PR and main checks, including both real language fixtures and the failure/skip cases.
@@ -810,3 +810,7 @@ Hosted verification and separate acceptance are pending for Alperen Enes Yaman.
 record 78 tests per run with zero skips and verify both Go candidate decisions.
 The registry advances once from rotation 2 to 3 for İsmail Çevik (@ismail-cevik) and
 [F14-CPP #42](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/42).
+
+## 2026-12-16 — F14-CPP task delivery
+
+The [Clang adapter](F14-CPP.md) adds verified-source compilation context, symbol and include analysis, and a sealed Linux CMake/CTest and LLVM coverage profile. Hosted verification and a separate acceptance PR are pending.

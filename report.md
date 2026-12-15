@@ -1,62 +1,69 @@
-# F14-GO · Go adapter delivery
+# F14-CPP · Clang adapter delivery
 
-[F14-GO #41](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/41)
-belongs to [work package #7](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/7).
-Alperen Enes Yaman (@Yaman-A-E), rotation 2, branch feature/41-f14-go.
-The handoff baseline is 19ca57c16fe84a70537ce3d81f12a052ffdee3c6.
-Registry-only [PR #127](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/127)
-and [PR #128](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/128)
-registered the shared paths. The delivery baseline is 85e7bca3fe7a63a51f73ae3ab33aae8e0d71a700.
-[Task PR #129](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/129).
+[F14-CPP #42](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/42)
+is part of [work package #7](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/7).
+İsmail Çevik (@ismail-cevik), rotation index 3, delivers from `feature/42-f14-cpp`.
+The handoff baseline is `bf85f335f77fd95f8f5d9b00d90de50ca6daf926`.
+[Scope PR #131](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/131)
+added the twelve shared integration paths and set the delivery baseline to
+`dc3831d568fe744d25e38d5210b39a004d862ed9`.
 
-The three hard prerequisites are [#11](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/52),
-[#16](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) and
-[#26](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102).
-They are closed as completed and verified in the ledger. The preceding
-[C# delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/6a902d51e70fad8b32875edba78c25e495262832/report.md)
-and [acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/125)
-were verified. The preceding PR and main Linux jobs each passed 71 F06 cases with zero skips.
+The hard prerequisites [#11](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/11),
+[#16](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/16) and
+[#26](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/26) are closed as
+completed, match the native blocked-by links and are recorded in the acceptance ledger.
+The pinned [F14-GO delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/8a363660bee61ae44d067013649fc71c36839f83/report.md)
+and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/8a363660bee61ae44d067013649fc71c36839f83/docs/F14-GO.md)
+record PR #129 and its acceptance in PR #130. The Go PR and main Linux runs each
+recorded 78 tests with zero skips. GitHub recorded zero submitted reviews on PR #129.
 
-| Criterion | Implementation and evidence |
+| Criterion | Delivery and evidence |
 | --- | --- |
-| Module/component symbols, calls, dependencies and ranges | The trusted Go helper parses verified V0 bytes and type-checks module-local packages. A real Windows helper test resolved a local import and call, verified the UTF-8 range and reported a function-value call as uncertain. |
-| Build, vet, tests and coverage provenance | The Linux Docker image built with checksum-verified Go 1.26.12 and go mod verify passed for the sealed fixture. Local Linux F06 passed build and vet, two frozen tests and 100% statement coverage (four of four statements). Hosted execution is pending. |
-| Passing and behavioral-regression candidates | Local Linux F11 marked the behavior-preserving patch APPLICABLE and the regression REJECTED. The regression failed one of the two frozen cases. Both measured 100% statement coverage, and the same offline security scanners verified the candidate scope. Hosted decisions are pending. |
-| Protected inputs and unavailable states | Focused cases cover missing SDK/helper, absent module or lock, offline-profile mismatch and unavailable sandbox. A hosted skip fixture requires unverified behavior and unmeasured coverage. V0, go.mod/go.sum and the frozen tests are checked for both candidates. |
-| Other adapters | The ordinary backend and complete F06 suites cover earlier adapters and the Go integration. Hosted execution is pending. |
+| A1 · Clang observations | F06 runs pinned Clang against verified snapshot bytes and a portable compilation database. The real CMake fixture exercises a local include, a call to one of two overloads, and a byte-to-Unicode-scalar range after a non-ASCII comment in CRLF input. Hosted result pending. |
+| A2 · Tool versions and measurements | The Linux image checks the Debian package SHA-256 pins for Clang, clang-tidy, CMake/CTest, LLVM coverage and zlib. The sealed profile checks the generated compile context, runs CTest and records scoped LLVM source-line coverage. Hosted result pending. |
+| A3 · Missing context | Missing databases, unsafe flags, missing headers, syntax errors and missing tools produce explicit unverified results. No unmeasured coverage is presented as zero coverage. |
+| A4 · Source-bound behavioral comparison | The F11 scenarios use the same frozen CTest suite and compare actual target-rule, Semgrep, Gitleaks and offline OSV observations. The expected outcomes are APPLICABLE for the behavior-preserving patch and REJECTED for the regression. Hosted result pending. |
+| A5 · Compatibility | The F06 workflow requires the existing Java, .NET and Go case counts, eight new C++ acceptance cases, and zero skips. Backend, application stack and governance checks are also required. Hosted result pending. |
 
 ## Local verification
 
-The pinned Windows Go helper built with Go 1.26.12. On Windows with Python
-3.13.17, the focused Go adapter, routing, Go sandbox preflight and F11 candidate
-selection passed 23 tests, with five real Linux tests deselected and zero skipped.
-The project Ruff checks, documentation links, repository-hygiene checks, Java
-pilot V0 and frozen suite integrity, and git diff --check passed. The 91
-governance tests passed in Ubuntu WSL. Two existing Windows symlink tests had
-returned WinError 1314 before the Linux rerun. The seven Go sandbox tests also
-passed locally with zero skips through the Linux Docker 29.6.2 controller and
-the pinned worker image, including four real sandbox cases and the separately
-verified Semgrep, Gitleaks and offline OSV comparison.
+Windows, Python 3.13.5. Python syntax parsing and `git diff --check` passed.
+The repository hygiene script and the Java pilot V0 and fixed-test integrity script
+passed. The governance suite ran 91 tests. The two symbolic-link tests returned
+WinError 1314 on Windows. Linux governance is required on GitHub. Docker-based
+F06 execution is NOT_RUN locally. Hosted F06 must verify the C++ cases and the full
+existing suite. Ruff passed across the language adapters, analyzers, sandbox and
+candidate validation. Focused pytest passed 17 tests, with eight real Linux cases
+deselected and zero skips. The Windows test interpreter used SQLAlchemy 2.1.9's
+pure-Python implementation because Windows Application Control rejected its DLL. All six non-real Go/
+.NET regression tests also passed. The Windows backend suite passed 40 of 41 tests.
+The unchanged ZIP intake fixture normalized its backslash before the API received it,
+so that one Windows case expected 422 and received 201. The Linux backend suite remains
+required for the task PR.
 
-The [first hosted F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49611190430)
-stopped before sandbox verification when Maven Central returned HTTP 429. A
-[later backend run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49612399319)
-also hit HTTP 429 while preparing the existing Java adapter. In the
-local Linux sandbox, a cold Go test exhausted space while compiling net. The
-image now precompiles a trusted cache; the guest links its immutable entries and
-writes new artifacts within the existing workspace filesystem limit. On the
-next local trial, build and vet passed and the frozen baseline measured two
-passes and 100% statement coverage (four of four statements). OSV-Scanner
-requires the supported go.mod input; the sandbox continues checking go.sum
-integrity separately. The [hosted F06 trial](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49613237882/job/152788243648)
-executed both Go candidates but could not verify the security comparison. The
-same offline advisory archives and pinned OSV-Scanner reproduced the failure
-locally when a Go executable was available to the scanner. The scanner now
-explicitly compares all packages from the admitted manifest with Go source
-call analysis disabled for this manifest-only scan.
+ConanCenter's offline advisory archive was unavailable. The fixture links Debian
+13 zlib, records the exact Debian source package in SPDX, and uses the Debian
+offline advisory archive with release-qualified matching. Projects with unavailable
+dependency inventory retain incomplete security status.
 
-The static quality rule measures redundant boolean comparisons in type-checked Go
-production files. The F11 gate compares the selected finding on a sealed derivative.
-Real go vet runs in the separate sandbox build operation. See the
-[technical report](docs/F14-GO.md). Hosted verification on the final head and actual
-merge, then a separate acceptance PR, precede rotation and handoff.
+[Task PR #132](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/132) requests independent review from @tahaugurtoyran.
+The [first hosted run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49654316163/job/152935333275)
+stopped at sandbox image setup because the APT index lacked the pinned zlib release.
+The image now fetches the same Debian package artifacts from the official archive
+using their published SHA-256 values. The [next Linux run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49655007484/job/152937844638)
+built the image and verified the Clang symbol/overload/range, missing header,
+invalid syntax and pinned Semgrep scenarios. Four dynamic cases reported incomplete
+build evidence. The guest now preserves the generated compilation context on
+failure to distinguish a compiler identity or compiler-flag mismatch. The
+[diagnostic run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49657499487/job/152946825653)
+identified CMake 3.31's generated module map response file. The sealed C++20
+profile now disables module scanning because the program uses ordinary headers.
+The compilation database continues to reject response files. The
+[next Linux run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49658509263/job/152950422215)
+verified build, CTest, coverage and skipped-case handling. Both candidates produced
+their expected behavior outcomes and improved quality. Dependency security was
+incomplete for both candidates. The pinned matcher opens the base Debian cache.
+The workflow and evidence fingerprint now use that archive, and the SPDX PURL
+continues to match Debian 13. Follow-up verification is pending.
+See the [technical report](docs/F14-CPP.md).
+Acceptance and any handoff follow the verified task merge and separate acceptance PR.

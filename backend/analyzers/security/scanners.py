@@ -23,9 +23,11 @@ SEMGREP_RULES = {
     "genesis.java.insecure-random",
     "genesis.csharp.insecure-random",
     "genesis.go.tls-skip-verification",
+    "genesis.cpp.unbounded-input",
 }
 SEMGREP_EXT = {
     ".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java", ".cs", ".go",
+    ".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx",
 }
 LOCKS = {
     "Cargo.lock": "crates.io",
@@ -35,13 +37,15 @@ LOCKS = {
     "go.mod": "Go",
     "pom.xml": "Maven",
     "packages.lock.json": "NuGet",
+    "cpp-dependencies.spdx.json": "Debian",
 }
 MAX_REPORT = 2 * 1024 * 1024
 MAX_FINDINGS = 500
 VERSION = re.compile(r"(?m)^(?:osv-scanner version:\s*)?v?(\d+\.\d+\.\d+)\s*$")
 RULE_ID = re.compile(r"[a-z][a-z0-9-]{0,78}")
 ADVISORY_ID = re.compile(
-    r"(?:RUSTSEC|GHSA|CVE|GO|PYSEC|OSV|MAL|GMS|SNYK|RLSA|NPM|ASB|UBUNTU)-[0-9A-Za-z-]{1,80}"
+    r"(?:RUSTSEC|GHSA|CVE|GO|PYSEC|OSV|MAL|GMS|SNYK|RLSA|NPM|ASB|UBUNTU|DEBIAN-CVE|DSA|DLA|DTSA)"
+    r"-[0-9A-Za-z-]{1,80}"
 )
 
 

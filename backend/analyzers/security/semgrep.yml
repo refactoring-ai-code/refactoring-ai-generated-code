@@ -45,3 +45,9 @@ rules:
     severity: WARNING
     message: Keep certificate verification enabled in TLS clients.
     pattern: 'tls.Config{..., InsecureSkipVerify: true, ...}'
+
+  - id: genesis.cpp.unbounded-input
+    languages: [cpp]
+    severity: WARNING
+    message: Use an input routine that checks the destination buffer size.
+    pattern: gets($BUFFER)

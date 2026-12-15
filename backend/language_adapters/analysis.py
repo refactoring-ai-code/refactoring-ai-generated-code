@@ -24,6 +24,7 @@ from backend.analyzers.quality.runner import QualityAnalyzer
 from backend.core.schemas.models import ContractBundle, Scope
 from backend.core.schemas.validation import ContractViolation, validate_bundle
 from backend.language_adapters.capabilities import CapabilityState, capability_records, ratio
+from backend.language_adapters.cpp.adapter import analyze_cpp
 from backend.language_adapters.csharp.adapter import analyze_csharp
 from backend.language_adapters.go.adapter import analyze_go
 from backend.language_adapters.java.adapter import (
@@ -105,6 +106,7 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
     component_adapters = {
         "CSHARP": analyze_csharp,
         "GO": analyze_go,
+        "CPP": analyze_cpp,
         "PYTHON": analyze_python,
         "JAVASCRIPT": analyze_javascript,
         "TYPESCRIPT": analyze_typescript,

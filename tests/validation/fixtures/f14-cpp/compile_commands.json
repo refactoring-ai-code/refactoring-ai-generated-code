@@ -1,0 +1,40 @@
+[
+  {
+    "directory": ".",
+    "file": "src/normalize.cpp",
+    "arguments": [
+      "clang++-19",
+      "-DGENESIS_OFFSET=2",
+      "-Iinclude",
+      "-g",
+      "-std=c++20",
+      "-c",
+      "src/normalize.cpp"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "src/scale.cpp",
+    "arguments": [
+      "clang++-19",
+      "-DGENESIS_OFFSET=2",
+      "-Iinclude",
+      "-g",
+      "-std=c++20",
+      "-c",
+      "src/scale.cpp"
+    ]
+  },
+  {
+    "directory": ".",
+    "file": "tests/test_main.cpp",
+    "arguments": [
+      "clang++-19",
+      "-Iinclude",
+      "-g",
+      "-std=c++20",
+      "-c",
+      "tests/test_main.cpp"
+    ]
+  }
+]
