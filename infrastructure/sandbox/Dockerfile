@@ -72,4 +72,21 @@ RUN cd /opt/genesis/csharp \
 USER 65532:65532
 
 # Retain the existing default build without a named JS/TS context.
+
+FROM csharp AS go
+USER root
+RUN mkdir -p /opt/genesis/gosdk /opt/genesis/go-modcache \
+    && python -c 'import urllib.request; urllib.request.urlretrieve("https://go.dev/dl/go1.26.12.linux-amd64.tar.gz", "/tmp/genesis-go.tar.gz")' \
+    && echo '625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  /tmp/genesis-go.tar.gz' | sha256sum -c - \
+    && tar -xzf /tmp/genesis-go.tar.gz --strip-components=1 -C /opt/genesis/gosdk \
+    && rm /tmp/genesis-go.tar.gz
+COPY --from=go-toolchain go.mod go.sum run.py /opt/genesis/go-profile/
+RUN cd /opt/genesis/go-profile \
+    && GOMODCACHE=/opt/genesis/go-modcache GOENV=off GOWORK=off GOTOOLCHAIN=local GOVCS='*:off' \
+        /opt/genesis/gosdk/bin/go mod download \
+    && GOMODCACHE=/opt/genesis/go-modcache GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off \
+        /opt/genesis/gosdk/bin/go mod verify \
+    && chmod -R a-w /opt/genesis/go-modcache
+USER 65532:65532
+
 FROM java-python AS default

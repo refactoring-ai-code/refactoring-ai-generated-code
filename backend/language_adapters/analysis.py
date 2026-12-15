@@ -25,6 +25,7 @@ from backend.core.schemas.models import ContractBundle, Scope
 from backend.core.schemas.validation import ContractViolation, validate_bundle
 from backend.language_adapters.capabilities import CapabilityState, capability_records, ratio
 from backend.language_adapters.csharp.adapter import analyze_csharp
+from backend.language_adapters.go.adapter import analyze_go
 from backend.language_adapters.java.adapter import (
     DETERMINISTIC_CONFIDENCE,
     ComponentCounts,
@@ -103,6 +104,7 @@ def analyze_snapshot(root: Path, manifest: Mapping, manifest_sha256: str, scope:
     adapter_file_reports = []
     component_adapters = {
         "CSHARP": analyze_csharp,
+        "GO": analyze_go,
         "PYTHON": analyze_python,
         "JAVASCRIPT": analyze_javascript,
         "TYPESCRIPT": analyze_typescript,

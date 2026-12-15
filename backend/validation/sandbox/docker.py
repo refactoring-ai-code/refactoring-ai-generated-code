@@ -20,7 +20,7 @@ from backend.core.schemas.validation import canonical_sha256
 
 from .reports import JavaReports, PythonReports, decode_java_reports, decode_python_reports
 
-ReportProfile = Literal["java", "python", "jsts", "csharp"]
+ReportProfile = Literal["java", "python", "jsts", "csharp", "go"]
 
 _IMAGE = re.compile(r"sha256:[0-9a-f]{64}")
 _CONTAINER = re.compile(r"[0-9a-f]{64}")
@@ -68,6 +68,7 @@ class RuntimeResult:
     python_reports: PythonReports | None = field(default=None, repr=False)
     jsts_report: bytes | None = field(default=None, repr=False)
     csharp_report: bytes | None = field(default=None, repr=False)
+    go_report: bytes | None = field(default=None, repr=False)
 
 
 class RuntimeUnavailable(Exception):
@@ -192,10 +193,10 @@ class DockerSandbox:
     def execute(
         self, payload: bytes, *, collect_java_reports: bool = False,
         collect_python_reports: bool = False, collect_jsts_reports: bool = False,
-        collect_csharp_reports: bool = False,
+        collect_csharp_reports: bool = False, collect_go_reports: bool = False,
     ) -> RuntimeResult:
         if sum((collect_java_reports, collect_python_reports, collect_jsts_reports,
-                collect_csharp_reports)) > 1:
+                collect_csharp_reports, collect_go_reports)) > 1:
             return RuntimeResult("NOT_RUN", "INVALID_WORKSPACE_INPUT")
         profile: ReportProfile | None = None
         if collect_java_reports:
@@ -206,6 +207,8 @@ class DockerSandbox:
             profile = "jsts"
         elif collect_csharp_reports:
             profile = "csharp"
+        elif collect_go_reports:
+            profile = "go"
         cli = shutil.which("docker", path="/usr/local/bin:/usr/bin:/bin")
         if (
             sys.platform != "linux" or not cli or not self.image_id
@@ -245,7 +248,7 @@ class DockerSandbox:
         container = None
         environment = None
         try:
-            args = _ENTRYPOINT[1:] + (["--csharp"] if profile == "csharp" else [])
+            args = _ENTRYPOINT[1:] + ([f"--{profile}"] if profile in {"csharp", "go"} else [])
             limits = _ULIMITS | ({"nofile": (256, 256)} if profile == "csharp" else {})
             container = _create(docker, image_id, name, args, limits)
             effective = _verify_container(_query(docker, "container", "inspect", container),
@@ -311,6 +314,10 @@ class DockerSandbox:
             if len(attached.stdout) > 256 * 1024:
                 return replace(result, report_status="INVALID")
             return replace(result, csharp_report=attached.stdout, report_status="COLLECTED")
+        if profile == "go":
+            if len(attached.stdout) > 176 * 1024:
+                return replace(result, report_status="INVALID")
+            return replace(result, go_report=attached.stdout, report_status="COLLECTED")
         if profile == "jsts":
             if len(attached.stdout) > 256 * 1024:
                 return replace(result, report_status="INVALID")

@@ -22,8 +22,11 @@ SEMGREP_RULES = {
     "genesis.javascript.dynamic-evaluation",
     "genesis.java.insecure-random",
     "genesis.csharp.insecure-random",
+    "genesis.go.tls-skip-verification",
 }
-SEMGREP_EXT = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java", ".cs"}
+SEMGREP_EXT = {
+    ".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java", ".cs", ".go",
+}
 LOCKS = {
     "Cargo.lock": "crates.io",
     "package-lock.json": "npm",

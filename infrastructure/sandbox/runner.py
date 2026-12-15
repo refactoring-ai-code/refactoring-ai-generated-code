@@ -28,6 +28,7 @@ REPORT_ROOT = "experiments/original-ai-code/java-inventory-v0/target"
 PYTHON_REPORT_ROOT = ".genesis-python-results"
 JSTS_REPORT_ROOT = ".genesis-jsts-results"
 CSHARP_REPORT_ROOT = ".genesis-csharp-results"
+GO_REPORT_ROOT = ".genesis-go-results"
 REPORT_NAME = re.compile(r"TEST-[A-Za-z0-9_.-]{1,160}\.xml")
 MAX_REPORTS = 32
 MAX_REPORT_BYTES = 256 * 1024
@@ -148,7 +149,7 @@ def _read_request():
     ):
         raise ValueError("Invalid command or frozen inventory")
     profiles = tuple(request.get(name, False) for name in (
-        "java_reports", "python_reports", "jsts_reports", "csharp_reports",
+        "java_reports", "python_reports", "jsts_reports", "csharp_reports", "go_reports",
     ))
     if any(type(item) is not bool for item in profiles) or sum(profiles) > 1:
         raise ValueError("Invalid report profile")
@@ -328,9 +329,10 @@ def _abort_input(signum, frame):
 
 def main():
     arguments = sys.argv[1:]
-    if arguments not in ([], ["--csharp"]):
+    if arguments not in ([], ["--csharp"], ["--go"]):
         return UNSAFE
     csharp = arguments == ["--csharp"]
+    go = arguments == ["--go"]
     try:
         if not _isolated(csharp):
             return UNSAFE
@@ -343,7 +345,13 @@ def main():
     signal.signal(signal.SIGALRM, _abort_input)
     signal.alarm(8)
     try:
-        argv, frozen, java_reports, python_reports, jsts_reports, csharp_reports = _read_request()
+        request = _read_request()
+        argv, frozen, java_reports, python_reports, jsts_reports, csharp_reports, go_reports = request
+        if go_reports != go or (go and (
+            argv[:-1] != ["/usr/local/bin/python", "-IB", "/opt/genesis/go-profile/run.py"]
+            or argv[-1] not in ("build", "test")
+        )):
+            return INVALID_INPUT
         if csharp_reports != csharp or (csharp and (
             argv[:-1] != ["/usr/local/bin/python", "-IB", "/opt/genesis/csharp/run.py"]
             or argv[-1] not in ("build", "test")
@@ -364,6 +372,12 @@ def main():
                 with _report_directory(CSHARP_REPORT_ROOT) as directory:
                     report = _report_bytes(directory, "csharp.json", MAX_REPORT_BYTES)
                     sys.stdout.buffer.write(report)
+            except (OSError, ValueError):
+                pass
+        if go_reports and code in (0, COMMAND_FAILED):
+            try:
+                with _report_directory(GO_REPORT_ROOT) as directory:
+                    sys.stdout.buffer.write(_report_bytes(directory, "go.json", 176 * 1024))
             except (OSError, ValueError):
                 pass
         if jsts_reports and code in (0, COMMAND_FAILED):

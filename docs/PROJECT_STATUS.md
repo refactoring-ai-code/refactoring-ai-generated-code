@@ -5,6 +5,7 @@
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
 > Alperen Enes Yaman (@Yaman-A-E) owns the active registry task [F14-GO #41](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/41), rotation index 2. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> **2026-12-15 — [F14-GO #41](F14-GO.md) delivered for verification.** See the [task report](../report.md). Hosted verification and separate acceptance are pending.
 > **2026-12-14 — [F14-CS #40](F14-CS.md) accepted.** [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) passed the hosted PR and main checks for C# and the existing languages.
 > **2026-12-13 — [F14-JSTS #33](F14-JSTS.md) accepted.** [Task PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120) passed the hosted PR and main checks, including both real language fixtures and the failure/skip cases.
 > F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV, F14-PY, F14-JSTS and F14-CS are accepted (28 of 34).
@@ -793,3 +794,10 @@ The [C# adapter](F14-CS.md) adds source-bound Roslyn analysis, an offline .NET e
 ## 2026-12-14 — F14-CS acceptance and F14-GO assignment
 
 [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) merged at 6a902d51e70fad8b32875edba78c25e495262832. The [pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/6a902d51e70fad8b32875edba78c25e495262832/report.md), [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/6a902d51e70fad8b32875edba78c25e495262832/docs/F14-CS.md), [PR Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49157530243/job/151218440730) and [main Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49158763437/job/151222435020) record the verified evidence. Both Linux runs passed 71 tests with zero skips. The registry advances from rotation 1 to 2 for Alperen Enes Yaman (@Yaman-A-E) and [F14-GO #41](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/41).
+
+## 2026-12-15 — F14-GO task delivery
+
+The [Go adapter](F14-GO.md) adds module-scoped parser and type evidence, an offline
+Go sandbox profile and separate passing and regression candidate scenarios.
+The [delivery report](../report.md) records the baseline and evidence.
+Hosted verification and separate acceptance are pending for Alperen Enes Yaman.
