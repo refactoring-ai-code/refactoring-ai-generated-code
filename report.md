@@ -55,6 +55,9 @@ built the image and verified the Clang symbol/overload/range, missing header,
 invalid syntax and pinned Semgrep scenarios. Four dynamic cases reported incomplete
 build evidence. The guest now preserves the generated compilation context on
 failure to distinguish a compiler identity or compiler-flag mismatch. The
-follow-up Linux validation is pending.
+[diagnostic run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49657499487/job/152946825653)
+identified CMake 3.31's generated module map response file. The sealed C++20
+profile now disables module scanning because the program uses ordinary headers.
+The compilation database still rejects response files. Follow-up Linux validation is pending.
 See the [technical report](docs/F14-CPP.md).
 Acceptance and any handoff follow the verified task merge and separate acceptance PR.

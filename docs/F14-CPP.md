@@ -27,7 +27,9 @@ CTest 3.31.6, Ninja 1.12.1, and Debian 13 zlib. The
 [package checksums](../backend/language_adapters/cpp/toolchain/debian-amd64.sha256)
 fix the primary toolchain and linked dependency. CMake configures offline and
 the worker compares its generated compile flags against the recorded flags
-before building. The F06 parameter limits apply to analysis, build and test.
+before building. The sealed profile uses C++20 translation units and headers,
+with CMake module scanning disabled. The F06 parameter limits apply to analysis,
+build and test.
 CTest cases must match the frozen suite and their observed statuses must match
 process exit. LLVM source-line coverage is reported only for the full admitted
 production scope. Missing data and skipped cases remain unverified.

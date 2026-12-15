@@ -126,7 +126,7 @@ def observe_cpp(runtime, plan, suite, operation):
         "component_id": plan.component.component_id, "project_sha256": plan.project_sha256,
         "lock_sha256": plan.lock_sha256, "config_sha256": plan.config_sha256,
         "environment_sha256": runtime.environment_sha256, "suite_sha256": suite.sha256,
-        "tools": None, "abi": ABI,
+        "tools": None, "abi": ABI, "profile": PROFILE, "compile_flags": plan.flags,
     }
     if not (
         runtime.environment_sha256 and runtime.report_status == "COLLECTED"
