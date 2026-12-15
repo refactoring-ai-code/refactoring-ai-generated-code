@@ -80,7 +80,7 @@ def test_hint_only_disambiguates_an_unknown_header_and_does_not_parse_it():
                  "cpp")
     header = by_path(plan)["inc/api.h"]
     assert header.detected_language == "unknown" and header.hint_applied
-    assert header.language == "CPP" and header.status == UNSUPPORTED_LANGUAGE
+    assert header.language == "CPP" and header.status == ROUTED
     assert "F14-CPP" in header.reason
     without_hint = by_path(route(manifest_for({"inc/api.h": b"int f(void);"})))["inc/api.h"]
     assert without_hint.status == UNKNOWN_LANGUAGE and not without_hint.hint_applied

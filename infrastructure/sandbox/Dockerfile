@@ -100,4 +100,25 @@ RUN cd /opt/genesis/go-profile \
     && chmod -R a-w /opt/genesis/go-build-cache
 USER 65532:65532
 
+FROM go AS cpp
+USER root
+COPY --from=cpp-toolchain debian-amd64.sha256 /opt/genesis/cpp/debian-amd64.sha256
+RUN set -eu; \
+    test "$(dpkg --print-architecture)" = amd64; \
+    apt-get update; \
+    mkdir /tmp/genesis-cpp-debs; \
+    cd /tmp/genesis-cpp-debs; \
+    apt-get download 'clang-19=1:19.1.7-3+b1' 'clang-tidy-19=1:19.1.7-3+b1' \
+      'llvm-19=1:19.1.7-3+b1' 'libclang-rt-19-dev=1:19.1.7-3+b1' \
+      'cmake=3.31.6-2' 'cmake-data=3.31.6-2' 'ninja-build=1.12.1-1' \
+      'zlib1g-dev=1.3.dfsg+really1.3.1-1+deb13u1' 'zlib1g=1.3.dfsg+really1.3.1-1+deb13u1'; \
+    for apt_file in *%3a*.deb; do [ ! -e "$apt_file" ] || mv "$apt_file" "$(printf '%s' "$apt_file" | sed 's/_[0-9][0-9]*%3[aA]/_/')"; done; \
+    sha256sum -c /opt/genesis/cpp/debian-amd64.sha256; \
+    apt-get install -y --no-install-recommends ./*.deb; \
+    clang++-19 --version; clang-tidy-19 --version; cmake --version; ctest --version; \
+    llvm-cov-19 --version; llvm-profdata-19 --version; \
+    rm -rf /var/lib/apt/lists/* /tmp/genesis-cpp-debs
+COPY --from=cpp-toolchain compilation.py run.py CMakeLists.txt cpp-dependencies.spdx.json /opt/genesis/cpp/
+USER 65532:65532
+
 FROM java-python AS default

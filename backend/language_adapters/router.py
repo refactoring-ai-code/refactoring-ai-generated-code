@@ -46,9 +46,7 @@ RUNTIME_ADAPTERS = {
     "JAVASCRIPT": "adapter:javascript-ts-compiler",
     "TYPESCRIPT": "adapter:typescript-ts-compiler",
     "GO": "adapter:go-parser-types",
-}
-PENDING_ADAPTER_TASKS = {
-    "CPP": "F14-CPP (#42)",
+    "CPP": "adapter:cpp-clang",
 }
 
 BUILD_DESCRIPTORS = {
@@ -167,7 +165,10 @@ def route(manifest: Mapping, selected_language: str | None = None) -> RoutingPla
     hint = _normalise_hint(selected_language)
     hint_cir = F03_TO_CIR.get(hint) if hint else None
     roots = _build_roots(item["path"] for item in entries)
-    go_roots = {root: systems for root, systems in roots.items() if "go" in systems}
+    language_roots = {
+        "go": {root: systems for root, systems in roots.items() if "go" in systems},
+        "cpp": {root: systems for root, systems in roots.items() if "cmake" in systems},
+    }
     routed: list[RoutedFile] = []
     mismatches: list[str] = []
     for item in entries:
@@ -176,7 +177,7 @@ def route(manifest: Mapping, selected_language: str | None = None) -> RoutingPla
         if detected == "unknown" and PurePosixPath(path).suffix.casefold() in HEADER_SUFFIXES \
                 and hint in HEADER_HINTS:
             language_key, applied = HEADER_HINTS[hint], True
-        root = _owning_root(path, go_roots if language_key == "go" else roots)
+        root = _owning_root(path, language_roots.get(language_key, roots))
         cir = F03_TO_CIR.get(language_key)
         if cir and hint_cir and cir != hint_cir:
             mismatches.append(path)
@@ -192,9 +193,6 @@ def route(manifest: Mapping, selected_language: str | None = None) -> RoutingPla
         reason = None
         if applied:
             reason = "header language taken from the user selection hint"
-        if adapter is None:
-            reason = (f"{cir} has no runtime adapter yet ({PENDING_ADAPTER_TASKS[cir]}); "
-                      "the file is not parsed")
         routed.append(RoutedFile(
             path, item["sha256"], detected, cir, ROUTED if adapter else UNSUPPORTED_LANGUAGE,
             adapter, component_identifier(root, cir), root, reason, applied))

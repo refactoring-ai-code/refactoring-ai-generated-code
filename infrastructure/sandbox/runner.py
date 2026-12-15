@@ -29,6 +29,7 @@ PYTHON_REPORT_ROOT = ".genesis-python-results"
 JSTS_REPORT_ROOT = ".genesis-jsts-results"
 CSHARP_REPORT_ROOT = ".genesis-csharp-results"
 GO_REPORT_ROOT = ".genesis-go-results"
+CPP_REPORT_ROOT = ".genesis-cpp-results"
 REPORT_NAME = re.compile(r"TEST-[A-Za-z0-9_.-]{1,160}\.xml")
 MAX_REPORTS = 32
 MAX_REPORT_BYTES = 256 * 1024
@@ -149,7 +150,8 @@ def _read_request():
     ):
         raise ValueError("Invalid command or frozen inventory")
     profiles = tuple(request.get(name, False) for name in (
-        "java_reports", "python_reports", "jsts_reports", "csharp_reports", "go_reports",
+        "java_reports", "python_reports", "jsts_reports",
+        "csharp_reports", "go_reports", "cpp_reports",
     ))
     if any(type(item) is not bool for item in profiles) or sum(profiles) > 1:
         raise ValueError("Invalid report profile")
@@ -329,10 +331,11 @@ def _abort_input(signum, frame):
 
 def main():
     arguments = sys.argv[1:]
-    if arguments not in ([], ["--csharp"], ["--go"]):
+    if arguments not in ([], ["--csharp"], ["--go"], ["--cpp"]):
         return UNSAFE
     csharp = arguments == ["--csharp"]
     go = arguments == ["--go"]
+    cpp = arguments == ["--cpp"]
     try:
         if not _isolated(csharp):
             return UNSAFE
@@ -346,7 +349,13 @@ def main():
     signal.alarm(8)
     try:
         request = _read_request()
-        argv, frozen, java_reports, python_reports, jsts_reports, csharp_reports, go_reports = request
+        (argv, frozen, java_reports, python_reports, jsts_reports,
+         csharp_reports, go_reports, cpp_reports) = request
+        if cpp_reports != cpp or (cpp and (
+            argv[:-1] != ["/usr/local/bin/python", "-IB", "/opt/genesis/cpp/run.py"]
+            or argv[-1] not in ("analyze", "build", "test")
+        )):
+            return INVALID_INPUT
         if go_reports != go or (go and (
             argv[:-1] != ["/usr/local/bin/python", "-IB", "/opt/genesis/go-profile/run.py"]
             or argv[-1] not in ("build", "test")
@@ -378,6 +387,12 @@ def main():
             try:
                 with _report_directory(GO_REPORT_ROOT) as directory:
                     sys.stdout.buffer.write(_report_bytes(directory, "go.json", 176 * 1024))
+            except (OSError, ValueError):
+                pass
+        if cpp_reports and code in (0, COMMAND_FAILED):
+            try:
+                with _report_directory(CPP_REPORT_ROOT) as directory:
+                    sys.stdout.buffer.write(_report_bytes(directory, "cpp.json", MAX_REPORT_BYTES))
             except (OSError, ValueError):
                 pass
         if jsts_reports and code in (0, COMMAND_FAILED):

@@ -1,0 +1,36 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "Genesis C++ CMake profile runtime dependency",
+  "documentNamespace": "https://github.com/refactoring-ai-code/refactoring-ai-generated-code/spdx/f14-cpp-debian-13",
+  "creationInfo": {
+    "created": "2026-12-15T21:27:27Z",
+    "creators": [
+      "Organization: Project Genesis"
+    ]
+  },
+  "documentDescribes": [
+    "SPDXRef-Zlib"
+  ],
+  "packages": [
+    {
+      "name": "zlib",
+      "SPDXID": "SPDXRef-Zlib",
+      "versionInfo": "1.3.dfsg+really1.3.1-1+deb13u1",
+      "supplier": "Organization: Debian",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/z/zlib/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:deb/debian/zlib@1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1?arch=source&distro=debian-13"
+        }
+      ]
+    }
+  ]
+}

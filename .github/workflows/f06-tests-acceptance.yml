@@ -8,6 +8,7 @@ on:
       - 'backend/workers/sandbox.py'
       - 'backend/language_adapters/csharp/**'
       - 'backend/language_adapters/go/**'
+      - 'backend/language_adapters/cpp/**'
       - 'backend/validation/candidates/**'
       - '.github/workflows/f06-tests-acceptance.yml'
       - 'backend/language_adapters/javascript/**'
@@ -22,6 +23,7 @@ on:
       - 'backend/workers/sandbox.py'
       - 'backend/language_adapters/csharp/**'
       - 'backend/language_adapters/go/**'
+      - 'backend/language_adapters/cpp/**'
       - 'backend/validation/candidates/**'
       - '.github/workflows/f06-tests-acceptance.yml'
       - 'backend/language_adapters/javascript/**'
@@ -74,6 +76,16 @@ jobs:
             --retry 1 --max-time 120 --max-filesize 536870912 --output "$advisories/all.zip" \
             https://osv-vulnerabilities.storage.googleapis.com/Go/all.zip
           sha256sum "$advisories/all.zip"
+      - name: Fetch Debian 13 advisories for the C++ profile dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          advisories="$GENESIS_OSV_CACHE/osv-scalibr/Debian:13"
+          mkdir -p "$advisories"
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+            --retry 1 --max-time 120 --max-filesize 536870912 --output "$advisories/all.zip" \
+            'https://osv-vulnerabilities.storage.googleapis.com/Debian:13/all.zip'
+          sha256sum "$advisories/all.zip"
       - name: Install pinned PMD and CPD
         run: uv run --project backend --locked python -m backend.analyzers.quality.distribution
       - name: Verify pilot and prepare sandbox image
@@ -81,7 +93,8 @@ jobs:
           set -euo pipefail
           python -B experiments/java-pilot/verify_integrity.py
           docker version --format 'Docker Engine {{.Server.Version}}'
-          docker build --target go --tag genesis-sandbox:f06-tests \
+          docker build --target cpp --tag genesis-sandbox:f06-tests \
+            --build-context cpp-toolchain=backend/language_adapters/cpp/toolchain \
             --build-context go-toolchain=backend/language_adapters/go/toolchain \
             --build-context csharp-toolchain=backend/language_adapters/csharp/toolchain \
             --build-context jsts-toolchain=backend/language_adapters/javascript/toolchain \
@@ -90,6 +103,7 @@ jobs:
           test -n "$image_id"
           printf 'Sandbox image %s\n' "$image_id"
           printf 'GENESIS_TEST_SANDBOX_IMAGE_ID=%s\n' "$image_id" >> "$GITHUB_ENV"
+          printf 'GENESIS_SANDBOX_IMAGE_ID=%s\n' "$image_id" >> "$GITHUB_ENV"
           container="$(docker create --pull never "$image_id")"
           trap 'docker rm "$container" >/dev/null' EXIT
           docker cp "$container:/opt/genesis/gosdk" "$RUNNER_TEMP/go-1.26.12"
@@ -130,8 +144,8 @@ jobs:
               case for case in cases
               if case.get("classname", "").rsplit(".", 1)[-1] == "test_sandbox_java"
           ]
-          if not sandbox:
-              raise SystemExit("No real Java sandbox acceptance tests ran")
+          if len(sandbox) < 8:
+              raise SystemExit("Expected at least eight Java sandbox acceptance cases")
           csharp = [
               case for case in cases
               if case.get("classname", "").rsplit(".", 1)[-1] == "test_sandbox_csharp"
@@ -146,10 +160,18 @@ jobs:
           ]
           if len(go) != 4:
               raise SystemExit("Expected four real Go sandbox acceptance cases")
+          cpp = [
+              case for case in cases
+              if case.get("classname", "").rsplit(".", 1)[-1] == "test_sandbox_cpp"
+              and case.get("name", "").startswith("test_real_")
+          ]
+          if len(cpp) != 8:
+              raise SystemExit("Expected eight real C++ sandbox and scanner acceptance cases")
           if any(case.find("skipped") is not None for case in cases):
               raise SystemExit("F06 tests unexpectedly skipped")
           print(f"F06 tests executed: {len(cases)}, Java sandbox tests: {len(sandbox)}, "
-                f".NET sandbox tests: {len(csharp)}, Go sandbox tests: {len(go)}, skipped: 0")
+                f".NET sandbox tests: {len(csharp)}, Go sandbox tests: {len(go)}, "
+                f"C++ acceptance cases: {len(cpp)}, skipped: 0")
           PY
       - name: Verify pilot integrity after execution
         if: always()

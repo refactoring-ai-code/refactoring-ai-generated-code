@@ -24,6 +24,7 @@ from backend.core.schemas.models import (
     ToolProvenance,
 )
 from backend.core.schemas.validation import canonical_sha256, metric_comparison_key
+from backend.language_adapters.cpp import adapter as cpp_adapter
 from backend.language_adapters.csharp import adapter as csharp_adapter
 from backend.language_adapters.go import adapter as go_adapter
 
@@ -69,13 +70,14 @@ class Quality:
 def measure_quality(
     collection, analyzer: QualityAnalyzer, baseline_root: Path, candidate_root: Path,
     paths: tuple[str, ...], target: Finding, locations: list, inputs: dict, identity: dict,
-    original_metrics: list[Metric],
+    original_metrics: list[Metric], *, cpp_component=None, cpp_runtime=None,
 ) -> Quality:
     """Measure the exact selected rule in the same manifest scope on both source trees."""
     tool_id = target.tool.tool_id
-    if tool_id in {"roslyn", "go-types"}:
+    if tool_id in {"roslyn", "go-types", "clang-tidy"}:
         return _measure_source_rule(collection, baseline_root, candidate_root, paths, target,
-                                    locations, inputs, identity, original_metrics)
+                                    locations, inputs, identity, original_metrics,
+                                    cpp_component, cpp_runtime)
     target_paths = sorted(location.path for location in locations)
     if (
         tool_id not in {"pmd", "cpd"} or not target.rule_id or not target_paths
@@ -160,16 +162,17 @@ def measure_quality(
 
 def _measure_source_rule(
     collection, baseline_root, candidate_root, paths, target, locations, inputs,
-    identity, original_metrics,
+    identity, original_metrics, cpp_component, cpp_runtime,
 ):
     go = target.tool.tool_id == "go-types"
-    extension = ".go" if go else ".cs"
+    cpp = target.tool.tool_id == "clang-tidy"
+    extensions = tuple(cpp_adapter.CPP_SUFFIXES) if cpp else (".go" if go else ".cs",)
     if (not paths or len(locations) != 1 or locations[0].resolution != "RESOLVED"
         or locations[0].path not in paths
-        or any(path not in inputs or not path.endswith(extension) for path in paths)):
+        or any(path not in inputs or not path.endswith(extensions) for path in paths)):
         return Quality(reason="TARGET_SCOPE_UNVERIFIED")
-    adapter = go_adapter if go else csharp_adapter
-    metric_name = go_adapter.METRIC if go else "roslyn_warning_count"
+    adapter = cpp_adapter if cpp else go_adapter if go else csharp_adapter
+    metric_name = adapter.METRIC if cpp or go else "roslyn_warning_count"
     before = {path: inputs[path] for path in paths}
     after = {path: candidate_root.joinpath(path).read_bytes() for path in paths}
     if any(baseline_root.joinpath(path).read_bytes() != before[path] for path in paths):
@@ -177,10 +180,20 @@ def _measure_source_rule(
     module = go_adapter.module_inputs(paths, inputs) if go else None
     if go and not module:
         return Quality(reason="GO_MODULE_UNVERIFIED")
-    reports = [
-        adapter.run_sources(data, module)[0] if go else adapter.run_sources(data)[0]
-        for data in (before, after)
-    ]
+    if cpp:
+        if cpp_component is None or not set(paths) <= set(cpp_component.paths):
+            return Quality(reason="CPP_COMPONENT_UNVERIFIED")
+        before = inputs
+        after = {path: candidate_root.joinpath(path).read_bytes() for path in inputs}
+        reports = [
+            adapter.run_sources(cpp_component.root, cpp_component.paths, data, cpp_runtime)[0]
+            for data in (before, after)
+        ]
+    else:
+        reports = [
+            adapter.run_sources(data, module)[0] if go else adapter.run_sources(data)[0]
+            for data in (before, after)
+        ]
     if any(report is None for report in reports):
         return Quality(reason="QUALITY_REPORT_UNVERIFIED")
     contexts = [
@@ -214,7 +227,8 @@ def _measure_source_rule(
         ("CANDIDATE", current[selected], identity["subject_sha256"]),
     ):
         base = {**identity, "subject_sha256": subject}
-        label = "go-candidate-quality" if go else "roslyn-candidate-quality"
+        label = {"clang-tidy": "cpp", "go-types": "go", "roslyn": "roslyn"}[target.tool.tool_id]
+        label += "-candidate-quality"
         evidence = collection.proof(base, label, narrowed.tool, {
             "subject_sha256": subject, "target_rule": target.rule_id, "occurrences": count,
             "new_findings": new_count, "context": narrowed.model_dump(mode="json"),

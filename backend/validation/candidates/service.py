@@ -28,6 +28,7 @@ from backend.core.schemas.validation import (
     validate_bundle,
 )
 from backend.core.workflow import utc_now
+from backend.language_adapters.cpp.sandbox import CppUnavailable, collect_cpp, observe_cpp, plan_cpp
 from backend.language_adapters.csharp.sandbox import (
     CSharpUnavailable,
     collect_csharp,
@@ -169,12 +170,26 @@ class GoPilot:
     frozen: FrozenTests
 
 
+@dataclass(frozen=True)
+class CppPilot:
+    component: Component
+    frozen: FrozenTests
+
+
 def _run_sealed_regression(worker, pilot, before, after, identity, data):
     go = isinstance(pilot, GoPilot)
-    plan_input, observe, collect = ((plan_go, observe_go, collect_go) if go else
-                                    (plan_csharp, observe_csharp, collect_csharp))
-    report_options = {"collect_go_reports": True} if go else {"collect_csharp_reports": True}
-    build_tool = "go-build" if go else "dotnet-sdk"
+    if isinstance(pilot, CppPilot):
+        plan_input, observe, collect = plan_cpp, observe_cpp, collect_cpp
+        report_options, build_tool = {"collect_cpp_reports": True}, "cmake"
+        profile_reason = "CPP_INPUT_OR_FROZEN_INTEGRITY"
+    elif go:
+        plan_input, observe, collect = plan_go, observe_go, collect_go
+        report_options, build_tool = {"collect_go_reports": True}, "go-build"
+        profile_reason = "GO_INPUT_OR_FROZEN_INTEGRITY"
+    else:
+        plan_input, observe, collect = plan_csharp, observe_csharp, collect_csharp
+        report_options, build_tool = {"collect_csharp_reports": True}, "dotnet-sdk"
+        profile_reason = "CSHARP_INPUT_OR_FROZEN_INTEGRITY"
     scope = identity["scope"]
     subject = identity["subject_sha256"]
     suite = pilot.frozen.suite
@@ -189,11 +204,10 @@ def _run_sealed_regression(worker, pilot, before, after, identity, data):
             or initial.config_sha256 != changed.config_sha256
             or json.loads(pilot.frozen.manifest).get("case_ids") != suite.case_ids):
             raise SnapshotCorrupt("Derivative changed inputs outside its sealed source scope.")
-    except GoUnavailable as error:
+    except (GoUnavailable, CppUnavailable) as error:
         return Regression(reason=str(error), execution="NOT_RUN")
     except (SnapshotCorrupt, CSharpUnavailable, KeyError, ValueError):
-        reason = "GO_INPUT_OR_FROZEN_INTEGRITY" if go else "CSHARP_INPUT_OR_FROZEN_INTEGRITY"
-        return Regression(reason=reason, execution="NOT_RUN")
+        return Regression(reason=profile_reason, execution="NOT_RUN")
 
     def run(plan, operation, evaluated):
         command = plan.command(operation)
@@ -265,6 +279,7 @@ class CandidateValidator:
         self, *, actor_id: str, baseline: ContractBundle, draft: PatchDraft, policy: PatchPolicy,
         quality_paths: tuple[str, ...], pilot: JavaPilot | None = None, limits: Limits = Limits(),
         csharp: CSharpPilot | None = None, go: GoPilot | None = None,
+        cpp: CppPilot | None = None,
     ) -> CandidateOutcome:
         candidate = draft.candidate
         scope = baseline.scope
@@ -289,7 +304,7 @@ class CandidateValidator:
             metadata = snapshots.describe(actor_id, scope.version_id)
             if not self.sandbox._authorized(actor_id, scope, metadata):
                 return CandidateOutcome("UNVERIFIED", ("RUN_PRECONDITION_FAILED",))
-            if sum(item is not None for item in (pilot, csharp, go)) > 1:
+            if sum(item is not None for item in (pilot, csharp, go, cpp)) > 1:
                 return CandidateOutcome("REJECTED", ("MULTIPLE_EXECUTION_PROFILES",))
             if csharp is not None and (
                 csharp.frozen.suite not in policy.expected_test_suites
@@ -301,6 +316,11 @@ class CandidateValidator:
                 or go.component not in route(metadata["manifest"]).components
             ):
                 return CandidateOutcome("REJECTED", ("GO_COMPONENT_OR_SUITE_UNVERIFIED",))
+            if cpp is not None and (
+                cpp.frozen.suite not in policy.expected_test_suites
+                or cpp.component not in route(metadata["manifest"]).components
+            ):
+                return CandidateOutcome("REJECTED", ("CPP_COMPONENT_OR_SUITE_UNVERIFIED",))
             if pilot and pilot.frozen.suite not in policy.expected_test_suites:
                 return CandidateOutcome("REJECTED", ("FROZEN_SUITE_OUTSIDE_POLICY",))
             with (
@@ -322,7 +342,7 @@ class CandidateValidator:
                 outputs = apply_candidate(derivative.path, before, draft, policy, limits)
                 return self._measure(
                     submitted, policy, candidate, before, outputs, v0.path, derivative.path,
-                    metadata, tuple(sorted(set(quality_paths))), pilot, csharp or go,
+                    metadata, tuple(sorted(set(quality_paths))), pilot, csharp or go or cpp,
                 )
         except InvalidCandidate as error:
             return CandidateOutcome("REJECTED", (str(error),))
@@ -357,6 +377,8 @@ class CandidateValidator:
             [item for item in (records[id_] for id_ in target.location_ids)
              if isinstance(item, SourceLocation)], before, identity,
             [record for record in submitted.records if isinstance(record, Metric)],
+            cpp_component=sealed.component if isinstance(sealed, CppPilot) else None,
+            cpp_runtime=self.sandbox.runtime if isinstance(sealed, CppPilot) else None,
         )
         security = measure_security(data, metadata, before, after, identity)
         result = ValidationResult(
