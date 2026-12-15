@@ -1551,6 +1551,8 @@
       "issue_number": 41,
       "allowed_paths": [
         "backend/language_adapters/go/",
+        "backend/analyzers/security/scanners.py",
+        "backend/analyzers/security/semgrep.yml",
         "backend/language_adapters/router.py",
         "backend/language_adapters/analysis.py",
         "backend/validation/sandbox/docker.py",
