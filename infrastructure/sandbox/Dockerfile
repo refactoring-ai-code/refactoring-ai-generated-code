@@ -87,6 +87,17 @@ RUN cd /opt/genesis/go-profile \
     && GOMODCACHE=/opt/genesis/go-modcache GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off \
         /opt/genesis/gosdk/bin/go mod verify \
     && chmod -R a-w /opt/genesis/go-modcache
+# Compile the trusted seed without executing any test or user source.
+RUN cd /opt/genesis/go-profile \
+    && printf '%s\n' 'package seed' 'func flag(v bool) bool { return !v }' > seed.go \
+    && printf '%s\n' 'package seed' 'import ("testing"; "github.com/google/uuid")' \
+        'func TestSeed(t *testing.T) { _ = uuid.Nil; _ = flag(false) }' > seed_test.go \
+    && GOCACHE=/opt/genesis/go-build-cache GOMODCACHE=/opt/genesis/go-modcache \
+        GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off CGO_ENABLED=0 GOMAXPROCS=2 \
+        /opt/genesis/gosdk/bin/go test -c -p=2 -mod=readonly -vet=off -covermode=count \
+        -o /tmp/genesis-go-seed.test . \
+    && rm seed.go seed_test.go /tmp/genesis-go-seed.test \
+    && chmod -R a-w /opt/genesis/go-build-cache
 USER 65532:65532
 
 FROM java-python AS default

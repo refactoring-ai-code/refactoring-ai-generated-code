@@ -17,7 +17,9 @@ The sandbox image uses Go 1.26.12 for Linux/amd64 from its official checksummed
 archive. The sealed profile fixes github.com/google/uuid v1.6.0 and its
 [module checksums](../backend/language_adapters/go/toolchain/go.sum). Image creation
 verifies the offline cache. At runtime GOWORK, GOPROXY and external toolchain
-downloads are disabled. The existing F06 host and guest enforce the runtime and
+downloads are disabled. The guest links immutable compiler-cache entries from the
+image before compiling source, keeping temporary writes within the existing
+workspace filesystem limit. The existing F06 host and guest enforce the runtime and
 input integrity limits.
 
 The build operation invokes go build -p=2 -mod=readonly ./... and go vet -p=2

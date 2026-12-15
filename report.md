@@ -7,6 +7,7 @@ The handoff baseline is 19ca57c16fe84a70537ce3d81f12a052ffdee3c6.
 Registry-only [PR #127](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/127)
 and [PR #128](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/128)
 registered the shared paths. The delivery baseline is 85e7bca3fe7a63a51f73ae3ab33aae8e0d71a700.
+[Task PR #129](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/129).
 
 The three hard prerequisites are [#11](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/52),
 [#16](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) and
@@ -33,6 +34,12 @@ The project Ruff checks, documentation links, repository-hygiene checks, Java
 pilot V0 and frozen suite integrity, and git diff --check passed. The 91
 governance tests passed in Ubuntu WSL. Two existing Windows symlink tests had
 returned WinError 1314 before the Linux rerun.
+
+The [first hosted F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49611190430)
+stopped before sandbox verification when Maven Central returned HTTP 429. In the
+local Linux sandbox, a cold Go test exhausted space while compiling net. The
+image now precompiles a trusted cache; the guest links its immutable entries and
+writes new artifacts within the existing workspace filesystem limit.
 
 The static quality rule measures redundant boolean comparisons in type-checked Go
 production files. The F11 gate compares the selected finding on a sealed derivative.

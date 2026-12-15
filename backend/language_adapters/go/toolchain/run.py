@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -10,6 +11,7 @@ from tempfile import TemporaryFile
 GO = "/opt/genesis/gosdk/bin/go"
 WORK = Path("/work")
 PROFILE = Path("/opt/genesis/go-profile")
+CACHE_SEED = Path("/opt/genesis/go-build-cache")
 REPORT = WORK / ".genesis-go-results" / "go.json"
 LIMIT = 176 * 1024
 SDK = "go1.26.12"
@@ -76,10 +78,24 @@ def vet_report(data, code):
     return {"status": status, "count": count, "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def seed_cache():
+    """Use image-owned cache entries while leaving room for workspace compilation."""
+    cache = Path(ENV["GOCACHE"])
+    for folder, _, names in os.walk(CACHE_SEED):
+        destination = cache / Path(folder).relative_to(CACHE_SEED)
+        destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+        for name in names:
+            if name.endswith(("-a", "-d")):
+                (destination / name).symlink_to(Path(folder) / name)
+
+
 def main(operation):
     report = {"operation": operation}
     try:
         Path(ENV["GOTMPDIR"]).mkdir(mode=0o700)
+        if not Path(GO).is_file():
+            return emit({**report, "reason": "GO_SDK_UNAVAILABLE"}, 1)
+        seed_cache()
         version, text = run("version")
         if version or text.strip() != f"go version {SDK} linux/amd64".encode():
             return emit({**report, "reason": "GO_SDK_UNAVAILABLE"}, 1)
@@ -112,12 +128,16 @@ def main(operation):
             f"-coverprofile={coverage}",
             "./...",
         )
+        if code and b"no space left on device" in output:
+            return emit({**report, "reason": "GO_SANDBOX_STORAGE_LIMIT"}, 1)
         report["test_exit"] = code
         report["events"] = []
         for line in output.splitlines():
             if not line.startswith(b"{"):
                 continue
             event = json.loads(line)
+            if event.get("Action") == "build-fail":
+                return emit({**report, "reason": "GO_TEST_BUILD_UNVERIFIED"}, 1)
             if event.get("Action") in {"run", "pass", "fail", "skip"}:
                 report["events"].append([event.get(key) for key in ("Action", "Package", "Test")])
         if coverage.exists():
