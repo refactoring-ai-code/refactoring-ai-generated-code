@@ -37,14 +37,14 @@ LOCKS = {
     "go.mod": "Go",
     "pom.xml": "Maven",
     "packages.lock.json": "NuGet",
-    "cpp-dependencies.spdx.json": "Debian:13",
+    "cpp-dependencies.spdx.json": "Debian",
 }
 MAX_REPORT = 2 * 1024 * 1024
 MAX_FINDINGS = 500
 VERSION = re.compile(r"(?m)^(?:osv-scanner version:\s*)?v?(\d+\.\d+\.\d+)\s*$")
 RULE_ID = re.compile(r"[a-z][a-z0-9-]{0,78}")
 ADVISORY_ID = re.compile(
-    r"(?:RUSTSEC|GHSA|CVE|GO|PYSEC|OSV|MAL|GMS|SNYK|RLSA|NPM|ASB|UBUNTU|DEBIAN-CVE|DSA|DLA)"
+    r"(?:RUSTSEC|GHSA|CVE|GO|PYSEC|OSV|MAL|GMS|SNYK|RLSA|NPM|ASB|UBUNTU|DEBIAN-CVE|DSA|DLA|DTSA)"
     r"-[0-9A-Za-z-]{1,80}"
 )
 
@@ -253,10 +253,7 @@ def scan_tool(
             if any(Path(path).name == "go.mod" for path in paths):
                 # Only manifests are admitted here. Do not invoke Go source call analysis.
                 args.append("--no-call-analysis=go")
-            args.extend(
-                f"--sbom={path}" if Path(path).name == "cpp-dependencies.spdx.json"
-                else f"--lockfile={path}" for path in staged
-            )
+            args.extend(f"--lockfile={path}" for path in staged)
         base = (tool, match[1], sha256(config).hexdigest(), paths, len(sources) - len(paths))
         code, raw = process([binary, *args], root, env)
         if tool == "gitleaks":

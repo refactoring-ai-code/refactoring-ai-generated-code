@@ -155,13 +155,21 @@ def test_runtime_absence_never_measures_zero(fixture):
     assert result.cpp.facts["test"]["outcome"] == "UNVERIFIED"
 
 
-def test_real_cpp_semgrep(tmp_path):
+def test_real_cpp_scanners(tmp_path):
     raw = {"probe.cpp": b"void read(char* buffer) { gets(buffer); }\n"}
     receipt = scan_tool("semgrep", tmp_path, raw, None)
     assert receipt.status == "COMPLETED", receipt.reason
     assert [(item.path, item.rule) for item in receipt.observations] == [
         ("probe.cpp", "genesis.cpp.unbounded-input"),
     ]
+
+    manifest = "cpp-dependencies.spdx.json"
+    offline = scan_tool(
+        "osv-scanner", tmp_path, {manifest: _files()[manifest]},
+        Path(os.environ["GENESIS_OSV_CACHE"]),
+    )
+    assert offline.status == "COMPLETED", offline.reason
+    assert offline.included == (manifest,)
 
 
 def test_real_cpp_build_test_coverage(fixture):

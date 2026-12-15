@@ -42,9 +42,9 @@ so that one Windows case expected 422 and received 201. The Linux backend suite 
 required for the task PR.
 
 ConanCenter's offline advisory archive was unavailable. The fixture links Debian
-13 zlib, records the exact Debian source package in SPDX, and uses the Debian 13
-offline advisory archive for comparison. This profile does not weaken the
-security comparison for projects whose dependency inventory is unavailable.
+13 zlib, records the exact Debian source package in SPDX, and uses the Debian
+offline advisory archive with release-qualified matching. Projects with unavailable
+dependency inventory retain incomplete security status.
 
 [Task PR #132](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/132) requests independent review from @tahaugurtoyran.
 The [first hosted run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49654316163/job/152935333275)
@@ -58,6 +58,12 @@ failure to distinguish a compiler identity or compiler-flag mismatch. The
 [diagnostic run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49657499487/job/152946825653)
 identified CMake 3.31's generated module map response file. The sealed C++20
 profile now disables module scanning because the program uses ordinary headers.
-The compilation database still rejects response files. Follow-up Linux validation is pending.
+The compilation database continues to reject response files. The
+[next Linux run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49658509263/job/152950422215)
+verified build, CTest, coverage and skipped-case handling. Both candidates produced
+their expected behavior outcomes and improved quality. Dependency security was
+incomplete for both candidates. The pinned matcher opens the base Debian cache.
+The workflow and evidence fingerprint now use that archive, and the SPDX PURL
+continues to match Debian 13. Follow-up verification is pending.
 See the [technical report](docs/F14-CPP.md).
 Acceptance and any handoff follow the verified task merge and separate acceptance PR.

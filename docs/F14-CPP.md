@@ -37,8 +37,8 @@ production scope. Missing data and skipped cases remain unverified.
 The quality comparison uses clang-tidy's `readability-simplify-boolean-expr` on
 the same compilation context before and after a patch. Semgrep and Gitleaks
 scan the admitted sources. OSV-Scanner uses the pinned Debian source-package
-identity in the profile SPDX manifest and the Debian 13 offline advisory
-archive. The security gate keeps incomplete scans explicit. F11 preserves the
+identity in the profile SPDX manifest. The matcher reads the base Debian offline
+archive and filters advisories for the Debian 13 release encoded in the PURL. The security gate keeps incomplete scans explicit. F11 preserves the
 original V0 bytes, the frozen tests and the profile inputs and returns separate
 behavior, quality, coverage and security decisions.
 
