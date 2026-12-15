@@ -265,7 +265,11 @@ def collect_go(bundle, plan, suite, operation, command_sha, facts):
         )
     }
     config["command_sha256"] = command_sha
-    states, proofs = {}, {}
+    states = {
+        name: CapabilityState("UNAVAILABLE", facts["reason"] or "No scoped sandbox proof")
+        for name in ("build", "test", "coverage", "quality", "safe_patch")
+    }
+    proofs = {}
 
     def add_proof(feature, tool_id):
         tool = provenance(tool_id, SDK, config)

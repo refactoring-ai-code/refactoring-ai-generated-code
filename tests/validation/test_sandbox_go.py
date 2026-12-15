@@ -316,7 +316,7 @@ def test_real_go_candidate(fixture, regression):
     assert result.validation.build_status == "PASSED", result.facts
     assert result.validation.quality_outcome == "IMPROVED", result.facts
     assert result.validation.behavior_status == ("FAILED" if regression else "PASSED"), result.facts
-    assert result.validation.security_status in {"CLEAN", "FINDINGS"}, result.facts
+    assert result.validation.security_status in {"CLEAN", "FINDINGS"}, result.reasons
     evidence = [json.loads(raw) for raw in result.artifact_payloads.values()]
     (security,) = (
         item
@@ -326,7 +326,7 @@ def test_real_go_candidate(fixture, regression):
     scanned = {item["tool"]: item["included"] for item in security["baseline"]}
     assert security["comparable"]
     assert _SRC in scanned["semgrep"]
-    assert "app/go.sum" in scanned["osv-scanner"]
+    assert "app/go.mod" in scanned["osv-scanner"]
     assert result.applicability == ("REJECTED" if regression else "APPLICABLE"), result.reasons
     if regression:
         assert "REGRESSION" in result.reasons

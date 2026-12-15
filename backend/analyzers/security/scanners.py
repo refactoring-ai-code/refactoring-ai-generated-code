@@ -32,7 +32,7 @@ LOCKS = {
     "package-lock.json": "npm",
     "requirements.txt": "PyPI",
     "uv.lock": "PyPI",
-    "go.sum": "Go",
+    "go.mod": "Go",
     "pom.xml": "Maven",
     "packages.lock.json": "NuGet",
 }

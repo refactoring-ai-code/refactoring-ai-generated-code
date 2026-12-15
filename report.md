@@ -20,8 +20,8 @@ were verified. The preceding PR and main Linux jobs each passed 71 F06 cases wit
 | Criterion | Implementation and evidence |
 | --- | --- |
 | Module/component symbols, calls, dependencies and ranges | The trusted Go helper parses verified V0 bytes and type-checks module-local packages. A real Windows helper test resolved a local import and call, verified the UTF-8 range and reported a function-value call as uncertain. |
-| Build, vet, tests and coverage provenance | The Linux Docker image built with checksum-verified Go 1.26.12 and go mod verify passed for the sealed fixture. F06 runs real build, vet, test and statement coverage. Hosted execution is pending. |
-| Passing and behavioral-regression candidates | Two F06 cases exercise the existing authorization, independent F11 candidate pipeline, scanner comparison and frozen Go suite. Hosted decisions are pending. |
+| Build, vet, tests and coverage provenance | The Linux Docker image built with checksum-verified Go 1.26.12 and go mod verify passed for the sealed fixture. Local Linux F06 passed build and vet, two frozen tests and 100% statement coverage (four of four statements). Hosted execution is pending. |
+| Passing and behavioral-regression candidates | Local Linux F11 marked the behavior-preserving patch APPLICABLE and the regression REJECTED. The regression failed one of the two frozen cases. Both measured 100% statement coverage, and the same offline security scanners verified the candidate scope. Hosted decisions are pending. |
 | Protected inputs and unavailable states | Focused cases cover missing SDK/helper, absent module or lock, offline-profile mismatch and unavailable sandbox. A hosted skip fixture requires unverified behavior and unmeasured coverage. V0, go.mod/go.sum and the frozen tests are checked for both candidates. |
 | Other adapters | The ordinary backend and complete F06 suites cover earlier adapters and the Go integration. Hosted execution is pending. |
 
@@ -33,13 +33,22 @@ selection passed 23 tests, with five real Linux tests deselected and zero skippe
 The project Ruff checks, documentation links, repository-hygiene checks, Java
 pilot V0 and frozen suite integrity, and git diff --check passed. The 91
 governance tests passed in Ubuntu WSL. Two existing Windows symlink tests had
-returned WinError 1314 before the Linux rerun.
+returned WinError 1314 before the Linux rerun. The seven Go sandbox tests also
+passed locally with zero skips through the Linux Docker 29.6.2 controller and
+the pinned worker image, including four real sandbox cases and the separately
+verified Semgrep, Gitleaks and offline OSV comparison.
 
 The [first hosted F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49611190430)
-stopped before sandbox verification when Maven Central returned HTTP 429. In the
+stopped before sandbox verification when Maven Central returned HTTP 429. A
+[later backend run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49612399319)
+also hit HTTP 429 while preparing the existing Java adapter. In the
 local Linux sandbox, a cold Go test exhausted space while compiling net. The
 image now precompiles a trusted cache; the guest links its immutable entries and
-writes new artifacts within the existing workspace filesystem limit.
+writes new artifacts within the existing workspace filesystem limit. On the
+next local trial, build and vet passed and the frozen baseline measured two
+passes and 100% statement coverage (four of four statements). OSV-Scanner
+requires the supported go.mod input; the sandbox continues checking go.sum
+integrity separately.
 
 The static quality rule measures redundant boolean comparisons in type-checked Go
 production files. The F11 gate compares the selected finding on a sealed derivative.

@@ -11,7 +11,9 @@ dispatch, unavailable imports, incomplete type graphs and build-constrained file
 retain explicit uncertainty. Go byte offsets map to checked Unicode-scalar CIR
 ranges. An enclosing go.work is fingerprinted. Cross-module workspace imports are
 uncertain. The scoped Go quality rule detects redundant boolean comparisons in
-type-checked production files.
+type-checked production files. Semgrep checks admitted Go source and OSV-Scanner
+checks go.mod against the offline Go advisory archive. The sandbox independently
+checks the matching go.sum before and after execution.
 
 The sandbox image uses Go 1.26.12 for Linux/amd64 from its official checksummed
 archive. The sealed profile fixes github.com/google/uuid v1.6.0 and its
