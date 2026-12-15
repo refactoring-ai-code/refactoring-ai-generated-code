@@ -45,9 +45,9 @@ RUNTIME_ADAPTERS = {
     "PYTHON": "adapter:python-ast-libcst",
     "JAVASCRIPT": "adapter:javascript-ts-compiler",
     "TYPESCRIPT": "adapter:typescript-ts-compiler",
+    "GO": "adapter:go-parser-types",
 }
 PENDING_ADAPTER_TASKS = {
-    "GO": "F14-GO (#41)",
     "CPP": "F14-CPP (#42)",
 }
 
@@ -167,6 +167,7 @@ def route(manifest: Mapping, selected_language: str | None = None) -> RoutingPla
     hint = _normalise_hint(selected_language)
     hint_cir = F03_TO_CIR.get(hint) if hint else None
     roots = _build_roots(item["path"] for item in entries)
+    go_roots = {root: systems for root, systems in roots.items() if "go" in systems}
     routed: list[RoutedFile] = []
     mismatches: list[str] = []
     for item in entries:
@@ -175,7 +176,7 @@ def route(manifest: Mapping, selected_language: str | None = None) -> RoutingPla
         if detected == "unknown" and PurePosixPath(path).suffix.casefold() in HEADER_SUFFIXES \
                 and hint in HEADER_HINTS:
             language_key, applied = HEADER_HINTS[hint], True
-        root = _owning_root(path, roots)
+        root = _owning_root(path, go_roots if language_key == "go" else roots)
         cir = F03_TO_CIR.get(language_key)
         if cir and hint_cir and cir != hint_cir:
             mismatches.append(path)

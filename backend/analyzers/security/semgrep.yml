@@ -39,3 +39,9 @@ rules:
               using System;
               ...
           - pattern: new Random(...)
+
+  - id: genesis.go.tls-skip-verification
+    languages: [go]
+    severity: WARNING
+    message: Keep certificate verification enabled in TLS clients.
+    pattern: 'tls.Config{..., InsecureSkipVerify: true, ...}'

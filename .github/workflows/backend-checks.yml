@@ -118,6 +118,24 @@ jobs:
           printf 'GENESIS_CSHARP_DOTNET=%s/dotnet\n' "$sdk" >> "$GITHUB_ENV"
           printf 'GENESIS_CSHARP_HELPER_DLL=%s/bin/Genesis.Roslyn/release/Genesis.Roslyn.dll\n' \
             "$out" >> "$GITHUB_ENV"
+      - name: Build the pinned Go analysis helper
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/go-1.26.12.tar.gz"
+          sdk="$RUNNER_TEMP/go-1.26.12"
+          mkdir -p "$sdk"
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+            --retry 1 --max-time 120 --output "$archive" https://go.dev/dl/go1.26.12.linux-amd64.tar.gz
+          printf '%s  %s\n' \
+            '625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f' "$archive" \
+            | sha256sum --check --strict
+          tar -xzf "$archive" --strip-components=1 -C "$sdk"
+          GOROOT="$sdk" GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off \
+            "$sdk/bin/go" build -trimpath -o "$RUNNER_TEMP/genesis-go-analysis" \
+              backend/language_adapters/go/helper/main.go
+          printf 'GENESIS_GO_HELPER=%s\nGENESIS_GO_ROOT=%s\n' \
+            "$RUNNER_TEMP/genesis-go-analysis" "$sdk" >> "$GITHUB_ENV"
       - name: Lint, build and test language adapters
         shell: bash
         run: |

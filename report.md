@@ -1,26 +1,62 @@
-# F14-CS · C# / Roslyn delivery report
+# F14-GO · Go adapter delivery
 
-[Issue #40](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/40) / [work package #7](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/7). Active developer Cafer Tayyar Kılınç (@caferkilinc), rotation 1, branch `feature/40-f14-cs`. The original main baseline was `d06d1e1595adff226de45931071389af0984566e`. Scope maintenance [PR #122](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/122) merged and passed main checks at `eda0dfb355933eeafa5c4afcd8903a2eb7c2f158`.
-The scanner scope [PR #124](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/124) merged at `006e390d45e89579419d4e70e03fb55734fc3839`. The developer authorized one additional pilot attempt after the ordinary retry failed to resolve the same Maven plugin. The [third attempt](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49154217891/job/151209952862) passed.
+[F14-GO #41](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/41)
+belongs to [work package #7](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/7).
+Alperen Enes Yaman (@Yaman-A-E), rotation 2, branch feature/41-f14-go.
+The handoff baseline is 19ca57c16fe84a70537ce3d81f12a052ffdee3c6.
+Registry-only [PR #127](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/127)
+and [PR #128](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/128)
+registered the shared paths. The delivery baseline is 85e7bca3fe7a63a51f73ae3ab33aae8e0d71a700.
+[Task PR #129](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/129).
 
-The direct native prerequisites are completed and accepted in [#52](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/52), [#74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74), and [#102](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102). The [previous pinned delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/a312507e59f0c6e76eb148231a3613c447fe68a1/report.md) lists 57 tests. The final [PR](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49122192445/job/151105878062) and [main](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49123755990/job/151110727521) Linux jobs each recorded 64 F06 tests, including eight Java sandbox tests and zero skips. The predecessor's acceptance record uses these hosted counts.
+The three hard prerequisites are [#11](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/52),
+[#16](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) and
+[#26](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/102).
+They are closed as completed and verified in the ledger. The preceding
+[C# delivery](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/6a902d51e70fad8b32875edba78c25e495262832/report.md)
+and [acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/125)
+were verified. The preceding PR and main Linux jobs each passed 71 F06 cases with zero skips.
 
-## Coverage of the task criteria
-
-| Criterion | Evidence and current result |
+| Criterion | Implementation and evidence |
 | --- | --- |
-| Roslyn AST, symbols, Unicode ranges and uncertain references | Local PASS. Actual SDK 10.0.405 / runtime 10.0.16 / Roslyn 5.9.0.0 through the snapshot and CIR entry points. Unicode ranges, intra-component relationships and explicit missing, dynamic and external references tested. |
-| Separate build, tests, coverage and static quality | Static quality PASS locally. Linux build, xUnit TRX and Coverlet evidence are pending hosted execution. The runner binds these to the component, net10.0, exact NuGet lock, project, suite, environment and configuration. |
-| Authorized patch and genuine regression, sealed V0 and tests | Candidate tests are implemented and pending hosted execution. The existing patch policy admits the same bounded derivative workflow and keeps the security decision independent. |
-| Explicit missing or untrusted evidence | Local PASS for missing SDK, missing package lock and unavailable sandbox. A real skipped-suite case is part of the hosted set. Coverage remains unmeasured if the report cannot be admitted. |
-| Existing language contracts and protected inputs | Local focused routing and F11 tests passed. The hosted F06 and backend checks cover the previous language adapters. Existing V0, frozen test and fixture inputs are untouched. |
+| Module/component symbols, calls, dependencies and ranges | The trusted Go helper parses verified V0 bytes and type-checks module-local packages. A real Windows helper test resolved a local import and call, verified the UTF-8 range and reported a function-value call as uncertain. |
+| Build, vet, tests and coverage provenance | The Linux Docker image built with checksum-verified Go 1.26.12 and go mod verify passed for the sealed fixture. Local Linux F06 passed build and vet, two frozen tests and 100% statement coverage (four of four statements). Hosted execution is pending. |
+| Passing and behavioral-regression candidates | Local Linux F11 marked the behavior-preserving patch APPLICABLE and the regression REJECTED. The regression failed one of the two frozen cases. Both measured 100% statement coverage, and the same offline security scanners verified the candidate scope. Hosted decisions are pending. |
+| Protected inputs and unavailable states | Focused cases cover missing SDK/helper, absent module or lock, offline-profile mismatch and unavailable sandbox. A hosted skip fixture requires unverified behavior and unmeasured coverage. V0, go.mod/go.sum and the frozen tests are checked for both candidates. |
+| Other adapters | The ordinary backend and complete F06 suites cover earlier adapters and the Go integration. Hosted execution is pending. |
 
 ## Local verification
 
-- macOS 26.6.2 ARM64, CPython 3.13.17, locked backend environment. The pinned Roslyn helper compiled with zero warnings and zero errors. The exact NuGet dependency lock was generated by the official SDK.
-- Focused pytest selection `tests/language_adapters/test_csharp_adapter.py tests/language_adapters/test_router.py tests/validation/test_sandbox_csharp.py tests/validation/test_f11_candidates.py -k 'not test_real'` passed 24 selected cases with zero skips. Five real-sandbox cases were deselected on this macOS worker. Their evidence belongs to Linux F06.
-- The 41 backend tests, 55 pinned contract tests and 91 governance tests passed. Contract exports are current. Semgrep 1.187.0 observed the C# test rule and OSV Scanner 2.7.1 checked the NuGet lock against the offline archive locally. Ruff, documentation links, repository hygiene, Java pilot source and frozen test integrity, and `git diff --check` passed.
+The pinned Windows Go helper built with Go 1.26.12. On Windows with Python
+3.13.17, the focused Go adapter, routing, Go sandbox preflight and F11 candidate
+selection passed 23 tests, with five real Linux tests deselected and zero skipped.
+The project Ruff checks, documentation links, repository-hygiene checks, Java
+pilot V0 and frozen suite integrity, and git diff --check passed. The 91
+governance tests passed in Ubuntu WSL. Two existing Windows symlink tests had
+returned WinError 1314 before the Linux rerun. The seven Go sandbox tests also
+passed locally with zero skips through the Linux Docker 29.6.2 controller and
+the pinned worker image, including four real sandbox cases and the separately
+verified Semgrep, Gitleaks and offline OSV comparison.
 
-The first [Linux F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49153414606/job/151205284906) passed 66 cases. Four .NET cases stopped at locked restore. The guest now uses a writable empty package cache and the sealed package store as a read-only fallback. The trusted project restored locally with no package sources and an empty writable cache. Later sandbox runs still failed in MSBuild with MSB1025. .NET 10.0.13 and later require a private mutex directory when the worker UID has no entry in the image’s user database. The guest now supplies an owned XDG runtime directory on its existing tmpfs. [Microsoft .NET documentation](https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/11/named-mutexes-unix-default-scope) The original Maven-only backend and pilot failures passed on their authorized retry. A trusted locked restore reproduced SDK assembly load errors with the 128-descriptor ceiling and passed with 256. The verified C# profile uses 256 descriptors. The subsequent [Linux F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49156026138/job/151214229891) proved the skipped-suite and rejected-regression cases. The first full passing-test run lacked usable production coverage. Coverlet now selects the shared fixture assembly and excludes the frozen tests and the generated Test SDK entry point. The host rejects report lines that do not map to admitted production source. The next [Linux F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49157050632/job/151216931894) passed the independent build, xUnit, Coverlet and skipped-suite tests. The candidate coverage metric now receives its baseline or candidate phase before CIR validation, using the measured source identity.
+The [first hosted F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49611190430)
+stopped before sandbox verification when Maven Central returned HTTP 429. A
+[later backend run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49612399319)
+also hit HTTP 429 while preparing the existing Java adapter. In the
+local Linux sandbox, a cold Go test exhausted space while compiling net. The
+image now precompiles a trusted cache; the guest links its immutable entries and
+writes new artifacts within the existing workspace filesystem limit. On the
+next local trial, build and vet passed and the frozen baseline measured two
+passes and 100% statement coverage (four of four statements). OSV-Scanner
+requires the supported go.mod input; the sandbox continues checking go.sum
+integrity separately. The [hosted F06 trial](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49613237882/job/152788243648)
+executed both Go candidates but could not verify the security comparison. The
+same offline advisory archives and pinned OSV-Scanner reproduced the failure
+locally when a Go executable was available to the scanner. The scanner now
+explicitly compares all packages from the admitted manifest with Go source
+call analysis disabled for this manifest-only scan.
 
-The [technical report](docs/F14-CS.md) documents the supported profile and reproducible commands. [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123). Hosted verification, independent review and separate acceptance are pending. Handoff is conditional on the verified task and acceptance merges.
+The static quality rule measures redundant boolean comparisons in type-checked Go
+production files. The F11 gate compares the selected finding on a sealed derivative.
+Real go vet runs in the separate sandbox build operation. See the
+[technical report](docs/F14-GO.md). Hosted verification on the final head and actual
+merge, then a separate acceptance PR, precede rotation and handoff.

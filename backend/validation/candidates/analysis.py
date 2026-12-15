@@ -24,7 +24,8 @@ from backend.core.schemas.models import (
     ToolProvenance,
 )
 from backend.core.schemas.validation import canonical_sha256, metric_comparison_key
-from backend.language_adapters.csharp.adapter import quality_context, quality_warnings, run_sources
+from backend.language_adapters.csharp import adapter as csharp_adapter
+from backend.language_adapters.go import adapter as go_adapter
 
 _CONFIDENCE = Confidence(value=None, reason="Observed tool evidence, not a probability.")
 
@@ -72,9 +73,9 @@ def measure_quality(
 ) -> Quality:
     """Measure the exact selected rule in the same manifest scope on both source trees."""
     tool_id = target.tool.tool_id
-    if tool_id == "roslyn":
-        return _measure_roslyn(collection, baseline_root, candidate_root, paths, target,
-                               locations, inputs, identity, original_metrics)
+    if tool_id in {"roslyn", "go-types"}:
+        return _measure_source_rule(collection, baseline_root, candidate_root, paths, target,
+                                    locations, inputs, identity, original_metrics)
     target_paths = sorted(location.path for location in locations)
     if (
         tool_id not in {"pmd", "cpd"} or not target.rule_id or not target_paths
@@ -157,30 +158,43 @@ def measure_quality(
     return Quality(compare_quality_metrics(*metrics), None, tuple(m.id for m in metrics), new_count)
 
 
-def _measure_roslyn(collection, baseline_root, candidate_root, paths, target, locations, inputs,
-                    identity, original_metrics):
+def _measure_source_rule(
+    collection, baseline_root, candidate_root, paths, target, locations, inputs,
+    identity, original_metrics,
+):
+    go = target.tool.tool_id == "go-types"
+    extension = ".go" if go else ".cs"
     if (not paths or len(locations) != 1 or locations[0].resolution != "RESOLVED"
         or locations[0].path not in paths
-        or any(path not in inputs or not path.endswith(".cs") for path in paths)):
+        or any(path not in inputs or not path.endswith(extension) for path in paths)):
         return Quality(reason="TARGET_SCOPE_UNVERIFIED")
+    adapter = go_adapter if go else csharp_adapter
+    metric_name = go_adapter.METRIC if go else "roslyn_warning_count"
     before = {path: inputs[path] for path in paths}
     after = {path: candidate_root.joinpath(path).read_bytes() for path in paths}
     if any(baseline_root.joinpath(path).read_bytes() != before[path] for path in paths):
         return Quality(reason="QUALITY_BASELINE_UNVERIFIED")
-    reports = [run_sources(data)[0] for data in (before, after)]
+    module = go_adapter.module_inputs(paths, inputs) if go else None
+    if go and not module:
+        return Quality(reason="GO_MODULE_UNVERIFIED")
+    reports = [
+        adapter.run_sources(data, module)[0] if go else adapter.run_sources(data)[0]
+        for data in (before, after)
+    ]
     if any(report is None for report in reports):
         return Quality(reason="QUALITY_REPORT_UNVERIFIED")
     contexts = [
-        ComparisonContext.model_validate(quality_context(report, paths)) for report in reports
+        ComparisonContext.model_validate(adapter.quality_context(report, paths))
+        for report in reports
     ]
     context = contexts[0]
     if (context != contexts[1] or context.tool != target.tool or not any(
-        metric.name == "roslyn_warning_count" and metric.phase == "BASELINE"
+        metric.name == metric_name and metric.phase == "BASELINE"
         and metric.measurement == "MEASURED" and metric.comparison == context
         for metric in original_metrics
     )):
         return Quality(reason="QUALITY_PROVENANCE_MISMATCH")
-    warnings = [quality_warnings(report, raw)
+    warnings = [adapter.quality_warnings(report, raw)
                 for report, raw in zip(reports, (before, after), strict=True)]
     if any(items is None for items in warnings):
         return Quality(reason="QUALITY_REPORT_UNVERIFIED")
@@ -200,7 +214,8 @@ def _measure_roslyn(collection, baseline_root, candidate_root, paths, target, lo
         ("CANDIDATE", current[selected], identity["subject_sha256"]),
     ):
         base = {**identity, "subject_sha256": subject}
-        evidence = collection.proof(base, "roslyn-candidate-quality", narrowed.tool, {
+        label = "go-candidate-quality" if go else "roslyn-candidate-quality"
+        evidence = collection.proof(base, label, narrowed.tool, {
             "subject_sha256": subject, "target_rule": target.rule_id, "occurrences": count,
             "new_findings": new_count, "context": narrowed.model_dump(mode="json"),
         })

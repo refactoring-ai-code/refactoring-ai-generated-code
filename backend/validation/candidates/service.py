@@ -34,6 +34,7 @@ from backend.language_adapters.csharp.sandbox import (
     observe_csharp,
     plan_csharp,
 )
+from backend.language_adapters.go.sandbox import GoUnavailable, collect_go, observe_go, plan_go
 from backend.language_adapters.router import Component, route
 from backend.refactoring.patch_manager import PatchDraft
 from backend.refactoring.patch_scope import Limits
@@ -162,34 +163,49 @@ class CSharpPilot:
     frozen: FrozenTests
 
 
-def _run_csharp_regression(worker, pilot, before, after, identity, data):
+@dataclass(frozen=True)
+class GoPilot:
+    component: Component
+    frozen: FrozenTests
+
+
+def _run_sealed_regression(worker, pilot, before, after, identity, data):
+    go = isinstance(pilot, GoPilot)
+    plan_input, observe, collect = ((plan_go, observe_go, collect_go) if go else
+                                    (plan_csharp, observe_csharp, collect_csharp))
+    report_options = {"collect_go_reports": True} if go else {"collect_csharp_reports": True}
+    build_tool = "go-build" if go else "dotnet-sdk"
     scope = identity["scope"]
     subject = identity["subject_sha256"]
     suite = pilot.frozen.suite
     try:
-        initial = plan_csharp(pilot.component, before, pilot.frozen.verify(before))
-        changed = plan_csharp(pilot.component, after, pilot.frozen.verify(after))
+        initial = plan_input(pilot.component, before, pilot.frozen.verify(before))
+        changed = plan_input(pilot.component, after, pilot.frozen.verify(after))
         if (set(before) != set(after) or any(
             before[path] != after[path] and path not in initial.sources.values() for path in before
-        ) or initial.project_sha256 != changed.project_sha256
+        ) or (initial.module_sha256 != changed.module_sha256 if go else
+              initial.project_sha256 != changed.project_sha256)
             or initial.lock_sha256 != changed.lock_sha256
             or initial.config_sha256 != changed.config_sha256
             or json.loads(pilot.frozen.manifest).get("case_ids") != suite.case_ids):
-            raise SnapshotCorrupt("C# derivative changed inputs outside its sealed source scope.")
+            raise SnapshotCorrupt("Derivative changed inputs outside its sealed source scope.")
+    except GoUnavailable as error:
+        return Regression(reason=str(error), execution="NOT_RUN")
     except (SnapshotCorrupt, CSharpUnavailable, KeyError, ValueError):
-        return Regression(reason="CSHARP_INPUT_OR_FROZEN_INTEGRITY", execution="NOT_RUN")
+        reason = "GO_INPUT_OR_FROZEN_INTEGRITY" if go else "CSHARP_INPUT_OR_FROZEN_INTEGRITY"
+        return Regression(reason=reason, execution="NOT_RUN")
 
     def run(plan, operation, evaluated):
         command = plan.command(operation)
         command_sha = canonical_sha256(list(command))
         hashes = {path: sha256(raw).hexdigest() for path, raw in plan.files.items()}
-        request = _encode(command, plan.files, hashes, collect_csharp_reports=True)
-        result = worker.runtime.execute(request, collect_csharp_reports=True)
-        facts = observe_csharp(result, plan, suite, operation)
+        request = _encode(command, plan.files, hashes, **report_options)
+        result = worker.runtime.execute(request, **report_options)
+        facts = observe(result, plan, suite, operation)
         outcome = _outcome(scope, operation, result, command_sha, evaluated,
                            canonical_sha256(hashes), suite.sha256,
                            behavior_status=facts["test"]["outcome"])
-        evidence = collect_csharp(outcome.evidence, plan, suite, operation, command_sha, facts)
+        evidence = collect(outcome.evidence, plan, suite, operation, command_sha, facts)
         items = [record for record in evidence.bundle.records
                  if isinstance(record, (Evidence, Metric, TestResult))]
         data.records.extend(items)
@@ -205,6 +221,8 @@ def _run_csharp_regression(worker, pilot, before, after, identity, data):
     if build_state != "PASSED":
         return Regression(build=build_state, reason=built["reason"], facts={"build": built},
                           execution="FAILED" if build_state == "FAILED" else "UNAVAILABLE")
+    if go and built["vet"]["status"] != "PASSED":
+        return Regression(build="PASSED", reason="GO_VET_NOT_PASSED", facts={"build": built})
     original, base_facts, _ = run(initial, "test", scope.baseline_sha256)
     trial, trial_facts, trial_records = run(changed, "test", subject)
     baseline_coverage, candidate_coverage = base_facts["coverage"], trial_facts["coverage"]
@@ -223,7 +241,7 @@ def _run_csharp_regression(worker, pilot, before, after, identity, data):
             coverage_reason = None
     test_records = [record for record in trial_records if isinstance(record, TestResult)]
     build_proofs = [record.id for record in build_records
-                    if isinstance(record, Evidence) and record.tool.tool_id == "dotnet-sdk"]
+                    if isinstance(record, Evidence) and record.tool.tool_id == build_tool]
     return Regression(
         build="PASSED", behavior=behavior,
         reason=None if behavior == "PASSED" else (trial_facts["reason"] if comparable
@@ -246,7 +264,7 @@ class CandidateValidator:
     def validate(
         self, *, actor_id: str, baseline: ContractBundle, draft: PatchDraft, policy: PatchPolicy,
         quality_paths: tuple[str, ...], pilot: JavaPilot | None = None, limits: Limits = Limits(),
-        csharp: CSharpPilot | None = None,
+        csharp: CSharpPilot | None = None, go: GoPilot | None = None,
     ) -> CandidateOutcome:
         candidate = draft.candidate
         scope = baseline.scope
@@ -271,13 +289,18 @@ class CandidateValidator:
             metadata = snapshots.describe(actor_id, scope.version_id)
             if not self.sandbox._authorized(actor_id, scope, metadata):
                 return CandidateOutcome("UNVERIFIED", ("RUN_PRECONDITION_FAILED",))
-            if pilot is not None and csharp is not None:
+            if sum(item is not None for item in (pilot, csharp, go)) > 1:
                 return CandidateOutcome("REJECTED", ("MULTIPLE_EXECUTION_PROFILES",))
             if csharp is not None and (
                 csharp.frozen.suite not in policy.expected_test_suites
                 or csharp.component not in route(metadata["manifest"]).components
             ):
                 return CandidateOutcome("REJECTED", ("CSHARP_COMPONENT_OR_SUITE_UNVERIFIED",))
+            if go is not None and (
+                go.frozen.suite not in policy.expected_test_suites
+                or go.component not in route(metadata["manifest"]).components
+            ):
+                return CandidateOutcome("REJECTED", ("GO_COMPONENT_OR_SUITE_UNVERIFIED",))
             if pilot and pilot.frozen.suite not in policy.expected_test_suites:
                 return CandidateOutcome("REJECTED", ("FROZEN_SUITE_OUTSIDE_POLICY",))
             with (
@@ -299,7 +322,7 @@ class CandidateValidator:
                 outputs = apply_candidate(derivative.path, before, draft, policy, limits)
                 return self._measure(
                     submitted, policy, candidate, before, outputs, v0.path, derivative.path,
-                    metadata, tuple(sorted(set(quality_paths))), pilot, csharp,
+                    metadata, tuple(sorted(set(quality_paths))), pilot, csharp or go,
                 )
         except InvalidCandidate as error:
             return CandidateOutcome("REJECTED", (str(error),))
@@ -310,7 +333,7 @@ class CandidateValidator:
 
     def _measure(
         self, submitted, policy, candidate, before, after, baseline_root, candidate_root,
-        metadata, quality_paths, pilot, csharp,
+        metadata, quality_paths, pilot, sealed,
     ) -> CandidateOutcome:
         manifest = manifest_bytes(after)
         subject = sha256(manifest).hexdigest()
@@ -323,8 +346,8 @@ class CandidateValidator:
             redaction="NO_SENSITIVE_CONTENT",
         )
         data = Measurements(artifacts=[artifact], payloads={artifact.id: manifest})
-        if csharp is not None:
-            regression = _run_csharp_regression(self.sandbox, csharp, before, after, identity, data)
+        if sealed is not None:
+            regression = _run_sealed_regression(self.sandbox, sealed, before, after, identity, data)
         else:
             regression = _run_regression(self.sandbox, pilot, before, after, identity, data)
         records = {record.id: record for record in submitted.records}

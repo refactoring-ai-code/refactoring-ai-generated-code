@@ -22,14 +22,17 @@ SEMGREP_RULES = {
     "genesis.javascript.dynamic-evaluation",
     "genesis.java.insecure-random",
     "genesis.csharp.insecure-random",
+    "genesis.go.tls-skip-verification",
 }
-SEMGREP_EXT = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java", ".cs"}
+SEMGREP_EXT = {
+    ".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".java", ".cs", ".go",
+}
 LOCKS = {
     "Cargo.lock": "crates.io",
     "package-lock.json": "npm",
     "requirements.txt": "PyPI",
     "uv.lock": "PyPI",
-    "go.sum": "Go",
+    "go.mod": "Go",
     "pom.xml": "Maven",
     "packages.lock.json": "NuGet",
 }
@@ -242,8 +245,11 @@ def scan_tool(
             env["OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY"] = str(advisory_cache)
             args = [
                 "scan", "source", "--offline", "--no-resolve", "--all-packages", "--format=json",
-                *[f"--lockfile={path}" for path in staged],
             ]
+            if any(Path(path).name == "go.mod" for path in paths):
+                # Only manifests are admitted here. Do not invoke Go source call analysis.
+                args.append("--no-call-analysis=go")
+            args.extend(f"--lockfile={path}" for path in staged)
         base = (tool, match[1], sha256(config).hexdigest(), paths, len(sources) - len(paths))
         code, raw = process([binary, *args], root, env)
         if tool == "gitleaks":

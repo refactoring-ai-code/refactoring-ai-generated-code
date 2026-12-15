@@ -34,6 +34,13 @@ from backend.language_adapters.csharp.sandbox import (
     observe_csharp,
     plan_csharp,
 )
+from backend.language_adapters.go.sandbox import (
+    GoEvidence,
+    GoUnavailable,
+    collect_go,
+    observe_go,
+    plan_go,
+)
 from backend.language_adapters.javascript.sandbox import (
     ComponentUnavailable,
     JstsEvidence,
@@ -123,6 +130,7 @@ class SandboxOutcome:
     python: PythonEvidence | None = None
     jsts: JstsEvidence | None = None
     csharp: CSharpEvidence | None = None
+    go: GoEvidence | None = None
 
 
 class SandboxWorker:
@@ -149,6 +157,7 @@ class SandboxWorker:
         python_component: Component | None = None,
         jsts_component: Component | None = None,
         csharp_component: Component | None = None,
+        go_component: Component | None = None,
     ) -> SandboxOutcome:
         manifest_hash = source_hash = command_hash = frozen_hash = None
         result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
@@ -157,6 +166,7 @@ class SandboxWorker:
         python_plan = None
         jsts_plan = None
         dotnet_plan = None
+        go_plan = None
         comparison_baseline = None
         try:
             if java_pilot:
@@ -177,8 +187,15 @@ class SandboxWorker:
                 or operation not in ("build", "test") or csharp_component.language != "CSHARP"
             ):
                 return _outcome(scope, operation_name, result)
+            if go_component is not None and (
+                argv or java_pilot or python_component is not None or jsts_component is not None
+                or csharp_component is not None or operation not in ("build", "test")
+                or go_component.language != "GO"
+            ):
+                return _outcome(scope, operation_name, result)
             supplied_component = any(component is not None for component in
-                                     (python_component, jsts_component, csharp_component))
+                                     (python_component, jsts_component, csharp_component,
+                                      go_component))
             if (
                 operation_name is None or (not supplied_component and not _valid_command(argv))
                 or (not java_pilot and operation == "characterize")
@@ -190,7 +207,8 @@ class SandboxWorker:
                 command_hash = canonical_sha256(list(argv))
             if not self.consent_version:
                 result = RuntimeResult("UNAVAILABLE", "SANDBOX_NOT_CONFIGURED")
-            elif (operation == "test" or csharp_component is not None) and frozen is None:
+            elif (operation == "test" or csharp_component is not None
+                  or go_component is not None) and frozen is None:
                 result = RuntimeResult("NOT_RUN", "FROZEN_TESTS_REQUIRED")
             else:
                 metadata = self.snapshots.describe(actor_id, scope.version_id)
@@ -259,6 +277,20 @@ class SandboxWorker:
                             protected = {
                                 path: sha256(raw).hexdigest() for path, raw in files.items()
                             }
+                        if go_component is not None:
+                            if (
+                                go_component not in route(metadata["manifest"]).components
+                                or json.loads(frozen.manifest).get("case_ids")
+                                != frozen.suite.case_ids
+                            ):
+                                raise SnapshotCorrupt("Go scope or suite differs from its seal.")
+                            go_plan = plan_go(go_component, files, frozen_files)
+                            argv = go_plan.command(operation)
+                            command_hash = canonical_sha256(list(argv))
+                            files = go_plan.files
+                            protected = {
+                                path: sha256(raw).hexdigest() for path, raw in files.items()
+                            }
                         frozen_hash = frozen.suite.sha256 if frozen is not None else None
                         if (
                             baseline_scope is not None and java_hashes is not None
@@ -276,6 +308,7 @@ class SandboxWorker:
                             collect_python_reports=collect_python,
                             collect_jsts_reports=jsts_plan is not None,
                             collect_csharp_reports=dotnet_plan is not None,
+                            collect_go_reports=go_plan is not None,
                         )
                         if collect_java:
                             result = self.runtime.execute(message, collect_java_reports=True)
@@ -285,6 +318,8 @@ class SandboxWorker:
                             result = self.runtime.execute(message, collect_jsts_reports=True)
                         elif dotnet_plan is not None:
                             result = self.runtime.execute(message, collect_csharp_reports=True)
+                        elif go_plan is not None:
+                            result = self.runtime.execute(message, collect_go_reports=True)
                         else:
                             result = self.runtime.execute(message)
                         if result.reason == "COMMAND_EXITED_NONZERO":
@@ -300,7 +335,7 @@ class SandboxWorker:
                             if java_pilot:
                                 after, _ = _pilot_inputs(after, operation, characterization)
                             frozen.verify(after)
-        except (ComponentUnavailable, CSharpUnavailable) as error:
+        except (ComponentUnavailable, CSharpUnavailable, GoUnavailable) as error:
             result = RuntimeResult("NOT_RUN", str(error))
         except (SnapshotCorrupt, OSError, KeyError, TypeError, ValueError, RecursionError):
             result = RuntimeResult("FAILED", "SOURCE_OR_FROZEN_INTEGRITY")
@@ -332,6 +367,12 @@ class SandboxWorker:
             behavior_status = dotnet_facts["test"]["outcome"]
             if dotnet_facts["reason"]:
                 result = replace(result, reason=dotnet_facts["reason"])
+        go_facts = None
+        if go_plan is not None and manifest_hash and suite:
+            go_facts = observe_go(result, go_plan, suite, operation)
+            behavior_status = go_facts["test"]["outcome"]
+            if go_facts["reason"]:
+                result = replace(result, reason=go_facts["reason"])
         outcome = _outcome(
             scope, operation_name, result, command_hash, manifest_hash, source_hash, frozen_hash,
             behavior_status=behavior_status,
@@ -357,6 +398,9 @@ class SandboxWorker:
             csharp = collect_csharp(outcome.evidence, dotnet_plan, suite, operation,
                                     command_hash, dotnet_facts)
             return replace(outcome, evidence=csharp.bundle, csharp=csharp)
+        if go_facts is not None and outcome.evidence is not None:
+            go = collect_go(outcome.evidence, go_plan, suite, operation, command_hash, go_facts)
+            return replace(outcome, evidence=go.bundle, go=go)
         return outcome
 
     def _authorized(self, actor_id: str, scope: Scope, metadata: dict) -> bool:
@@ -444,13 +488,15 @@ def _encode(
     argv: tuple[str, ...], files: dict[str, bytes], frozen: dict[str, str], *,
     collect_java_reports: bool = False, collect_python_reports: bool = False,
     collect_jsts_reports: bool = False, collect_csharp_reports: bool = False,
+    collect_go_reports: bool = False,
 ) -> bytes:
     data = json.dumps(
         {"argv": argv, "files": {path: base64.b64encode(content).decode("ascii")
                                  for path, content in files.items()}, "frozen": frozen,
          "java_reports": collect_java_reports, "python_reports": collect_python_reports,
          "jsts_reports": collect_jsts_reports,
-         **({"csharp_reports": True} if collect_csharp_reports else {})},
+         **({"csharp_reports": True} if collect_csharp_reports else {}),
+         **({"go_reports": True} if collect_go_reports else {})},
         ensure_ascii=False,
         separators=(",", ":"),
     ).encode("utf-8")
