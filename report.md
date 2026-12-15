@@ -48,7 +48,12 @@ writes new artifacts within the existing workspace filesystem limit. On the
 next local trial, build and vet passed and the frozen baseline measured two
 passes and 100% statement coverage (four of four statements). OSV-Scanner
 requires the supported go.mod input; the sandbox continues checking go.sum
-integrity separately.
+integrity separately. The [hosted F06 trial](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49613237882/job/152788243648)
+executed both Go candidates but could not verify the security comparison. The
+same offline advisory archives and pinned OSV-Scanner reproduced the failure
+locally when a Go executable was available to the scanner. The scanner now
+explicitly compares all packages from the admitted manifest with Go source
+call analysis disabled for this manifest-only scan.
 
 The static quality rule measures redundant boolean comparisons in type-checked Go
 production files. The F11 gate compares the selected finding on a sealed derivative.

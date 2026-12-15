@@ -245,8 +245,11 @@ def scan_tool(
             env["OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY"] = str(advisory_cache)
             args = [
                 "scan", "source", "--offline", "--no-resolve", "--all-packages", "--format=json",
-                *[f"--lockfile={path}" for path in staged],
             ]
+            if any(Path(path).name == "go.mod" for path in paths):
+                # Only manifests are admitted here. Do not invoke Go source call analysis.
+                args.append("--no-call-analysis=go")
+            args.extend(f"--lockfile={path}" for path in staged)
         base = (tool, match[1], sha256(config).hexdigest(), paths, len(sources) - len(paths))
         code, raw = process([binary, *args], root, env)
         if tool == "gitleaks":
