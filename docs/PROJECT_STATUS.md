@@ -4,11 +4,11 @@
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
-> İsmail Çevik (@ismail-cevik), rotation index 3, delivered [F14-CPP #42](F14-CPP.md) for verification. Acceptance is pending. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> Taha Uğur Toyran (@tahaugurtoyran), rotation index 4, owns [F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/34). [F14-CPP #42](F14-CPP.md) is accepted. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
 > **2026-12-15 — [F14-GO #41](F14-GO.md) accepted.** [Task PR #129](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/129) passed the final hosted PR and main checks.
 > **2026-12-14 — [F14-CS #40](F14-CS.md) accepted.** [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) passed the hosted PR and main checks for C# and the existing languages.
 > **2026-12-13 — [F14-JSTS #33](F14-JSTS.md) accepted.** [Task PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120) passed the hosted PR and main checks, including both real language fixtures and the failure/skip cases.
-> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV, F14-PY, F14-JSTS, F14-CS and F14-GO are accepted (29 of 34).
+> F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV, F14-PY, F14-JSTS, F14-CS, F14-GO and F14-CPP are accepted (30 of 34).
 > F06-SANDBOX / #16 was accepted after [PR #74](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/74) merged at `a45e638`. Its delivery recorded controlled isolation acceptance tests as NOT_RUN.
 > F06-TESTS / #17 is accepted after [PR #77](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/77) merged at `0e8ee75f2215e2bc7c6c17eda40736e02f7a69d5`. The Java sandbox acceptance job passed on the PR and main.
 > [F07A-SCAN / #18](F07A-SCAN.md) is accepted after [PR #84](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/84) merged at `eab4867ddb4392b1609aa4892120f066fb9bcd6b`.
@@ -814,3 +814,7 @@ The registry advances once from rotation 2 to 3 for İsmail Çevik (@ismail-cevi
 ## 2026-12-16 — F14-CPP task delivery
 
 The [Clang adapter](F14-CPP.md) adds verified-source compilation context, symbol and include analysis, and a sealed Linux CMake/CTest and LLVM coverage profile. Hosted verification and a separate acceptance PR are pending.
+
+## 2026-12-16 — F14-CPP acceptance and F14-MIX assignment
+
+[Task PR #132](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/132) merged at `23079e448bebfc9afa2935a7b84053b0b374d36f`. The pinned [delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/23079e448bebfc9afa2935a7b84053b0b374d36f/report.md) and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/23079e448bebfc9afa2935a7b84053b0b374d36f/docs/F14-CPP.md) accompany [PR Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49659808159/job/152955011849) and [main Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49662618129/job/152965051810). Those runs passed 87 and 87 tests respectively with zero skips. GitHub recorded zero submitted reviews at the task merge. The registry advances once from 3 to 4 for Taha Uğur Toyran and [F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/34).
