@@ -1306,7 +1306,8 @@
       "allowed_paths": [
         "frontend/",
         "tests/",
-        "docs/"
+        "docs/",
+        "backend/api/issue_analysis.py"
       ],
       "required_checks": [
         "governance-tests",
