@@ -10,7 +10,7 @@ This is the intended architecture, not a list of delivered capabilities. Sources
 | Language Router and adapters | Language adapters | Per-component language capabilities, symbols, source locations, uncertainty |
 | Quality and deterministic security tools | Quality/SAST workers | Normalized findings with real evidence and stable rule/tool versions |
 | Mandatory first-delivery Qwen3-Coder 30B-A3B local review | Isolated Local AI service | Evidence-labelled review, bounded inference, explicit fallback |
-| Context builder, conflict DAG, providers | Context/patch orchestration | Bounded masked context, isolated patch attempts, conservative scheduling |
+| Context builder, conflict DAG, providers | Context/patch orchestration | Bounded masked context, method-scoped isolated patch attempts ([ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md)), conservative scheduling |
 | Sandbox, candidate and final validation | Validation workers | Frozen tests, regression/security results, independent behavior/quality outcomes |
 | React/TypeScript/Monaco and reporting | User interface and reporting service | Two approvals, diff, evidence-linked measurements/history |
 
@@ -20,7 +20,7 @@ flowchart TD
   B --> C[Baseline tests and deterministic security]
   C --> D[Approval 1: eligible issue selection]
   D --> E[Context and conflict DAG]
-  E --> F[Isolated provider patch attempts]
+  E --> F[Method-scoped provider patch attempts]
   F --> G[Candidate validation]
   G --> H[Approval 2: accepted patch selection]
   H --> I[Combine on fresh V0 and revalidate]
@@ -38,9 +38,13 @@ P0 first delivery includes Java 21/Maven/JavaParser/PMD/CPD, Python AST/LibCST a
 
 Real local Qwen3-Coder 30B-A3B security review is **mandatory P0** ([ADR 0007](DECISIONS/0007-local-llm-and-approval-authority.md)). Only this AST/SAST-paired review model runs locally; refactoring/patch LLMs run with authorized cloud providers on masked, bounded context packages. Its exact model revision, quantization, runtime, memory and latency must be measured in #19 on the target hardware (NVIDIA DGX Spark or ASUS Ascent GX10, GB10 with 128 GB; fallback: a 16 GB GPU served by llama.cpp). ARM64 compatibility of the language toolchains must be verified before purchase. M3 does not supply CUDA. Hardware and cloud API budget are requested but not yet approved; a missing GPU remains a release blocker, not a reason to drop scope.
 
-## Local review input and dispatch (planned #20, 2026-12-02)
+## Local review input and dispatch (#20, accepted 2026-12-05)
 
-See the [local AI context packaging contract](LOCAL_AI_CONTEXT_PACKAGING.md) for semantic AST/SAST units, source and dependency evidence, model-tokenizer budgets, independent messages and one-slot local queue. The [resource evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) verifies the fallback hardware and Groq access at resource level; the default server is 8192 tokens and a separate 16384 profile was measured. This design refines the existing local review path, not the cloud patch scheduler or a new pipeline. It is not implemented yet.
+See the [local AI context packaging contract](LOCAL_AI_CONTEXT_PACKAGING.md) for semantic AST/SAST units, source and dependency evidence, model-tokenizer budgets, independent messages and one-slot local queue. The [resource evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md) verifies the fallback hardware and Groq access at resource level; the default server is 8192 tokens and a separate 16384 profile was measured. This design refines the existing local review path, not the cloud patch scheduler or a new pipeline. [F07B-LOCAL #20](F07B-LOCAL.md) implemented it and was accepted on 2026-12-05.
+
+## Method-scoped patch generation (ADR 0008, 2026-12-20)
+
+[ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md) sets the unit of a patch job to one method, function or constructor, taken from the CIR symbol and its V0 range. All selected findings inside one unit form one job. The provider receives the bounded context and that unit only, and returns only its complete replacement. The backend builds the diff, and the existing FR-031/FR-033 checks apply. Any change outside the unit range or to its signature is rejected and counts as an attempt. File-level findings use an exact deterministic fix when the tool supplies one, otherwise the smallest bounded hunk. A whole-file rewrite request is never sent, and a missing range is `CONTEXT_REQUIRED`. Each unit is validated on its own. A failed unit stays at V0 while the others continue. The DAG, the six-job limit, the retry budget, both approval gates and the combined validation are unchanged. F15-P0 #35 implements this rule and connects the existing Gate 1 → patch → validation → Gate 2 stages in the product runtime.
 
 ## Development governance boundary (approved 2026-10-26)
 
