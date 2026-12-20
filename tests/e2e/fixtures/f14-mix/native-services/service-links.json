@@ -1,0 +1,15 @@
+{
+  "observations": [
+    {
+      "from": "dotnet",
+      "to": "go",
+      "boundary": "HTTP response schema"
+    },
+    {
+      "from": "go",
+      "to": "cpp",
+      "boundary": "native ABI"
+    }
+  ],
+  "resolution": "UNRESOLVED"
+}

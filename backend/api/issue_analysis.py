@@ -12,7 +12,15 @@ from sqlalchemy.exc import SQLAlchemyError
 from backend.analyzers.security.snapshot import snapshot_scope
 from backend.api.issue_selection import PILOT_SUITE_SHA256, IssueSelections
 from backend.app.config import Settings
-from backend.core.schemas.models import ContractBundle, Evidence, Finding, Metric, TestSuite
+from backend.core.schemas.models import (
+    ContractBundle,
+    DependencyEdge,
+    Evidence,
+    Finding,
+    LanguageAdapterCapabilities,
+    Metric,
+    TestSuite,
+)
 from backend.core.schemas.validation import check, validate_bundle
 from backend.core.workflow import Mutation, State, Workflow
 from backend.language_adapters.analysis import SnapshotIntegrityError, analyze_version
@@ -50,24 +58,31 @@ def _gate_bundle(
         and record.name in {"pmd_finding_count", "cpd_duplicate_line_count"}
         and record.phase == "BASELINE"
     ]
-    evidence_ids = {identifier for record in [*findings, *metrics]
-                    for identifier in record.evidence_ids}
-    evidence = [
-        record
-        for record in quality.records
-        if isinstance(record, Evidence)
-        and (record.id in evidence_ids or record.tool.tool_id in {"pmd", "cpd"})
-    ]
-    location_ids = {
-        identifier for record in [*findings, *evidence] for identifier in record.location_ids
-    }
-    artifact_ids = {record.artifact_id for record in evidence}
-    records = [
-        *findings,
-        *metrics,
-        *evidence,
-        *(record for record in quality.records if record.id in location_ids),
-    ]
+    included = {record.id for record in [*findings, *metrics]}
+    included.update(
+        record.id for record in quality.records
+        if isinstance(record, LanguageAdapterCapabilities)
+        or isinstance(record, DependencyEdge) and record.resolution == "UNRESOLVED"
+        or isinstance(record, Evidence) and record.tool.tool_id in {"pmd", "cpd"}
+    )
+    by_id = {record.id: record for record in quality.records}
+    pending = list(included)
+    while pending:
+        record = by_id[pending.pop()]
+        references = {
+            identifier
+            for field in ("evidence_ids", "location_ids", "symbol_ids", "capability_ids")
+            for identifier in getattr(record, field, ())
+        }
+        references.update(
+            identifier
+            for field in ("location_id", "symbol_id", "from_symbol_id", "to_symbol_id")
+            if (identifier := getattr(record, field, None)) is not None
+        )
+        pending.extend(references - included)
+        included.update(references)
+    records = [record for record in quality.records if record.id in included]
+    artifact_ids = {record.artifact_id for record in records if isinstance(record, Evidence)}
     artifacts = [artifact for artifact in quality.artifacts if artifact.id in artifact_ids]
     baseline_bundle = baseline.evidence
     if baseline_bundle is not None:

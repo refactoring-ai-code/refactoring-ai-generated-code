@@ -5,6 +5,7 @@
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
 > Taha Uğur Toyran (@tahaugurtoyran), rotation index 4, owns [F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/34). [F14-CPP #42](F14-CPP.md) is accepted. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> [F14-MIX delivery](F14-MIX.md) awaits separate acceptance.
 > **2026-12-20 — governance update, no rotation turn.** [ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md) makes patch generation method-scoped. It also widens the not-started F15-P0 #35 to implement this rule and connect the existing Gate 1 → patch → validation → Gate 2 stages in the product runtime, because only tests call the patch path today. F15-EXPERIMENT #36 reports per-unit outcomes. The rotation, F14-MIX #34 and the 34-task / 69-edge graph are unchanged.
 > **2026-12-15 — [F14-GO #41](F14-GO.md) accepted.** [Task PR #129](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/129) passed the final hosted PR and main checks.
 > **2026-12-14 — [F14-CS #40](F14-CS.md) accepted.** [Task PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) passed the hosted PR and main checks for C# and the existing languages.
@@ -819,3 +820,7 @@ The [Clang adapter](F14-CPP.md) adds verified-source compilation context, symbol
 ## 2026-12-16 — F14-CPP acceptance and F14-MIX assignment
 
 [Task PR #132](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/132) merged at `23079e448bebfc9afa2935a7b84053b0b374d36f`. The pinned [delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/23079e448bebfc9afa2935a7b84053b0b374d36f/report.md) and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/23079e448bebfc9afa2935a7b84053b0b374d36f/docs/F14-CPP.md) accompany [PR Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49659808159/job/152955011849) and [main Linux acceptance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49662618129/job/152965051810). Those runs passed 87 and 87 tests respectively with zero skips. GitHub recorded zero submitted reviews at the task merge. The registry advances once from 3 to 4 for Taha Uğur Toyran and [F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/34).
+
+## 2026-12-20 — F14-MIX task delivery
+
+[F14-MIX](F14-MIX.md) connects validated component capabilities to the Issue Explorer and adds the mixed-snapshot F06 matrix. Hosted verification and separate acceptance apply.
