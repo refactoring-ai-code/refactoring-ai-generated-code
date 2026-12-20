@@ -1,3 +1,4 @@
+import { ComponentStatus } from "./ComponentStatus";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { History } from "./History";
 import { LiveWorkspaceForm } from "./LiveWorkspaceForm";
@@ -285,6 +286,7 @@ export function App({
           </section>
         ) : (
           <>
+            <ComponentStatus bundle={workspace.bundle} />
             <div className="explorer-layout">
               <aside className="filters" aria-label="Finding categories">
                 <p className="panel-eyebrow">FINDINGS</p>

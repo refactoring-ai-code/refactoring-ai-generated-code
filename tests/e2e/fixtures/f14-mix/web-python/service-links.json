@@ -1,0 +1,10 @@
+{
+  "observations": [
+    {
+      "from": "ui",
+      "to": "service",
+      "boundary": "GET /api/score response schema"
+    }
+  ],
+  "resolution": "UNRESOLVED"
+}

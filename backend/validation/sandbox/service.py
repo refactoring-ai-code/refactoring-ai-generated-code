@@ -18,6 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from backend.core.schemas.models import (
     Artifact,
+    Capability,
     Confidence,
     ContractBundle,
     Evidence,
@@ -70,7 +71,7 @@ from backend.language_adapters.python.sandbox import (
 from backend.language_adapters.python.sandbox import (
     observe_tests as observe_python_tests,
 )
-from backend.language_adapters.router import Component, route
+from backend.language_adapters.router import UNKNOWN_LANGUAGE, Component, route
 from backend.storage.input_validation import MAX_ENTRIES, MAX_TOTAL_BYTES, relative_path
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
 from backend.storage.state_schema import runs
@@ -167,11 +168,14 @@ class SandboxWorker:
         csharp_component: Component | None = None,
         go_component: Component | None = None,
         cpp_component: Component | None = None,
+        java_component: Component | None = None,
     ) -> SandboxOutcome:
         manifest_hash = source_hash = command_hash = frozen_hash = None
         result = RuntimeResult("NOT_RUN", "RUN_PRECONDITION_FAILED")
         operation_name = operation if operation in ("build", "test", "characterize") else None
         java_hashes = None
+        java_paths = None
+        component_source_hash = None
         python_plan = None
         jsts_plan = None
         dotnet_plan = None
@@ -179,6 +183,11 @@ class SandboxWorker:
         cpp_plan = None
         comparison_baseline = None
         try:
+            if java_component is not None and (
+                not java_pilot or java_component.language != "JAVA"
+                or operation not in ("characterize", "test") or baseline_scope is not None
+            ):
+                return _outcome(scope, operation_name, result)
             if java_pilot:
                 if argv or (operation == "characterize" and frozen is not None):
                     return _outcome(scope, operation_name, result)
@@ -235,6 +244,13 @@ class SandboxWorker:
                         manifest_hash = work.baseline_sha256
                         entries = metadata["manifest"]["files"]
                         files, source_hash = _verified_workspace(work.path, entries)
+                        if java_component is not None:
+                            java_paths = _java_component_paths(java_component, metadata["manifest"])
+                            files = {path: files[path] for path in java_paths}
+                            component_source_hash = canonical_sha256([
+                                {"path": path, "sha256": sha256(files[path]).hexdigest()}
+                                for path in sorted(files)
+                            ])
                         if java_pilot:
                             files, java_hashes = _pilot_inputs(files, operation, characterization)
                         frozen_files = frozen.verify(files) if frozen is not None else {}
@@ -250,6 +266,17 @@ class SandboxWorker:
                             python_plan = _python_plan(
                                 python_component, metadata, files, frozen_files,
                             )
+                            routed = route(metadata["manifest"])
+                            files = {
+                                item.path: files[item.path] for item in routed.files
+                                if item.component_id == python_component.component_id
+                                or (item.component_root == python_component.root
+                                    and item.status == UNKNOWN_LANGUAGE)
+                            }
+                            component_source_hash = canonical_sha256([
+                                {"path": path, "sha256": sha256(files[path]).hexdigest()}
+                                for path in sorted(files)
+                            ])
                             argv = python_plan.command()
                             if not _valid_command(argv):
                                 return _outcome(scope, operation_name, RuntimeResult(
@@ -365,6 +392,8 @@ class SandboxWorker:
                         if after_hash != source_hash:
                             raise SnapshotCorrupt("The derivative source changed.")
                         if frozen is not None:
+                            if java_paths is not None:
+                                after = {path: after[path] for path in java_paths}
                             if java_pilot:
                                 after, _ = _pilot_inputs(after, operation, characterization)
                             frozen.verify(after)
@@ -413,7 +442,8 @@ class SandboxWorker:
             if cpp_facts["reason"]:
                 result = replace(result, reason=cpp_facts["reason"])
         outcome = _outcome(
-            scope, operation_name, result, command_hash, manifest_hash, source_hash, frozen_hash,
+            scope, operation_name, result, command_hash, manifest_hash,
+            (component_source_hash or source_hash) if manifest_hash else None, frozen_hash,
             behavior_status=behavior_status,
         )
         if tests is not None and outcome.evidence is not None:
@@ -422,6 +452,15 @@ class SandboxWorker:
                 baseline=java_hashes[SOURCE] == SOURCE_SHA256,
                 comparison_baseline=comparison_baseline,
             )
+            if java_component is not None:
+                records = [
+                    record.model_copy(update={"component_id": java_component.component_id})
+                    if isinstance(record, Capability) else record
+                    for record in java.bundle.records
+                ]
+                java = replace(java, bundle=validate_bundle(
+                    java.bundle.model_copy(update={"records": records}),
+                ))
             return replace(outcome, evidence=java.bundle, java=java)
         if python_plan is not None and outcome.evidence is not None and suite and command_hash:
             python = collect_test_evidence(
@@ -466,6 +505,22 @@ class SandboxWorker:
                     runs.c.source_revision == scope.source_revision,
                 )
             ) == scope.run_id
+
+
+def _java_component_paths(component: Component, manifest: dict) -> set[str]:
+    if component not in route(manifest).components:
+        raise SnapshotCorrupt("Java component does not match the verified manifest.")
+    paths = set(component.paths)
+    if UPLOADED_SOURCE in paths and SOURCE not in paths:
+        descriptor = UPLOADED_POM
+    elif SOURCE in paths and UPLOADED_SOURCE not in paths:
+        descriptor = POM
+    else:
+        raise SnapshotCorrupt("The Java component does not identify one sealed pilot source.")
+    if {POM, UPLOADED_POM} <= {entry["path"] for entry in manifest["files"]}:
+        raise SnapshotCorrupt("Ambiguous Java pilot descriptors.")
+    # The original pilot validator still requires the exact source, POM and fixed test.
+    return paths | {descriptor, FIXED_TEST}
 
 
 def _pilot_inputs(files, operation, characterization):

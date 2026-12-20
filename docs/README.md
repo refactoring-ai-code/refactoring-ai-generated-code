@@ -28,6 +28,7 @@
 - [F14-CS C# and Roslyn evidence](F14-CS.md)
 - [F14-GO Go adapter evidence](F14-GO.md)
 - [F14-CPP Clang adapter evidence](F14-CPP.md)
+- [F14-MIX component evidence](F14-MIX.md)
 - [F07B-PILOT local model compatibility evidence](F07B-PILOT.md)
 - [F07B-LOCAL bounded local security review](F07B-LOCAL.md)
 - [Local AI/Groq resource readiness](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)
