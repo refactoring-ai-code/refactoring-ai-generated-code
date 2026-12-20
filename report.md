@@ -20,15 +20,18 @@ recorded 87 tests with zero skips.
 | Seven adapters | The backend suite routes one mixed manifest and runs its analyzer through the registered adapters. It checks the actual Java, Python and JS/TS parser evidence and retains the C++ context limitation. The F06 matrix exercises all seven sandbox profiles. |
 | Separate toolchains, tests and coverage | The F06 matrix asserts matching component IDs and suite identities, actual tool versions, passing outcomes, zero skips, and distinct test and coverage evidence. |
 | Honest React/TS + Python and native boundaries | The React HTTP reference and native HTTP/ABI observations remain unresolved. The Explorer retains explicit unavailable states and dependency uncertainty. |
-| Guarded behavior claims | Java component receipts cover only the selected sealed files. The Explorer links metrics through component evidence and reports the limits of cross-component behavior. |
+| Guarded behavior claims | Java and Python receipts cover only the selected component files. The Explorer links metrics through component evidence and reports the limits of cross-component behavior. |
 
 ## Local verification and hosted checks
 
 On Windows, the frontend check passed the contract fixture check, 71 tests and
 the production build. The local Node version was 24.22.0; hosted CI pins 24.22.2.
 Ruff, documentation and repository hygiene checks passed. With Python 3.13.17,
-the focused backend command passed 3 tests and deselected 8 hosted cases.
-The complete local adapter run stopped at missing pinned PMD setup. The governance
+the focused backend command passed 4 tests and deselected 8 hosted cases.
+After installing verified Java, Maven and PMD, the full Windows adapter command
+reported 154 passed, seven failures and two setup errors in scanner, Roslyn,
+Go and symbolic-link cases. The hosted backend check supplies those tools.
+The governance
 suite requires Linux for two symbolic-link cases that encounter WinError 1314
 on this Windows host. Full F06 requires the hosted Linux image. GitHub checks
 on the task PR and its main merge provide the final test and integrity evidence.

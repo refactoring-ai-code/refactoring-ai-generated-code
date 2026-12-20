@@ -133,6 +133,25 @@ def test_java_sends_only_sealed_component_and_keeps_unavailable_explicit(mixed_s
     assert result.result.reason == "SOURCE_OR_FROZEN_INTEGRITY"
 
 
+def test_python_receives_only_the_routed_component(mixed_snapshot):
+    _, _, raw, components = mixed_snapshot
+    path, names = known_suite("service")
+    runtime = UnavailableRuntime()
+    result = run(
+        mixed_snapshot, runtime, frozen=seal(raw, path, names),
+        python_component=components["service"],
+    )
+    expected = {
+        "service/pyproject.toml", "service/score.py", "service/tests/test_score.py",
+    }
+    assert runtime.files == expected
+    receipt = json.loads(result.receipt)
+    assert receipt["source_sha256"] == canonical_sha256([
+        {"path": item, "sha256": sha256(raw[item]).hexdigest()} for item in sorted(expected)
+    ])
+    assert receipt["behavior_status"] == "UNVERIFIED"
+
+
 def test_react_and_native_boundaries_stay_unresolved(mixed_snapshot):
     _, _, raw, components = mixed_snapshot
     assert components["ui"].language == "TYPESCRIPT"

@@ -71,7 +71,7 @@ from backend.language_adapters.python.sandbox import (
 from backend.language_adapters.python.sandbox import (
     observe_tests as observe_python_tests,
 )
-from backend.language_adapters.router import Component, route
+from backend.language_adapters.router import UNKNOWN_LANGUAGE, Component, route
 from backend.storage.input_validation import MAX_ENTRIES, MAX_TOTAL_BYTES, relative_path
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable, SourceSnapshots
 from backend.storage.state_schema import runs
@@ -175,7 +175,7 @@ class SandboxWorker:
         operation_name = operation if operation in ("build", "test", "characterize") else None
         java_hashes = None
         java_paths = None
-        java_source_hash = None
+        component_source_hash = None
         python_plan = None
         jsts_plan = None
         dotnet_plan = None
@@ -247,7 +247,7 @@ class SandboxWorker:
                         if java_component is not None:
                             java_paths = _java_component_paths(java_component, metadata["manifest"])
                             files = {path: files[path] for path in java_paths}
-                            java_source_hash = canonical_sha256([
+                            component_source_hash = canonical_sha256([
                                 {"path": path, "sha256": sha256(files[path]).hexdigest()}
                                 for path in sorted(files)
                             ])
@@ -266,6 +266,17 @@ class SandboxWorker:
                             python_plan = _python_plan(
                                 python_component, metadata, files, frozen_files,
                             )
+                            routed = route(metadata["manifest"])
+                            files = {
+                                item.path: files[item.path] for item in routed.files
+                                if item.component_id == python_component.component_id
+                                or (item.component_root == python_component.root
+                                    and item.status == UNKNOWN_LANGUAGE)
+                            }
+                            component_source_hash = canonical_sha256([
+                                {"path": path, "sha256": sha256(files[path]).hexdigest()}
+                                for path in sorted(files)
+                            ])
                             argv = python_plan.command()
                             if not _valid_command(argv):
                                 return _outcome(scope, operation_name, RuntimeResult(
@@ -432,7 +443,7 @@ class SandboxWorker:
                 result = replace(result, reason=cpp_facts["reason"])
         outcome = _outcome(
             scope, operation_name, result, command_hash, manifest_hash,
-            (java_source_hash or source_hash) if manifest_hash else None, frozen_hash,
+            (component_source_hash or source_hash) if manifest_hash else None, frozen_hash,
             behavior_status=behavior_status,
         )
         if tests is not None and outcome.evidence is not None:

@@ -12,7 +12,9 @@ references. The Java sandbox can characterize or test the selected pilot compone
 inside a larger verified snapshot. The exact pilot project, source and test seals
 still apply. The worker verifies the whole snapshot before and after the run and
 binds the execution receipt to the selected files. This component-scoped receipt
-cannot serve as a full mixed-snapshot approval at Gate 1.
+cannot serve as a full mixed-snapshot approval at Gate 1. Python's worker also
+sends only its routed sources and same-component resources to the sandbox. Its
+coverage and execution receipt refer to that component's files.
 
 The React view references a Python service over HTTP. The fixtures also document
 an unresolved HTTP schema between .NET and Go and an unresolved native ABI
