@@ -1301,7 +1301,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 34,
       "allowed_paths": [
         "frontend/",
@@ -1359,7 +1359,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 35,
       "allowed_paths": [
         "tests/",
@@ -1707,16 +1707,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "tahaugurtoyran",
-    "active_task_plan_id": "F14-MIX",
-    "last_confirmed_task_id": "F14-CPP",
-    "last_confirmed_commit": "23079e448bebfc9afa2935a7b84053b0b374d36f",
-    "rotation_index": 4,
+    "active_owner": "cakarburkayy",
+    "active_task_plan_id": "F15-P0",
+    "last_confirmed_task_id": "F14-MIX",
+    "last_confirmed_commit": "d4b1f3ae6d6390599843e7a40d89a135c5850427",
+    "rotation_index": 0,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "cakarburkayy",
-    "last_accepted_handoff_key": "F14-CPP:a1f772032174a9a427c539bd8c6e6e591c7a5098",
+    "next_owner_if_accepted": "caferkilinc",
+    "last_accepted_handoff_key": "F14-MIX:8e0639dced840ea393f762dd47e64a6e0e2d6e41",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-16 — F14-CPP #42 PR #132 passed final PR and main checks. Linux F06 passed 87 PR and 87 main tests with zero skips. Both frozen C++ candidate decisions, measured coverage, and deterministic security were verified. Independent review was requested from @tahaugurtoyran. GitHub recorded zero submitted reviews at the task merge. Rotation advances once from 3 to 4 for tahaugurtoyran and F14-MIX #34."
+    "note": "2026-12-20 — F14-MIX #34 PR #137 passed final hosted PR and main checks. PR and main F06 each passed 97 tests with zero skips, including all seven real mixed component profiles. Main backend passed 163 adapter tests after one retry for Maven Central HTTP 429. Independent review was requested from @ismail-cevik. GitHub recorded zero submitted reviews at task merge. Rotation advances once from 4 to 0 for cakarburkayy and F15-P0 #35."
   },
   "assignment_migration": {
     "status": "PARTIAL",
