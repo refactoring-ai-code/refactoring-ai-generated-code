@@ -10,6 +10,8 @@ Owner decision (2026-10-27): 31 existing technical issues and 54 original depend
 
 **2026-12-02 resource update:** #19 and #25 resource-only blockers have been resolved ([evidence](DECISIONS/LOCAL_AI_RESOURCE_READINESS_2026-12-02.md)); formal task acceptance and all prerequisite checks remain mandatory. [Local context packaging](LOCAL_AI_CONTEXT_PACKAGING.md) specifies implementation for #20. No change to the current #23 assignment or task graph.
 
+**2026-12-20 decision update:** [ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md) makes patch generation method-scoped. It also widens the not-started F15-P0 #35 to implement this rule and connect the existing Gate 1 → patch → validation → Gate 2 stages in the product runtime, because only tests call the patch path today. F15-EXPERIMENT #36 reports per-unit outcomes. The rotation, F14-MIX #34 and the 34-task / 69-edge graph are unchanged.
+
 ## Authority and ordering
 
 Technical source: owner-supplied Master Architecture v2.0 and Step-by-Step Development Guide v2.0, [Turkish SRS](SRS.md), [English SRS](SRS_EN.md). Execution source: the [GitHub development workflow (protocol v3)](governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md); the earlier Genesis v2.0/v2.1 protocols are historical. The 31 original tasks/54 native edges remain intact; the 34-task/69-edge live graph was independently verified. Historical date windows are nonbinding estimates, not proof of future feasibility.
@@ -63,7 +65,7 @@ Only ONE active implementation developer at a time: Burkay → Cafer → Alperen
 | F14-PY | #32 | P0 | [Python AST, quality and isolated tests](F14-PY.md) | F13-BASIC, F04-JAVA | VERIFIED_COMPLETE via [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117) |
 | F14-JSTS | #33 | P0 | [JavaScript and TypeScript analysis and isolated tests](F14-JSTS.md) | F13-BASIC, F04-JAVA | VERIFIED_COMPLETE via [PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120) |
 | F14-MIX | #34 | P0 | Validate mixed-language capability integration | F14-PY, F14-JSTS, F14-CS, F14-GO, F14-CPP | ASSIGNED (Taha Uğur Toyran) |
-| F15-P0 | #35 | P0 | Run P0 end-to-end acceptance and regression matrix | F13-BASIC, F13-ADV, F07B-LOCAL, F14-MIX | NOT STARTED |
+| F15-P0 | #35 | P0 | Run P0 end-to-end acceptance and regression matrix (scope widened by [ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md)) | F13-BASIC, F13-ADV, F07B-LOCAL, F14-MIX | NOT STARTED |
 | F15-EXPERIMENT | #36 | P0 | Evaluate refactoring tasks and sequential versus parallel execution | F15-P0, F00-PLAN | NOT STARTED |
 | F15-HANDIN | #37 | P0 | Package reproducible release and academic delivery | F15-P0, F15-EXPERIMENT | NOT STARTED |
 | F14-CS | #40 | P0 | [C# / Roslyn analysis, isolated .NET tests and candidate validation](F14-CS.md) | F02-CONTRACT, F06-SANDBOX, F11-VALIDATE | VERIFIED_COMPLETE via [PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) |

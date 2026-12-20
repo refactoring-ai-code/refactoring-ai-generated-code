@@ -1341,8 +1341,8 @@
         "F14-MIX"
       ],
       "module": "qa",
-      "objective": "Run release-blocking, real seven-language E2E with both approval gates, Qwen3-Coder, comprehensive reporting and negative-path checks.",
-      "deliverable": "tests/e2e/, versioned run evidence and release-candidate record.",
+      "objective": "Implement method-scoped patch generation (ADR 0008) and connect the existing Gate 1, patch, candidate validation, Gate 2 and final stages in the product API and worker, then run release-blocking, real seven-language E2E with both approval gates, Qwen3-Coder, comprehensive reporting and negative-path checks.",
+      "deliverable": "Product API/worker path from Gate 1 to final ZIP with method-scoped patch jobs, tests/e2e/, versioned run evidence and release-candidate record.",
       "acceptance": [
         "Real upload-to-ZIP with two product approvals",
         "Broken baseline/no tests/provider failure/conflict scenarios",
@@ -1350,7 +1350,10 @@
         "No model mock counted as real patch; all required checks evidenced",
         "Each of seven required languages has a real positive candidate-patch acceptance and failing regression example",
         "Real Qwen3-Coder 30B-A3B security review, scanners and masking verified; no mock counts as model integration",
-        "Consistent final ZIP, HTML/PDF/history and mixed-language evidence for all supported components"
+        "Consistent final ZIP, HTML/PDF/history and mixed-language evidence for all supported components",
+        "A product API and worker, not only tests, start patch jobs after Gate 1 and reach Gate 2 and the final ZIP",
+        "Method-scoped patches per ADR 0008: one unit per job; changes outside the unit range or to its signature are rejected; no whole-file rewrite request; a missing unit range yields CONTEXT_REQUIRED",
+        "Per-unit outcomes (solved, rejected, kept at V0, still open) are reported with denominators; a failed unit does not block other units"
       ],
       "kind": "code",
       "priority": "P0",
@@ -1358,7 +1361,14 @@
       "issue_number": 35,
       "allowed_paths": [
         "tests/",
-        "docs/"
+        "docs/",
+        "backend/refactoring/",
+        "backend/workers/",
+        "backend/api/",
+        "backend/app/main.py",
+        "backend/validation/candidates/",
+        "backend/storage/migrations/",
+        "frontend/"
       ],
       "required_checks": [
         "governance-tests",
@@ -1396,7 +1406,8 @@
         "Frozen task set and inclusion rules",
         "Failure denominators retained; >=50% target not claimed as achieved without data",
         "Same context/tests/tool settings; runtime/cost limitations explicit",
-        "P1 model/language results reported separately without blocking Java evidence"
+        "P1 model/language results reported separately without blocking Java evidence",
+        "Per-unit outcomes of method-scoped patches (ADR 0008) are reported; whole-file versus method-scoped is a labeled extra condition only if resources allow"
       ],
       "kind": "research",
       "priority": "P0",
