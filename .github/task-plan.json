@@ -1307,7 +1307,8 @@
         "frontend/",
         "tests/",
         "docs/",
-        "backend/api/issue_analysis.py"
+        "backend/api/issue_analysis.py",
+        "backend/validation/sandbox/service.py"
       ],
       "required_checks": [
         "governance-tests",
