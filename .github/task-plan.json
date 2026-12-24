@@ -1368,6 +1368,8 @@
         "backend/workers/",
         "backend/api/",
         "backend/app/main.py",
+        "backend/analyzers/security/",
+        ".github/workflows/f06-tests-acceptance.yml",
         "backend/language_adapters/python/sandbox.py",
         "backend/language_adapters/python/symbols.py",
         "backend/language_adapters/python/quality.py",
