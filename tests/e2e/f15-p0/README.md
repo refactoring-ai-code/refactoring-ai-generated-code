@@ -52,4 +52,29 @@ python tests/e2e/f15-p0/local_review.py review SECOND_PACKET --standalone --limi
 All three deterministic scanners completed and the masking assertion passed
 for both inputs. The CONFIGURATION label on this simple arithmetic example
 has no independent confirmation. These trials provide separate evidence of
-local review and rejection handling. Product-integrated review remains open.
+local review and rejection handling. See the subsequent product trial below.
+
+
+## Uploaded Python V0 at 7274d3e
+
+[Sanitized receipts](qwen-upload.json) cover four real calls against the
+same synthetic Python upload. Each run verified all three scanner results
+and checked that the line 2 canary was masked before model transport.
+The first call used review_version directly before worker extraction.
+The worker then rejected two one-finding responses for fabricated
+references. With the default three-finding limit it completed in 31.2 s.
+The entire default test passed in 67.83 s including rejection of a wrong
+path, both approvals, synthetic cloud replies, ZIP and report assertions.
+Neither model label has independent confirmation. This sample establishes
+integration and failure handling, with no claim of general model accuracy.
+
+The test used WSL for Docker and scanners. A temporary stdio relay passed
+only the six local runtime operations to the Windows Python Runtime on
+loopback port 18085. No remote model was involved. With the pinned runtime
+on the same host as the tests, use the F06 environment and run directly.
+
+~~~sh
+GENESIS_F15_LOCAL_PORT=18085 python -m pytest -c backend/pyproject.toml --rootdir . tests/validation/f15_live_local.py -s -q
+~~~
+
+Set GENESIS_F15_FINDINGS=1 to repeat the single-finding profile.

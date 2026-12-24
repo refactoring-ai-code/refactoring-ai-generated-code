@@ -1,0 +1,178 @@
+[
+  {
+    "source_sha256": "97dab30fda20f3c1f6aba340facf1b53fb9dbefed10725c67dbd60fa0b3d0e96",
+    "scanners": [
+      {
+        "tool": "gitleaks",
+        "version": "8.30.1",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "semgrep",
+        "version": "1.187.0",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "osv-scanner",
+        "version": "2.7.1",
+        "status": "COMPLETED",
+        "findings": 0
+      }
+    ],
+    "mask_verified": true,
+    "status": "COMPLETED",
+    "reason": null,
+    "profile": {
+      "context": 16384,
+      "build": "b12774-171527522"
+    },
+    "units": [
+      {
+        "unit_id": "unit:f2423c8e4173a192d1f21c074d67338d99a17723d3b74139899b23420cb487c5",
+        "reason": null,
+        "input_tokens": 596,
+        "output_tokens": 254,
+        "seconds": 29.940116450998175,
+        "missing_context": []
+      }
+    ],
+    "categories": [
+      "CONFIGURATION"
+    ],
+    "limit": 1,
+    "entry": "review_version"
+  },
+  {
+    "source_sha256": "97dab30fda20f3c1f6aba340facf1b53fb9dbefed10725c67dbd60fa0b3d0e96",
+    "scanners": [
+      {
+        "tool": "gitleaks",
+        "version": "8.30.1",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "semgrep",
+        "version": "1.187.0",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "osv-scanner",
+        "version": "2.7.1",
+        "status": "COMPLETED",
+        "findings": 0
+      }
+    ],
+    "mask_verified": true,
+    "status": "INCOMPLETE",
+    "reason": null,
+    "profile": {
+      "context": 16384,
+      "build": "b12774-171527522"
+    },
+    "units": [
+      {
+        "unit_id": "unit:b3e1aff6e9d5ac3073c9dbe5c3fa1a7780b38b7034a35359729e5efdcf93416c",
+        "reason": "FABRICATED_REFERENCE",
+        "input_tokens": 588,
+        "output_tokens": 250,
+        "seconds": 20.126039055001456,
+        "missing_context": []
+      }
+    ],
+    "categories": [],
+    "limit": 1,
+    "entry": "review_unit"
+  },
+  {
+    "source_sha256": "97dab30fda20f3c1f6aba340facf1b53fb9dbefed10725c67dbd60fa0b3d0e96",
+    "scanners": [
+      {
+        "tool": "gitleaks",
+        "version": "8.30.1",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "semgrep",
+        "version": "1.187.0",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "osv-scanner",
+        "version": "2.7.1",
+        "status": "COMPLETED",
+        "findings": 0
+      }
+    ],
+    "mask_verified": true,
+    "status": "INCOMPLETE",
+    "reason": null,
+    "profile": {
+      "context": 16384,
+      "build": "b12774-171527522"
+    },
+    "units": [
+      {
+        "unit_id": "unit:88a2a7846a453a394dc2ae90741479253f279f5622250549cf60c730927552a1",
+        "reason": "FABRICATED_REFERENCE",
+        "input_tokens": 599,
+        "output_tokens": 254,
+        "seconds": 19.171503288001986,
+        "missing_context": []
+      }
+    ],
+    "categories": [],
+    "limit": 1,
+    "entry": "review_unit"
+  },
+  {
+    "source_sha256": "97dab30fda20f3c1f6aba340facf1b53fb9dbefed10725c67dbd60fa0b3d0e96",
+    "scanners": [
+      {
+        "tool": "gitleaks",
+        "version": "8.30.1",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "semgrep",
+        "version": "1.187.0",
+        "status": "COMPLETED",
+        "findings": 0
+      },
+      {
+        "tool": "osv-scanner",
+        "version": "2.7.1",
+        "status": "COMPLETED",
+        "findings": 0
+      }
+    ],
+    "limit": 3,
+    "mask_verified": true,
+    "status": "COMPLETED",
+    "reason": null,
+    "profile": {
+      "context": 16384,
+      "build": "b12774-171527522"
+    },
+    "units": [
+      {
+        "unit_id": "unit:6d7bf9d0a274f5f2b28ece54af476ef8750dc6bc2bd441aea5c8aca45fe6944f",
+        "reason": null,
+        "input_tokens": 574,
+        "output_tokens": 480,
+        "seconds": 31.2018314320012,
+        "missing_context": []
+      }
+    ],
+    "categories": [
+      "INPUT_VALIDATION"
+    ],
+    "entry": "review_unit"
+  }
+]

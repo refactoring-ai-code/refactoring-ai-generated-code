@@ -8,6 +8,13 @@ with [acceptance #138](https://github.com/refactoring-ai-code/refactoring-ai-gen
 merged at 90e28db159ddafc290c82c38d80927e03a1ab36f. The main Java setup
 step failed twice during an Adoptium API outage. The [run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51655947041)
 has no passing pilot result for that revision.
+[CI fix #144](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/144)
+merged at c974512e16224f9895e217b24e9723e72eb2b2bf.
+[Governance](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51660374298),
+[Java](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51660374368)
+and [backend](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51660374264)
+passed on that main revision. F06 uses the same verified JDK. Its time
+budget increased to 35 minutes to allow both native product cases.
 See the [task matrix](docs/F15-P0.md) for the product flow, evidence boundary,
 manual smoke command and remaining prerequisites.
 
@@ -68,10 +75,19 @@ The adapter suite includes timeout, signature and independent-unit checks.
 The [live Qwen runs](tests/e2e/f15-p0/README.md) include two incomplete
 scanner-backed reviews and one completed review with an unconfirmed label.
 
+## Stored upload review
+
+[7274d3e](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/7274d3ecbafaefa37422ce0e0870855a28d205df)
+binds scanner evidence to the stored analysis. Seven scanner tests passed.
+[Live Python receipts](tests/e2e/f15-p0/qwen-upload.json) include two
+rejected worker responses with fabricated references. The default profile
+completed with masking, three scanners and an unconfirmed INPUT_VALIDATION
+label. The upload-to-ZIP smoke passed in 67.83 s with synthetic patch replies.
+
 ## Outstanding acceptance gates
 
 The owner excluded live Groq generation from this run. It remains NOT_RUN. Four explicit opt-in smoke cases collect.
-Real provider proposals, release-grade local review, mixed final
+Real provider proposals, broader model reliability evidence, mixed final
 delivery, file-level and multi-target jobs remain open. The existing web-only image needs the full worker
 environment for this flow. [PR #142](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/142)
 has an independent review request for @tahaugurtoyran. GitHub showed
