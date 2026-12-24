@@ -49,6 +49,19 @@ def report_tables(data: dict) -> Iterable[Table]:
         ),
         _metric_rows(data),
     )
+    if outcomes := data.get("unit_outcomes"):
+        yield Table(
+            "Unit outcomes", ("Outcome", "Count", "Total units"),
+            ((label, outcomes[key], outcomes["denominator"]) for key, label in (
+                ("solved", "Solved"), ("rejected", "Rejected"),
+                ("kept_at_v0", "Kept at V0"), ("still_open", "Still open"),
+            )),
+        )
+        yield Table(
+            "Unit decisions", ("Job", "Stage", "Selected", "Result"),
+            ((unit["job_id"], unit["stage"], "Yes" if unit["selected"] else "No",
+              "Solved" if unit["solved"] else "Kept at V0") for unit in outcomes["units"]),
+        )
     yield Table(
         "Attempts", ("Attempt", "Stage", "UTC time", "Transport failures"),
         (

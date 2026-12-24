@@ -107,6 +107,11 @@ def _symbols(records, report, tool):
             span = scalar_range(records.sources[path], declaration["range"])
             location = records.location(path, span, ("symbol", key), symbol)
             verified = location["resolution"] == "RESOLVED"
+            if verified and declaration.get("callable"):
+                extent = scalar_range(records.sources[path], declaration["callable"])
+                if extent and extent[:2] <= span[:2] and extent[2:] >= span[2:]:
+                    body = records.location(path, extent, ("callable", key), symbol)
+                    locations.append(body["id"])
             records.add(
                 "Symbol",
                 symbol,

@@ -84,6 +84,29 @@ def _gate_bundle(
         included.update(references)
     records = [record for record in quality.records if record.id in included]
     if protected and baseline.evidence is not None:
+        # Keep Roslyn's identifier coordinates in the analysis evidence. Gate 1
+        # needs the enclosing declaration span observed by the same helper.
+        spans = {}
+        for item in records:
+            if item.kind == "SourceLocation" and item.symbol_id and item.resolution == "RESOLVED":
+                spans.setdefault((item.symbol_id, item.file_id), []).append(item)
+
+        def callable_span(record):
+            if record.kind != "Symbol" or record.language != "CSHARP":
+                return record
+            anchor = by_id[record.location_id]
+            extents = [
+                loc for loc in spans.get((record.id, anchor.file_id), ())
+                if loc.id != anchor.id and anchor.resolution == "RESOLVED"
+                and (loc.start_line, loc.start_column) <= (anchor.start_line, anchor.start_column)
+                and (loc.end_line, loc.end_column) >= (anchor.end_line, anchor.end_column)
+            ]
+            if len(extents) != 1:
+                return record
+            return record.model_copy(update={"location_id": extents[0].id})
+
+        records = [callable_span(record) for record in records]
+
         # Static observations alone remain ineligible. Only the sealed product
         # path may offer a supported target, subject to the passing baseline.
         def eligible(record):

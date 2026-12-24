@@ -248,3 +248,26 @@ async def test_slow_selector_never_publishes_partial_output(monkeypatch):
     monkeypatch.setattr(narrative_service, "timeout", lambda _: asyncio.timeout(0))
     with pytest.raises(NarrativeUnavailable):
         await narrative(_report_with_measurements(), choose)
+
+
+def test_unit_counts_require_selected_job_and_validated_archive():
+    from backend.reporting.history import _unit_summary
+    from backend.storage.source_snapshots import SnapshotCorrupt
+
+    job = "job:" + "a" * 64
+    receipt = {"selected": [{"job_id": job}], "verdict": "VALIDATED"}
+    summary = {
+        "denominator": 1, "solved": 1, "rejected": 0, "still_open": 0, "kept_at_v0": 0,
+        "units": [{"job_id": job, "stage": "APPLICABLE", "selected": True,
+                   "solved": True, "kept_at_v0": False}],
+    }
+    proof = {"unit_outcomes": summary}
+    assert _unit_summary(proof, receipt, "artifact:archive") == proof
+    assert _unit_summary({}, receipt, None) == {}
+    with pytest.raises(SnapshotCorrupt):
+        _unit_summary(proof, receipt, None)
+    with pytest.raises(SnapshotCorrupt):
+        _unit_summary(proof, {**receipt, "selected": []}, "artifact:archive")
+    for key, value in (("denominator", 2), ("rejected", 1), ("solved", True)):
+        with pytest.raises(SnapshotCorrupt):
+            _unit_summary({"unit_outcomes": {**summary, key: value}}, receipt, "artifact:archive")

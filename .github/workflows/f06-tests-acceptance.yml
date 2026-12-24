@@ -216,7 +216,7 @@ jobs:
               and case.get("name", "").startswith("test_product_path[")
           ]
           if len(product) != 7:
-              raise SystemExit("Expected seven product path cases including blocked profiles")
+              raise SystemExit("Expected all seven product upload-to-ZIP cases")
           print(f"F15 product cases executed: {len(product)}")
           if any(case.find("skipped") is not None for case in cases):
               raise SystemExit("F06 tests unexpectedly skipped")

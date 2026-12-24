@@ -178,8 +178,16 @@ def _graph(records, report, paths):
     evidence = records.id("evidence", "graph")
     declared, locations = {}, []
     root = report["root"]
+    definitions = {}
+    for row in report["files"]:
+        for key, relative, start, stop, public in row.get("definitions", ()):
+            definitions.setdefault(key, set()).add((relative, start, stop, public))
     for row in report["files"]:
         for key, relative, name, signature, begin, end, dependent in row["symbols"]:
+            public = None
+            candidates = definitions.get(key, set())
+            if len(candidates) == 1:
+                relative, begin, end, public = next(iter(candidates))
             path = _named(root, relative)
             if path not in paths or key in declared:
                 continue
@@ -192,7 +200,7 @@ def _graph(records, report, paths):
                 signature=signature[:2000] if signature else None, location_id=location["id"],
                 resolution="UNRESOLVED" if uncertain else "RESOLVED",
                 reason="dependent template context" if dependent else location["reason"],
-                public_api=None, evidence_ids=[evidence],
+                public_api=public, evidence_ids=[evidence],
             )
             locations.append(location["id"])
             declared[key] = identifier, not uncertain

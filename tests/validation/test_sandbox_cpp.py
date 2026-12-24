@@ -130,6 +130,9 @@ def test_real_cpp_analysis_resolves_overload_and_crlf_coordinates():
     target = next(row[0] for row in actual if row[3] == "int (int)")
     call = next(row for row in by_path[_SRC]["calls"] if row[1] == target)
     source = files[_SRC]
+    definition, = [d for d in by_path[_SRC]["definitions"] if d[1] == _SRC]
+    assert definition[4] is True
+    assert source[definition[2]:definition[3]] == source[source.index(b"bool normalize"):].strip()
     assert source[call[3]:call[4]] == b"scale(GENESIS_OFFSET)"
     column = source.splitlines()[3].decode().index("scale") + 1
     assert scalar_range(source, call[3:5]) == (4, column, 4, column + len("scale(GENESIS_OFFSET)"))

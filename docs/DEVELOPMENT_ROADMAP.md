@@ -1,6 +1,6 @@
 # Genesis v2.0 transition and mandatory release scope
 
-> [F15-P0 #35](F15-P0.md) is still assigned. Complete callable ranges, real model evidence and combined release checks before advancing to #36. The 2026-12-24 branch checkpoint leaves release blocked.
+> [F15-P0 #35](F15-P0.md) is still assigned. Complete real model evidence and combined release checks before advancing to #36. The 2026-12-24 branch checkpoint leaves release blocked.
 
 > **Live-state precedence:** This roadmap preserves dated historical planning snapshots. As of F14-MIX acceptance (2026-12-20), the native graph is 34 tasks / 69 edges. Thirty-one tasks are accepted (F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV, F14-PY, F14-JSTS, F14-CS, F14-GO, F14-CPP, F14-MIX). Burkay Çakar owns [F15-P0 #35](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/35). Always re-fetch current `main`, registry, acceptance and the active issue before a new task. Approved SRS is v0.4.1 ([ADR 0007](DECISIONS/0007-local-llm-and-approval-authority.md)). Follow the [Codex-native protocol and activation conditions](governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md) for execution governance. Dated approval and assignment statements below record their historical policy and state.
 

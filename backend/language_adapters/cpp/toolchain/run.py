@@ -83,7 +83,7 @@ def workspace_sources():
 
 def ast_records(root, unit, sources):
     """Keep Clang identities local to a translation unit and resolve only observed calls."""
-    declarations, calls = {}, []
+    declarations, calls, definitions = {}, [], []
     current_path = unit
     uncertainties = set()
 
@@ -126,6 +126,17 @@ def ast_records(root, unit, sources):
                     key, path, node["name"], node.get("type", {}).get("qualType"),
                     offset, offset + width, in_template,
                 )
+                if (not in_template and start and end and start[0] == end[0] == path
+                        and start[1] <= offset < end[1] < len(sources[path])
+                        and sources[path][end[1]:end[1] + end[2]] == b"}"
+                        and any(child.get("kind") == "CompoundStmt"
+                                for child in node.get("inner", []))):
+                    # Only free functions have unambiguous linkage here.
+                    public = None
+                    if kind == "FunctionDecl":
+                        public = (node.get("storageClass") != "static"
+                                  and "_GLOBAL__N_" not in key and node["name"] != "main")
+                    definitions.append([key, path, start[1], end[1] + end[2], public])
                 owner = node["id"]
         if kind in CALLS and owner in declarations:
             children = node.get("inner", [])
@@ -141,7 +152,7 @@ def ast_records(root, unit, sources):
          path, start, end)
         for owner, target, path, start, end in calls
     ]
-    return list(declarations.values()), mapped, sorted(uncertainties)
+    return list(declarations.values()), mapped, sorted(uncertainties), definitions
 
 
 def analyze(config):
@@ -160,7 +171,7 @@ def analyze(config):
                 "CPP_HEADER_UNAVAILABLE" if b"file not found" in raw else "CPP_SYNTAX_UNVERIFIED"
             )
             raise ValueError(reason)
-        symbols, calls, uncertain = ast_records(json.loads(raw), unit.path, sources)
+        symbols, calls, uncertain, definitions = ast_records(json.loads(raw), unit.path, sources)
         if any(re.search(rb"(?m)^\s*#\s*(?:if|ifdef|ifndef|elif)\b", data)
                for data in sources.values()):
             uncertain = sorted({*uncertain, "conditional compilation"})
@@ -185,6 +196,7 @@ def analyze(config):
         ]
         files.append({
             "path": unit.path, "flags": unit.flags, "symbols": symbols, "calls": calls,
+            "definitions": definitions,
             "includes": includes, "uncertainties": uncertain, "warnings": warnings,
         })
     return {**config, "files": files}, 0

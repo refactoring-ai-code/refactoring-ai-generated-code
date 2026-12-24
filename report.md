@@ -4,7 +4,10 @@
 Task branch feature/35-f15-p0. The last accepted product delivery is
 [F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/137)
 with [acceptance #138](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/138).
-The scope baseline is d9186ba9044b91412846b1bb1e97a235e65e10bd.
+[Scope PR #143](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/143)
+merged at 90e28db159ddafc290c82c38d80927e03a1ab36f. The main Java setup
+step failed twice during an Adoptium API outage. The [run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51655947041)
+has no passing pilot result for that revision.
 See the [task matrix](docs/F15-P0.md) for the product flow, evidence boundary,
 manual smoke command and remaining prerequisites.
 
@@ -46,11 +49,20 @@ severity for Monaco Editor and DOMPurify on the existing lock. Dependency
 changes require separate review. Local governance passed 91 tests, the
 documentation check, repository hygiene and the pinned pilot inventory.
 
-The original C# and C++ positive attempts stopped at unresolved method
-ranges. The refusal checks prove safe behavior only. The product suite
-exercises a broken proposal followed by a corrected one on the five
-other profiles. A test-only Java digest and synthetic review metadata
-are explicit limitations. The separate sandbox suite covers broken
+## Native range and reporting follow-up
+
+Roslyn preserves the identifier and supplies the full method span. Clang
+binds the function definition to its declaration identity across translation
+units. Both updated product cases rejected the regression and reached an
+owner-only archive with the corrected proposal (2 passed, 0 skipped in
+127.23 s). These replace the two blocked results above. Report rendering
+checks the recorded counts against the approval and final archive. Fourteen
+reporting tests passed, including malformed unit evidence rejection.
+The full rebuild produced Docker image
+sha256:74957602b42a3de30b1667f2d844bf5a1a73734531d608b3e46171db89356bcc.
+
+The test-only Java digest and synthetic review metadata remain explicit
+limitations. The separate sandbox suite covers broken
 baselines, missing tests, individual regressions and combined regression.
 The adapter suite includes timeout, signature and independent-unit checks.
 The [live Qwen runs](tests/e2e/f15-p0/README.md) include two incomplete
@@ -58,10 +70,9 @@ scanner-backed reviews and one completed review with an unconfirmed label.
 
 ## Outstanding acceptance gates
 
-Real Groq generation is NOT_RUN. Four explicit opt-in smoke cases collect.
-The seven-language product matrix, release-grade local review, mixed final
-delivery, file-level and multi-target jobs and full unit detail in printed
-reports remain open. The existing web-only image needs the full worker
+The owner excluded live Groq generation from this run. It remains NOT_RUN. Four explicit opt-in smoke cases collect.
+Real provider proposals, release-grade local review, mixed final
+delivery, file-level and multi-target jobs remain open. The existing web-only image needs the full worker
 environment for this flow. [PR #142](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/142)
 has an independent review request for @tahaugurtoyran. GitHub showed
 zero submitted reviews at this checkpoint. Final hosted checks are pending. No task merge, acceptance, issue closure or rotation is claimed.

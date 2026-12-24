@@ -192,13 +192,6 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     pending = client.get(outcomes, headers=owner).json()
     assert pending["denominator"] == pending["kept_at_v0"] == pending["still_open"] == 1
     assert pending["solved"] == pending["rejected"] == 0
-    if not live and language in {"cpp", "csharp"}:
-        # Identifier-only native ranges cannot authorize a body edit.
-        assert units == [(True,)]
-        assert not stages and not calls and not menu.json()["choices"]
-        assert pending["units"][0]["stage"] == "CONTEXT_REQUIRED"
-        assert store.download(ACTOR, version) == original
-        return
     assert units == [(False,)]
     if live:
         assert 1 <= len(stages) <= 3 and stages[-1] == ("APPLICABLE",)
@@ -230,9 +223,15 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
             assert contents[source] == files[source].replace(marker.encode(), replacement.encode())
     assert store.download(ACTOR, version) == original
     report = endpoint + "/report"
-    assert client.get(report, headers=owner).json()["zip_artifact_id"] == result["artifact_id"]
-    assert bundle.scope.run_id in client.get(report + ".html", headers=owner).text
-    assert bundle.scope.run_id.encode() in client.get(report + ".pdf", headers=owner).content
+    result_report = client.get(report, headers=owner).json()
+    assert result_report["zip_artifact_id"] == result["artifact_id"]
+    assert result_report["unit_outcomes"] == {
+        key: completed[key] for key in result_report["unit_outcomes"]
+    }
+    html = client.get(report + ".html", headers=owner).text
+    pdf = client.get(report + ".pdf", headers=owner).content
+    for label in (bundle.scope.run_id, "Unit outcomes", "Still open", "Unit decisions"):
+        assert label in html and label.encode() in pdf
     assert client.get("/api/analyses/history", headers=owner).json()["runs"][0]["run_id"] == (
         bundle.scope.run_id
     )
