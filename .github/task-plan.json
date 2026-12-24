@@ -1369,6 +1369,7 @@
         "backend/api/",
         "backend/app/main.py",
         "backend/analyzers/security/",
+        "backend/core/schemas/",
         ".github/workflows/f06-tests-acceptance.yml",
         "backend/language_adapters/csharp/helper/Program.cs",
         "backend/language_adapters/csharp/adapter.py",
