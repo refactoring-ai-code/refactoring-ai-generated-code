@@ -1,0 +1,73 @@
+{
+  "source_sha256": "902548df3af97169855ba72c0df8e3e24be96dc6a3fd1b0e0f58f07291d910a6",
+  "scanners": [
+    {
+      "findings": 0,
+      "in_scope_files": 2,
+      "out_of_scope_files": 0,
+      "reason": null,
+      "rules": "Embedded default rules plus the pinned Genesis rule file.",
+      "scope_sha256": "727f0e98babdfe5984668b3a961428662d67fcb9eecd14258892640eee639a45",
+      "status": "COMPLETED",
+      "tool": {
+        "config_reason": null,
+        "config_sha256": "8eaa9a4c3b079679247cecb2f96500cf7982671bbebbb4b747e7feb2b3881b2a",
+        "tool_id": "gitleaks",
+        "version": "8.30.1",
+        "version_reason": null
+      }
+    },
+    {
+      "findings": 0,
+      "in_scope_files": 1,
+      "out_of_scope_files": 1,
+      "reason": null,
+      "rules": "Pinned Genesis local Python and JavaScript/TypeScript rules.",
+      "scope_sha256": "d893c12c0328bbe9f9e740b79b15ed8ab751b085c6ba6465b32f0d8ab1399e20",
+      "status": "COMPLETED",
+      "tool": {
+        "config_reason": null,
+        "config_sha256": "f516155a934e628c39d1af07da181d1148fc7651408af6b07fb01b109bf2a294",
+        "tool_id": "semgrep",
+        "version": "1.187.0",
+        "version_reason": null
+      }
+    },
+    {
+      "findings": 0,
+      "in_scope_files": 1,
+      "out_of_scope_files": 1,
+      "reason": null,
+      "rules": "Operator-provided OSV offline advisory archives.",
+      "scope_sha256": "b017fd131b5157192912b11dda96d69daa7ad961c5e773f2b20aec19fec529b3",
+      "status": "COMPLETED",
+      "tool": {
+        "config_reason": null,
+        "config_sha256": "b29fda219cd2a6a018cb79fae249b6989a1dae4e86ebe587f95663a84d836c82",
+        "tool_id": "osv-scanner",
+        "version": "2.7.1",
+        "version_reason": null
+      }
+    }
+  ],
+  "mask_verified": true,
+  "profile": {
+    "context": 16384,
+    "build": "b12774-171527522"
+  },
+  "units": [
+    {
+      "unit_id": "unit:6615892ce973747c7544347b6b3ebe5f0795fee2f6bdb5b5fc979ee4ed939c2c",
+      "reason": null,
+      "input_tokens": 591,
+      "output_tokens": 232,
+      "seconds": 15.983200900001975,
+      "missing_context": []
+    }
+  ],
+  "status": "COMPLETED",
+  "reason": null,
+  "categories": [
+    "CONFIGURATION"
+  ]
+}

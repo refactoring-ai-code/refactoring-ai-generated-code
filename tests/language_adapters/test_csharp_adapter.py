@@ -39,6 +39,14 @@ def test_roslyn_declares_resolves_and_measures_unicode(snapshot):
     start, end = source_offsets(location, sources[path])
     assert sources[path].decode()[start:end] == "Clamp"
     assert location.start_column == sources[path].decode().index("Clamp") + 1
+    extent, = [
+        item for item in records.values()
+        if item.kind == "SourceLocation" and item.symbol_id == method.id and item.id != location.id
+    ]
+    start, end = source_offsets(extent, sources[path])
+    assert sources[path].decode()[start:end] == (
+        "public static int Clamp(int n) { int unused = 1; return MathHelper.Limit(n); }"
+    )
     edges = [item for item in records.values() if item.kind == "DependencyEdge"]
     assert any(
         item.resolution == "RESOLVED"

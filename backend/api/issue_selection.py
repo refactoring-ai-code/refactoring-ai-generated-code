@@ -95,12 +95,15 @@ def _passing_baseline(
     ):
         return []
 
-    if digest != PILOT_SUITE_SHA256:
+    pilot = digest == PILOT_SUITE_SHA256
+    if not pilot and any(f.path.endswith(".java") for f in bundle.files):
         return []
     seal = json.loads(manifest)
+    if not seal.get("files") or not seal.get("case_ids"):
+        return []
     stored_files = {entry.path: entry for entry in bundle.files}
     for entry in seal["files"]:
-        if entry["path"] == CHARACTERIZATION_PATH:
+        if pilot and entry["path"] == CHARACTERIZATION_PATH:
             # The isolated worker adds and verifies this test on a derivative of V0.
             continue
         file = stored_files.get(entry["path"])
@@ -130,6 +133,7 @@ def _passing_baseline(
         record.id
         for record in bundle.records
         if isinstance(record, TestResult)
+        and (pilot or record.tool.tool_id in {"pytest", "vitest", "ctest", "go-test", "xunit"})
         and record.suite_id in suites
         and record.suite_sha256 == digest
         and record.subject_sha256 == scope.baseline_sha256

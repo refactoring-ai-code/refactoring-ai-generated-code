@@ -36,7 +36,7 @@ JsonSerializer.Serialize(Console.OpenStandardOutput(), new
 }, json);
 
 record InputFile(string Path, string Text);
-record Declaration(string Key, string Name, string Signature, int[] Range, bool? PublicApi);
+record Declaration(string Key, string Name, string Signature, int[] Range, bool? PublicApi, int[]? Callable);
 record Dependency(string? Owner, string? Target, string Relationship, string? Reason, int[] Range);
 record FileObservation(string Path, string[] SyntaxErrors, Declaration[] Declarations, Dependency[] Dependencies);
 record Warning(string Rule, string Path, int[] Range);
@@ -76,7 +76,9 @@ sealed class Observation(CSharpCompilation compilation)
         var span = Position(node.SyntaxTree, token.Span);
         return new(Key(node.SyntaxTree, node.SpanStart), symbol.Name,
             symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat), span,
-            symbol.DeclaredAccessibility == Accessibility.NotApplicable ? null : Public(symbol));
+            symbol.DeclaredAccessibility == Accessibility.NotApplicable ? null : Public(symbol),
+            node is BaseMethodDeclarationSyntax { Body: not null } && !node.ContainsDiagnostics
+                ? Position(node.SyntaxTree, node.Span) : null);
     }
 
     static bool Public(ISymbol symbol) =>

@@ -17,6 +17,7 @@ from backend.refactoring.retry.ledger import (
     _attempt_log,
     _history,
     _payloads,
+    _units,
 )
 from backend.storage.state_schema import attempts
 
@@ -28,6 +29,28 @@ class Review:
     id: str
     choices: list[dict[str, str]]
     drafts: dict[str, PatchDraft]
+    stages: dict[str, str]
+
+    def outcomes(self, selected, validated):
+        """A job is solved only after the selected combination has passed."""
+        chosen = {item["job_id"] for item in selected}
+        solved = chosen if validated else set()
+        rejected = {job for job, stage in self.stages.items() if stage == "REJECTED"}
+        all_jobs = set(self.stages)
+        check(chosen <= all_jobs and all(self.stages[j] == "APPLICABLE" for j in chosen),
+              "STALE_SELECTION", "job_id")
+        return {
+            "denominator": len(all_jobs),
+            "solved": len(solved),
+            "rejected": len(rejected),
+            "kept_at_v0": len(all_jobs - solved),
+            "still_open": len(all_jobs - solved),
+            "units": [
+                {"job_id": job, "stage": stage, "selected": job in chosen,
+                 "solved": job in solved, "kept_at_v0": job not in solved}
+                for job, stage in sorted(self.stages.items())
+            ],
+        }
 
 
 def review(connection: Connection, bundle: ContractBundle, selection: IssueSelection) -> Review:
@@ -41,6 +64,19 @@ def review(connection: Connection, bundle: ContractBundle, selection: IssueSelec
         .order_by(_history.c.number)
     )
     selected = set(selection.selected_finding_ids)
+    membership = {}
+    if inspect(connection).has_table(_units.name):
+        membership = {row.finding_id: row for row in connection.execute(
+            select(_units).where(_units.c.run_id == bundle.scope.run_id)
+        )}
+    if membership:
+        check(set(membership) == selected, "STALE_SELECTION", "snapshot_id")
+        selected = {item.leader for item in membership.values() if not item.blocked}
+        for item in membership.values():
+            leader = membership.get(item.leader)
+            check(leader is not None and leader.leader == item.leader
+                  and leader.job_id == item.job_id and leader.blocked == item.blocked,
+                  "STALE_SELECTION", "job_id")
     current = {row.finding_id: row for row in history if row.finding_id in selected}
     check(set(current) == selected, "STALE_SELECTION", "snapshot_id")
     check(len({row.job_id for row in current.values()}) == len(selected),
@@ -48,11 +84,19 @@ def review(connection: Connection, bundle: ContractBundle, selection: IssueSelec
 
     jobs, choices, drafts = [], [], {}
     for finding_id, row in sorted(current.items()):
+        if membership:
+            check(row.job_id == membership[finding_id].job_id, "STALE_SELECTION", "job_id")
         check(row.stage in _TERMINAL or row.stage == "REJECTED" and row.number == MAX_ATTEMPTS,
               "STALE_SELECTION", "snapshot_id")
         job = [finding_id, row.job_id, row.id, row.input_sha256, row.stage]
         if row.stage == "APPLICABLE":
             pick, draft, validation_sha256 = _candidate(connection, bundle, selection, row)
+            if membership:
+                expected = {m.finding_id for m in membership.values() if m.leader == finding_id}
+                check(set(draft.members) == expected and draft.members[0] == finding_id
+                      and row.job_id == "job:" + canonical_sha256(
+                          ["F15", selection.id, draft.members]),
+                      "STALE_SELECTION", "job_id")
             check(pick["patch_id"] not in drafts, "STALE_SELECTION", "patch_id")
             drafts[pick["patch_id"]] = draft
             choices.append(pick)
@@ -62,7 +106,9 @@ def review(connection: Connection, bundle: ContractBundle, selection: IssueSelec
         "F12-FINAL:review:1", bundle.scope.model_dump(mode="json"),
         selection.id, selection.approval_ref, selection.fingerprint, jobs,
     ])
-    return Review(f"snapshot:{identity}", choices, drafts)
+    stages = {row.job_id: row.stage for row in current.values()}
+    stages.update({row.job_id: "CONTEXT_REQUIRED" for row in membership.values() if row.blocked})
+    return Review(f"snapshot:{identity}", choices, drafts, stages)
 
 
 def _candidate(connection, baseline, selection, row):

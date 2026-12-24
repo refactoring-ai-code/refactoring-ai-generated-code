@@ -2,6 +2,7 @@
 
 // Only the repository's parser and fixed linter see these in-memory source strings.
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const path = require("node:path").posix;
 const ts = require("typescript");
 const { Linter } = require("eslint");
@@ -60,7 +61,20 @@ function observations(file) {
     imports.push({ ...result, span: range(file, node.getStart(file), node.getEnd()) });
   };
   function walk(node) {
-    if (
+    if ((ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) ||
+         ts.isConstructorDeclaration(node)) && node.body &&
+         (ts.isConstructorDeclaration(node) || (node.name && ts.isIdentifier(node.name)))) {
+      const name = node.name?.text ?? "constructor";
+      const header = file.text.slice(node.getStart(file), node.body.getStart(file));
+      const mods = ts.getCombinedModifierFlags(node);
+      symbols.push({
+        name,
+        span: range(file, node.getStart(file), node.getEnd()),
+        signature: name + "#" + createHash("sha256").update(header).digest("hex"),
+        publicApi: (mods & ts.ModifierFlags.Private) ? false :
+          (mods & (ts.ModifierFlags.Export | ts.ModifierFlags.Public)) ? true : null,
+      });
+    } else if (
       (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) ||
         ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) ||
         ts.isEnumDeclaration(node) || ts.isVariableDeclaration(node)) &&
@@ -121,8 +135,10 @@ function scan(file) {
   return {
     path: file.fileName, status: syntaxError ? "SYNTAX_ERROR" : "PARSED", diagnostics,
     quality: measured ? "MEASURED" : "UNAVAILABLE", findings,
+    // A module anchor must not shadow a callable that is the first statement.
     module_span: file.statements.length
-      ? range(file, file.statements[0].getStart(file), file.statements[0].getEnd()) : null,
+      ? range(file, file.statements[0].getStart(file),
+              file.statements[0].getFirstToken(file)?.getEnd()) : null,
     ...(syntaxError ? { symbols: [], imports: [] } : observations(file)),
   };
 }

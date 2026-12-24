@@ -27,6 +27,13 @@ from .context.gate1 import ApprovedSelection
 from .patch_scope import Limits, Source, redact_source, source_allowed, validate_diff
 from .providers import Failure, GenerationFailed, Provider
 from .retry.feedback import GenerationAttempt
+from .unit_scope import unit_diff, unit_source
+
+
+class _Replacement(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    replacement: str = Field(min_length=1, max_length=48_000)
+    explanation: str = Field(min_length=1, max_length=2048)
 
 
 class _Proposal(BaseModel):
@@ -60,6 +67,7 @@ class PatchDraft:
     prompt_tokens: int
     completion_tokens: int
     response_sha256: str
+    members: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,15 +194,63 @@ class PatchManager:
             raise GenerationFailed(Failure.TOKEN_LIMIT)
         return prompt, allowed
 
+    def _unit_request(self, job, sources, attempt):
+        if not self._cloud_consent or self._provider.name != self._egress.provider:
+            raise GenerationFailed(Failure.EGRESS_DENIED)
+        location = job.unit
+        if (not location or not job.masked_payload or location.path not in job.write_paths
+                or job.finding_id != job.members[0]
+                or not set(job.members) <= set(self._approval.selection.selected_finding_ids)):
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        path = location.path
+        files = {item.path: item for item in self._approval.bundle.files}
+        raw = sources.get(path)
+        if raw is None or raw != self._approval.sources.get(path) or path not in files:
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        records = {r.id: r for r in self._approval.bundle.records}
+        masks = _record_masks(records, {path}, self._masks)
+        source = redact_source(files[path], raw, frozenset(masks[path]))
+        code = unit_source(source, location, self._policy_protected)
+        rules = []
+        for identifier in job.members:
+            target = records[identifier]
+            if not isinstance(target, Finding) or target.classification != "QUALITY_REFACTOR":
+                raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+            for ref in target.location_ids:
+                item = records[ref]
+                if (item.resolution != "RESOLVED" or item.file_id != location.file_id
+                        or (item.start_line, item.start_column)
+                        < (location.start_line, location.start_column)
+                        or (item.end_line, item.end_column)
+                        > (location.end_line, location.end_column)):
+                    raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+            rule = target.rule_id
+            rules.append(rule if rule and rule.isascii() and len(rule) <= 96
+                         and not SENSITIVE.search(rule) else "approved-quality-refactoring")
+        payload = {"unit": code, "rules": rules, "context": json.loads(job.masked_payload)}
+        if attempt and attempt.previous:
+            payload["correction"] = attempt.previous.for_provider()
+        prompt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        if len(prompt.encode()) > self._egress.max_prompt_tokens:
+            raise GenerationFailed(Failure.TOKEN_LIMIT)
+        return prompt, {"source-0" + PurePosixPath(path).suffix: source}
+
     async def generate(
         self, job: Job, workspace_sources: dict[str, bytes], *,
         attempt: GenerationAttempt | None = None,
         mark_dispatch: Callable[[], None] | None = None,
     ) -> PatchDraft:
-        prompt, allowed = self._prepare(job, workspace_sources, attempt)
+        if job.members:
+            prompt, allowed = self._unit_request(job, workspace_sources, attempt)
+            generate = getattr(self._provider, "generate_unit", None)
+            if generate is None:
+                raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        else:
+            prompt, allowed = self._prepare(job, workspace_sources, attempt)
+            generate = self._provider.generate
         if mark_dispatch is not None:
             mark_dispatch()
-        response = await self._provider.generate(
+        response = await generate(
             prompt,
             max_prompt_tokens=self._egress.max_prompt_tokens,
             max_completion_tokens=self._egress.max_completion_tokens,
@@ -208,7 +264,8 @@ class PatchManager:
         ):
             raise GenerationFailed(Failure.INVALID_RESPONSE)
         try:
-            proposal = _Proposal.model_validate_json(response.content)
+            schema = _Replacement if job.members else _Proposal
+            proposal = schema.model_validate_json(response.content)
             if (
                 not proposal.explanation.strip() or SENSITIVE.search(proposal.explanation)
                 or MASK in proposal.explanation
@@ -217,7 +274,13 @@ class PatchManager:
             proposal.explanation.encode("utf-8")
         except (ValidationError, ValueError):
             raise GenerationFailed(Failure.INVALID_RESPONSE) from None
-        diff, changes = validate_diff(proposal.diff, allowed, self._limits)
+        if job.members:
+            diff, changes = unit_diff(
+                next(iter(allowed.values())), job.unit, proposal.replacement,
+                self._policy_protected, self._limits,
+            )
+        else:
+            diff, changes = validate_diff(proposal.diff, allowed, self._limits)
         return self._draft(job, allowed, diff, changes, proposal, response, attempt)
 
     def _draft(self, job, allowed, diff, changes, proposal, response, slot) -> PatchDraft:
@@ -269,4 +332,5 @@ class PatchManager:
             candidate, attempt, artifact, diff, proposal.explanation,
             response.prompt_tokens, response.completion_tokens,
             sha256(response.response_id.encode("utf-8")).hexdigest(),
+            job.members,
         )

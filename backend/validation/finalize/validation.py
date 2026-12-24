@@ -31,7 +31,14 @@ from backend.validation.candidates.analysis import (
     measure_security,
 )
 from backend.validation.candidates.pilot import JavaPilot
-from backend.validation.candidates.service import _run_regression
+from backend.validation.candidates.profiles import quality_paths
+from backend.validation.candidates.scripts import ScriptPilot, script_quality
+from backend.validation.candidates.service import (
+    CppPilot,
+    _run_regression,
+    _run_sealed_regression,
+    _script_regression,
+)
 from backend.validation.candidates.workspace import InvalidCandidate, manifest_bytes
 from backend.validation.sandbox.service import SandboxWorker, _verified_workspace
 
@@ -197,7 +204,11 @@ class CombinedValidator:
                 _verified_workspace(combined.path, final_inventory)
                 if original_after != initial:
                     raise SnapshotCorrupt("BASELINE_MISMATCH")
-                pilot.prepare(before, after)
+                if isinstance(pilot, JavaPilot):
+                    pilot.prepare(before, after)
+                else:
+                    pilot.frozen.verify(before)
+                    pilot.frozen.verify(after)
                 return result
         except PatchCollision:
             return Result(State.MERGE_CONFLICT, "CONFLICT", ("PATCH_COLLISION",))
@@ -218,13 +229,55 @@ class CombinedValidator:
             redaction="NO_SENSITIVE_CONTENT",
         )
         data = Measurements(artifacts=[artifact], payloads={artifact.id: manifest})
-        regression = _run_regression(self.worker, pilot, before, after, identity, data)
-        paths = _quality_paths(baseline, before)
-        quality = _quality(
-            data, self.quality, original, combined, paths, baseline,
-            [draft.candidate.target_finding_id for draft in drafts], before, identity,
+        targets = [target for draft in drafts
+                   for target in (draft.members or (draft.candidate.target_finding_id,))]
+        if isinstance(pilot, JavaPilot):
+            regression = _run_regression(self.worker, pilot, before, after, identity, data)
+            quality = _quality(
+                data, self.quality, original, combined, _quality_paths(baseline, before),
+                baseline, targets, before, identity,
+            )
+        else:
+            if isinstance(pilot, ScriptPilot):
+                regression = _script_regression(
+                    self.worker, pilot, metadata, before, after, identity, data,
+                )
+            else:
+                regression = _run_sealed_regression(
+                    self.worker, pilot, before, after, identity, data,
+                )
+            records = {item.id: item for item in baseline.records}
+            metrics = [item for item in baseline.records if isinstance(item, Metric)]
+            observations = []
+            for identifier in targets:
+                target = records[identifier]
+                locations = [records[key] for key in target.location_ids]
+                if isinstance(pilot, ScriptPilot):
+                    if len(locations) != 1:
+                        raise SnapshotCorrupt("Expected one script rule location.")
+                    observations.append(script_quality(
+                        data, identity, pilot.component, before, after, target,
+                        locations[0], metrics,
+                    ))
+                else:
+                    observations.append(measure_quality(
+                        data, self.quality, original, combined, quality_paths(pilot), target,
+                        locations, before, identity, metrics,
+                        cpp_component=pilot.component if isinstance(pilot, CppPilot) else None,
+                        cpp_runtime=self.worker.runtime if isinstance(pilot, CppPilot) else None,
+                    ))
+            quality = Quality(
+                min((q.outcome for q in observations),
+                    key=("WORSE", "UNCHANGED", "NOT_COMPARABLE", "IMPROVED").index),
+                None if all(q.outcome == "IMPROVED" for q in observations)
+                else "COMBINED_TARGET_NOT_IMPROVED",
+                tuple(m for q in observations for m in q.metric_ids),
+                max(q.new_findings for q in observations),
+            )
+        security = measure_security(
+            data, metadata, before, after, identity,
+            pilot.component.language if isinstance(pilot, ScriptPilot) else None,
         )
-        security = measure_security(data, metadata, before, after, identity)
         combined_record = ValidationResult(
             **identity, id=f"validation:{uuid4().hex}", kind="ValidationResult",
             candidate_ids=[draft.candidate.id for draft in drafts], validation_scope="COMBINED",

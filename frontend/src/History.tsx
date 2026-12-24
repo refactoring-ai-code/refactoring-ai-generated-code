@@ -141,6 +141,67 @@ function ReportNarrative({ path }: { path: string }) {
   </section>;
 }
 
+type Outcomes = {
+  scope: { run_id: string; analysis_id: string };
+  denominator: number;
+  solved: number;
+  rejected: number;
+  kept_at_v0: number;
+  still_open: number;
+  units: { job_id: string; stage: string; solved: boolean; kept_at_v0: boolean }[];
+};
+
+function UnitOutcomes({ report }: { report: Report }) {
+  const [data, setData] = useState<Outcomes | null>();
+  const { analysis_id, run_id } = report;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    request(analysisPath(analysis_id) + "/unit-outcomes", signal)
+      .then((response) => response.json())
+      .then((result: Outcomes) => {
+        const { units, denominator, scope } = result;
+        if (scope.run_id !== run_id || scope.analysis_id !== analysis_id
+            || !Array.isArray(units) || !units.length || units.length !== denominator
+            || new Set(units.map((u) => u.job_id)).size !== denominator
+            || !units.every((u) => typeof u.job_id === "string" && typeof u.stage === "string"
+              && typeof u.solved === "boolean" && u.kept_at_v0 === !u.solved)
+            || units.filter((u) => u.solved).length !== result.solved
+            || units.filter((u) => u.stage === "REJECTED").length !== result.rejected
+            || result.kept_at_v0 !== denominator - result.solved
+            || result.still_open !== result.kept_at_v0) {
+          throw new Error("Inconsistent unit evidence");
+        }
+        if (!signal.aborted) setData(result);
+      })
+      .catch(() => { if (!signal.aborted) setData(null); });
+    return () => controller.abort();
+  }, [analysis_id, run_id]);
+
+  if (!data) return <p>{data === null
+    ? "Unit outcomes are unavailable for this run." : "Loading unit outcomes..."}</p>;
+  return <section aria-label="Unit outcomes">
+    <h3>Unit outcomes</h3>
+    <dl className="unit-counts">
+      {Object.entries({
+        Solved: data.solved, Rejected: data.rejected,
+        "Kept at V0": data.kept_at_v0, "Still open": data.still_open,
+      }).map(([label, count]) => <div key={label}>
+        <dt>{label}</dt><dd>{count} / {data.denominator}</dd>
+      </div>)}
+    </dl>
+    <details>
+      <summary>View individual units</summary>
+      <p>Rejected units also count as open and keep their original code.</p>
+      <ul>{data.units.map((u) => <li key={u.job_id}>
+        <code>{u.job_id}</code> {u.stage.replaceAll("_", " ")}
+        {u.solved ? " (solved)" : " (kept at V0)"}
+      </li>)}</ul>
+    </details>
+  </section>;
+}
+
 function ReportDetail({ report }: { report: Report }) {
   const path = analysisPath(report.analysis_id);
   return (
@@ -184,6 +245,7 @@ function ReportDetail({ report }: { report: Report }) {
           {" · "}{item.transport_failure_count} transport failures <code>{item.attempt_id}</code>
         </li>
       ))}</ul> : <p>No attempts recorded.</p>}
+      <UnitOutcomes key={report.run_id} report={report} />
       <h3>New findings</h3>
       {report.new_quality_findings.length || report.new_security_finding_ids.length ? (
         <ul>

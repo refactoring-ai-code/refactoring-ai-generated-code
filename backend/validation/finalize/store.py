@@ -1,5 +1,6 @@
 """Durable owner-bound approval, claim and publication transactions."""
 
+import json
 from hashlib import sha256
 from time import time
 from typing import Annotated, Literal
@@ -9,7 +10,6 @@ import rfc8785
 from pydantic import Field
 from sqlalchemy import Column, Float, ForeignKey, LargeBinary, MetaData, String, Table, select
 
-from backend.api.issue_analysis import _pilot_inputs
 from backend.api.issue_selection import IssueSelections
 from backend.core.schemas.models import ContractModel, Identifier, Scope, Sha256
 from backend.core.schemas.validation import canonical_sha256, check
@@ -21,16 +21,11 @@ from backend.core.workflow import (
     record_gate_approval,
     utc_now,
 )
+from backend.refactoring.retry.ledger import _units
 from backend.storage.database import state_write
 from backend.storage.source_snapshots import SnapshotUnavailable
 from backend.storage.state_schema import approvals, issue_selections
-from backend.validation.candidates.pilot import JavaPilot
-from backend.validation.test_adapters.java_pilot import (
-    FIXED_TEST,
-    POM,
-    UPLOADED_POM,
-    UPLOADED_SOURCE,
-)
+from backend.validation.candidates.profiles import resolve_profile
 
 from .authority import review
 from .validation import CombinedValidator, Result
@@ -107,6 +102,30 @@ class PatchFinalizations:
                    approvals.c.fingerprint == _finalizations.c.request_sha256),
         ).one_or_none()
 
+    def unit_outcomes(self, actor: str, analysis_id: str) -> bytes:
+        """Recompute the owner's unit counts against the current ledger and decision."""
+        with self.snapshots.engine.begin() as db:
+            db.exec_driver_sql("BEGIN")
+            run, baseline, selection, _ = self._load(db, actor, analysis_id)
+            if not db.scalar(select(_units.c.job_id).where(
+                _units.c.run_id == baseline.scope.run_id,
+            ).limit(1)):
+                raise SnapshotUnavailable("No unit evidence for this run.")
+            snapshot = review(db, baseline, selection)
+            decision = self._decision(db, baseline.scope.run_id, actor)
+            selected, validated = [], False
+            if decision and decision.receipt:
+                receipt = json.loads(decision.receipt)
+                check(receipt["snapshot_id"] == snapshot.id, "STALE_SELECTION", "snapshot_id")
+                selected = receipt["selected"]
+                validated = (receipt["verdict"] == "VALIDATED"
+                             and run["state"] in {State.FINALIZED, State.REPORT_READY})
+            return rfc8785.dumps({
+                "schema_version": "1.0.0", "scope": baseline.scope.model_dump(mode="json"),
+                "snapshot_id": snapshot.id, "state": run["state"],
+                **snapshot.outcomes(selected, validated),
+            })
+
     def current(self, actor: str, analysis_id: str) -> bytes:
         with self.snapshots.engine.begin() as db:
             db.exec_driver_sql("BEGIN")
@@ -139,6 +158,7 @@ class PatchFinalizations:
 
     def approve(self, analysis_id: str, request: ApprovalRequest, mutation: Mutation) -> bytes:
         actor = mutation.actor_id
+        metadata = self.snapshots.describe(actor, request.scope.version_id)
         selected = sorted((item.model_dump(mode="json") for item in request.selected),
                           key=lambda item: item["patch_id"])
         check(len({item["patch_id"] for item in selected}) == len(selected),
@@ -170,10 +190,9 @@ class PatchFinalizations:
             choices = {item["patch_id"]: item for item in snapshot.choices}
             check(all(choices.get(item["patch_id"]) == item for item in selected),
                   "STALE_SELECTION", "selected")
-            frozen, characterization = _pilot_inputs()
-            check(frozen.manifest == run["frozen_manifest"]
-                  and frozen.suite in baseline.test_suites,
-                  "VALIDATION_FAILED", "test_suites")
+            pilot = resolve_profile(
+                metadata, sources, run["frozen_manifest"], baseline.test_suites,
+            )
             drafts = tuple(snapshot.drafts[item["patch_id"]] for item in selected)
             if decision is None:
                 approval_id = f"approval:{uuid4().hex}"
@@ -196,8 +215,6 @@ class PatchFinalizations:
                 db.execute(_finalizations.update().where(_finalizations.c.run_id == scope.run_id)
                            .values(lease=token, lease_until=time() + _LEASE_SECONDS))
 
-        pom = POM if POM in sources else UPLOADED_POM
-        pilot = JavaPilot(UPLOADED_SOURCE, pom, FIXED_TEST, frozen, characterization)
         result = self.validator.validate(actor, baseline, drafts, pilot)
         return self._publish(actor, analysis_id, approval_id, token, request.snapshot_id, selected,
                              result)
@@ -217,11 +234,15 @@ class PatchFinalizations:
             check(run["state"] == State.COMBINED_VALIDATION, "STALE_SELECTION", "snapshot_id")
             if decision.lease != token:
                 return self._pending(scope, approval_id)
-            check(review(db, baseline, selection).id == snapshot_id,
-                  "STALE_SELECTION", "snapshot_id")
+            snapshot = review(db, baseline, selection)
+            check(snapshot.id == snapshot_id, "STALE_SELECTION", "snapshot_id")
             check((result.state == State.FINALIZED) == (digest is not None),
                   "VALIDATION_FAILED", "artifact")
             proof = result.evidence
+            if proof and any(item.members for item in snapshot.drafts.values()):
+                proof = {**proof, "unit_outcomes": snapshot.outcomes(
+                    selected, result.state == State.FINALIZED,
+                )}
             receipt = rfc8785.dumps({
                 "schema_version": "1.0.0", "scope": scope.model_dump(mode="json"),
                 "approval_id": approval_id, "snapshot_id": snapshot_id, "selected": selected,

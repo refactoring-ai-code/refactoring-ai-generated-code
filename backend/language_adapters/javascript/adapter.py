@@ -48,13 +48,13 @@ def _run(inputs: list[dict]) -> dict:
     return data
 
 
-def _symbol(records, path, key, name, span, evidence_id):
+def _symbol(records, path, key, name, span, evidence_id, signature=None, public=None):
     identifier = records.id("symbol", path, *key)
     location = records.location(path, span, ("symbol", path, *key), identifier)
     records.add(
-        "Symbol", identifier, language=records.language, name=name, signature=None,
+        "Symbol", identifier, language=records.language, name=name, signature=signature,
         location_id=location["id"], resolution=location["resolution"], reason=location["reason"],
-        public_api=None, evidence_ids=[evidence_id],
+        public_api=public, evidence_ids=[evidence_id],
     )
     return identifier, location
 
@@ -78,6 +78,7 @@ def _dependencies(records, reports, tool):
         for index, part in enumerate(item["symbols"]):
             symbol, location = _symbol(
                 records, path, ("declaration", index), part["name"], part["span"], evidence_id,
+                part.get("signature"), part.get("publicApi"),
             )
             symbols.append(symbol)
             locations.append(location["id"])

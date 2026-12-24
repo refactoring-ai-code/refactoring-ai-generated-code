@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import rfc8785
 
 from backend.core.schemas.coordinates import source_offsets
-from backend.core.schemas.models import ContractBundle, SourceLocation, ToolProvenance
+from backend.core.schemas.models import ContractBundle, Scope, SourceLocation, ToolProvenance
 from backend.core.schemas.validation import ContractViolation, validate_bundle
 
 from .scanners import TOOLS, Observation, Receipt, scan_tool
@@ -93,8 +93,18 @@ def _summarize(receipt: Receipt, sources: dict[str, bytes]) -> dict:
     }
 
 
-def normalize(description: dict, sources: dict[str, bytes], receipts: list[Receipt]) -> Scan:
-    scope = snapshot_scope(description, sources).model_dump(mode="json")
+def normalize(
+    description: dict, sources: dict[str, bytes], receipts: list[Receipt], *,
+    approved_scope: Scope | None = None,
+) -> Scan:
+    identity = snapshot_scope(description, sources)
+    if approved_scope is not None:
+        identity = identity.model_copy(update={
+            "analysis_id": approved_scope.analysis_id, "run_id": approved_scope.run_id,
+        })
+        if identity != approved_scope:
+            raise InvalidSnapshot("Analysis and scanner snapshot identities differ.")
+    scope = identity.model_dump(mode="json")
     baseline = scope["baseline_sha256"]
     base = {
         "schema_version": "1.0.0", "scope": scope, "subject_sha256": baseline,

@@ -10,6 +10,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.background import BackgroundTask
 
 from backend.api.issue_selection import IssueSelections
 from backend.api.source_input import (
@@ -143,7 +144,14 @@ async def select_issues(request: Request, analysis_id: str) -> JSONResponse:
             proposal,
             mutation,
         )
-        return _result(result, request_id)
+        response = _result(result, request_id)
+        if os.getenv("GENESIS_PATCH_REVIEW") and find_spec("backend.validation") is not None:
+            from backend.workers.approved_patches import after_selection
+
+            response.background = BackgroundTask(
+                after_selection, request.app, service, actor, analysis_id, result.records[-1].id,
+            )
+        return response
     except _ERRORS as error:
         return _error(error, request_id)
 
@@ -162,6 +170,17 @@ def _finalizations(service: InputService):
         service.policy.versions["dynamic_execution"],
     )
     return PatchFinalizations(CombinedValidator(worker))
+
+
+@router.get("/{analysis_id}/unit-outcomes")
+def unit_outcomes(request: Request, analysis_id: str) -> Response:
+    request_id = f"request:{uuid4().hex}"
+    try:
+        service, actor = _scan_identity(request, browser_read=True)
+        body = _finalizations(service).unit_outcomes(actor, analysis_id)
+        return Response(body, media_type="application/json", headers=_NO_CACHE)
+    except _ERRORS as error:
+        return _error(error, request_id)
 
 
 @router.get("/{analysis_id}/patch-approval")

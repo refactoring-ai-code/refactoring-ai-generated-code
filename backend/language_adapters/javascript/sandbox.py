@@ -230,7 +230,9 @@ def collect_evidence(
         }
         metric = records.add(
             "Metric", records.id("metric", "line_coverage"), name="business_logic_line_coverage",
-            unit="PERCENT", currency_code=None, phase="BASELINE", value=coverage["percent"],
+            unit="PERCENT", currency_code=None, value=coverage["percent"],
+            phase=("BASELINE" if base["subject_sha256"] == bundle.scope.baseline_sha256
+                   else "CANDIDATE"),
             measurement="MEASURED", reason=None, comparison=comparison,
             direction="HIGHER_IS_BETTER",
             population="NONE", denominator=None, attempt_ids=[], evidence_ids=[coverage_id],

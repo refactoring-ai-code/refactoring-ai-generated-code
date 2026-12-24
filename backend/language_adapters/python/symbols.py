@@ -1,6 +1,7 @@
 """Resolve only lexical calls proven by LibCST within the same Python file."""
 
 from dataclasses import dataclass, field
+from hashlib import sha256
 
 import libcst as cst
 from libcst.metadata import CodeRange, MetadataWrapper, PositionProvider, ScopeProvider
@@ -79,12 +80,12 @@ def collect_symbols(records: Records, path: str, result: SymbolRun) -> dict:
     evidence_id = records.id("evidence", "symbols")
     mapped = {}
 
-    def add_symbol(name, position, key):
+    def add_symbol(name, position, key, signature=None, public=None):
         identifier = records.id("symbol", *key)
         location = records.location(path, _span(position) if utf8 else None, key, identifier)
         records.add(
-            "Symbol", identifier, language="PYTHON", name=name[:300], signature=None,
-            public_api=None, location_id=location["id"], resolution=location["resolution"],
+            "Symbol", identifier, language="PYTHON", name=name[:300], signature=signature,
+            public_api=public, location_id=location["id"], resolution=location["resolution"],
             reason=location["reason"], evidence_ids=[evidence_id],
         )
         result.symbols.append(identifier)
@@ -93,8 +94,19 @@ def collect_symbols(records: Records, path: str, result: SymbolRun) -> dict:
         return identifier, location["resolution"] == "RESOLVED"
 
     for index, node in enumerate(nodes.definitions):
+        callable_node = isinstance(node, cst.FunctionDef)
+        signature = None
+        public = None
+        if callable_node:
+            # Keep literal defaults and annotations out of the public symbol catalog.
+            stub = node.with_changes(body=cst.SimpleStatementSuite([cst.Pass()]), leading_lines=())
+            header = wrapper.module.code_for_node(stub)
+            signature = node.name.value[:300] + "#" + sha256(header.encode()).hexdigest()
+            if not node.decorators and not node.name.value.startswith("_"):
+                public = True
         identifier, resolved = add_symbol(
-            node.name.value, positions.get(node.name), ("declaration", path, index),
+            node.name.value, positions.get(node if callable_node else node.name),
+            ("declaration", path, index), signature, public,
         )
         mapped[node] = (identifier, resolved)
 

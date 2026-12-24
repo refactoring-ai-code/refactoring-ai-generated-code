@@ -1,0 +1,61 @@
+{
+  "corpus_sha256": "3643f8109d45df38fb55858ca8901cdfc60cd68a8ff3668a672e20197c68a0a3",
+  "profile": {
+    "context": 16384,
+    "build": "b12774-171527522"
+  },
+  "max_findings": 1,
+  "transport_timeout_seconds": 300,
+  "review_deadline_seconds": 450,
+  "cases": {
+    "L01": {
+      "status": "COMPLETED",
+      "reason": null,
+      "profile": {
+        "context": 16384,
+        "build": "b12774-171527522"
+      },
+      "units": [
+        {
+          "unit_id": "unit:898999c4cebc61b69fea46464d87b5a230dfd2c9410b7fbcbe6a2a2ee5f7fcae",
+          "reason": null,
+          "input_tokens": 637,
+          "output_tokens": 116,
+          "seconds": 21.029708499999742,
+          "missing_context": []
+        }
+      ],
+      "findings": []
+    },
+    "L02": {
+      "status": "COMPLETED",
+      "reason": null,
+      "profile": {
+        "context": 16384,
+        "build": "b12774-171527522"
+      },
+      "units": [
+        {
+          "unit_id": "unit:b57ec28fabfa6a9dcd1431cdf61e13280d69ad333d6a600eeb0b52b8979c78bf",
+          "reason": null,
+          "input_tokens": 625,
+          "output_tokens": 260,
+          "seconds": 24.019128499999624,
+          "missing_context": []
+        }
+      ],
+      "findings": [
+        {
+          "category": "SECRET_EXPOSURE",
+          "locations": [
+            {
+              "path": "sample.py",
+              "start_line": 2,
+              "end_line": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

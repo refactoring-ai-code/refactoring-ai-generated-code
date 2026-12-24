@@ -1,6 +1,7 @@
 """Owner-scoped projections of the existing run, retry, and artifact stores."""
 
 import json
+import re
 from base64 import b64decode
 from binascii import Error as DecodeError
 from hashlib import sha256
@@ -205,6 +206,42 @@ def _new_findings(proof, evidence, artifacts, combined, final_subject):
     return list(static.values()), security
 
 
+def _unit_summary(proof, receipt, zip_id):
+    """Validate finalized counters against their selected jobs and archive verdict."""
+    summary = proof.get("unit_outcomes")
+    if summary is None:
+        return {}
+    try:
+        units = summary["units"]
+        chosen = {item["job_id"] for item in receipt["selected"]}
+        ids = {unit["job_id"] for unit in units}
+        validated = bool(zip_id) and receipt["verdict"] == "VALIDATED"
+        solved = chosen if validated else set()
+        if not units or len(ids) != len(units) or not chosen <= ids:
+            raise ValueError
+        for item in units:
+            key = item["job_id"]
+            if (set(item) != {"job_id", "selected", "stage", "solved", "kept_at_v0"}
+                    or not re.fullmatch(r"job:[a-f0-9]{64}", key)
+                    or item["selected"] is not (key in chosen)
+                    or item["solved"] is not (key in solved)
+                    or item["kept_at_v0"] is not (key not in solved)
+                    or key in chosen and item["stage"] != "APPLICABLE"
+                    or item["stage"] not in {"APPLICABLE", "REJECTED", "CONTEXT_REQUIRED",
+                                             "UNVERIFIED", "TRANSPORT_UNAVAILABLE"}):
+                raise ValueError
+        counts = {
+            "denominator": len(ids), "solved": len(solved),
+            "rejected": sum(u["stage"] == "REJECTED" for u in units),
+            "kept_at_v0": len(ids - solved), "still_open": len(ids - solved),
+        }
+        if any(type(summary[k]) is not int or summary[k] != v for k, v in counts.items()):
+            raise ValueError
+    except (AttributeError, KeyError, TypeError, ValueError):
+        raise SnapshotCorrupt("Inconsistent unit evidence.") from None
+    return {"unit_outcomes": {**counts, "units": units}}
+
+
 def report(engine, actor, analysis_id):
     with engine.begin() as db:
         db.exec_driver_sql("BEGIN")
@@ -241,7 +278,8 @@ def report(engine, actor, analysis_id):
         and archive_id == f"artifact:{finalization.archive_sha256}" else None
     )
     return {
-        **result, "measurements": comparisons(metrics, evidence), "attempts": attempt_history,
+        **result, **_unit_summary(proof, receipt, zip_id),
+        "measurements": comparisons(metrics, evidence), "attempts": attempt_history,
         "timeline": [dict(event) for event in timeline], "new_quality_findings": quality,
         "new_security_finding_ids": security, "zip_artifact_id": zip_id,
     }

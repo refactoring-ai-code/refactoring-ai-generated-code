@@ -1,0 +1,77 @@
+{
+  "source_sha256": "3f71533c2f2c111ab885f3e1873a1ab54d081b4c655fed03c006a31b08f1f7b7",
+  "scanners": [
+    {
+      "findings": 0,
+      "in_scope_files": 2,
+      "out_of_scope_files": 0,
+      "reason": null,
+      "rules": "Embedded default rules plus the pinned Genesis rule file.",
+      "scope_sha256": "93c66bf61fb1cfd354a1cb0c29d53ff3e43694c02e3044af68b0662e49a81d3d",
+      "status": "COMPLETED",
+      "tool": {
+        "config_reason": null,
+        "config_sha256": "8eaa9a4c3b079679247cecb2f96500cf7982671bbebbb4b747e7feb2b3881b2a",
+        "tool_id": "gitleaks",
+        "version": "8.30.1",
+        "version_reason": null
+      }
+    },
+    {
+      "findings": 0,
+      "in_scope_files": 1,
+      "out_of_scope_files": 1,
+      "reason": null,
+      "rules": "Pinned Genesis local Python and JavaScript/TypeScript rules.",
+      "scope_sha256": "ddfb5bcb178ed2a682807aeb3223bb43239b32e962b18835b57492d6acd9f660",
+      "status": "COMPLETED",
+      "tool": {
+        "config_reason": null,
+        "config_sha256": "f516155a934e628c39d1af07da181d1148fc7651408af6b07fb01b109bf2a294",
+        "tool_id": "semgrep",
+        "version": "1.187.0",
+        "version_reason": null
+      }
+    },
+    {
+      "findings": 0,
+      "in_scope_files": 1,
+      "out_of_scope_files": 1,
+      "reason": null,
+      "rules": "Operator-provided OSV offline advisory archives.",
+      "scope_sha256": "b017fd131b5157192912b11dda96d69daa7ad961c5e773f2b20aec19fec529b3",
+      "status": "COMPLETED",
+      "tool": {
+        "config_reason": null,
+        "config_sha256": "b29fda219cd2a6a018cb79fae249b6989a1dae4e86ebe587f95663a84d836c82",
+        "tool_id": "osv-scanner",
+        "version": "2.7.1",
+        "version_reason": null
+      }
+    }
+  ],
+  "mask_verified": true,
+  "profile": {
+    "context": 16384,
+    "build": "b12774-171527522"
+  },
+  "units": [
+    {
+      "unit_id": "unit:3fa58d393f68d03f6d3287c55b65461c327e21fbe881f314c7c8c9884d076588",
+      "reason": "MISSING_CONTEXT",
+      "input_tokens": 667,
+      "output_tokens": 486,
+      "seconds": 46.917833399998926,
+      "missing_context": [
+        "dependency:4201a2e67affb71f830893e4a5513abb69ee8a3c"
+      ]
+    }
+  ],
+  "status": "INCOMPLETE",
+  "reason": null,
+  "categories": [
+    "CONFIGURATION",
+    "INPUT_VALIDATION",
+    "INPUT_VALIDATION"
+  ]
+}
