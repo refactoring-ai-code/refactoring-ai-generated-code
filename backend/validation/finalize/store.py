@@ -21,6 +21,7 @@ from backend.core.workflow import (
     record_gate_approval,
     utc_now,
 )
+from backend.refactoring.retry.ledger import _units
 from backend.storage.database import state_write
 from backend.storage.source_snapshots import SnapshotUnavailable
 from backend.storage.state_schema import approvals, issue_selections
@@ -106,6 +107,10 @@ class PatchFinalizations:
         with self.snapshots.engine.begin() as db:
             db.exec_driver_sql("BEGIN")
             run, baseline, selection, _ = self._load(db, actor, analysis_id)
+            if not db.scalar(select(_units.c.job_id).where(
+                _units.c.run_id == baseline.scope.run_id,
+            ).limit(1)):
+                raise SnapshotUnavailable("No unit evidence for this run.")
             snapshot = review(db, baseline, selection)
             decision = self._decision(db, baseline.scope.run_id, actor)
             selected, validated = [], False

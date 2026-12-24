@@ -83,6 +83,7 @@ def test_bounded_replacement(ext, header, trailer):
     _, changes = unit_diff(source, location, unit.replace("x + 0", "x"), (), Limits())
     assert changes[0].after_sha256 == sha256(raw.replace(b"x + 0", b"x")).hexdigest()
     for bad in (unit + "\nclass Extra {}", unit.replace("x", "y"), unit + "\n// outside",
+                unit.replace("return x + 0", "int extra = 1"),
                 unit.replace("return x + 0", "return x; } void other() { return 0")):
         with pytest.raises(GenerationFailed) as error:
             unit_diff(source, location, bad, (), Limits())

@@ -36,6 +36,16 @@ checkout root unless otherwise noted. Counts overlap across focused runs.
 | C# and C++ identifier-only range refusal | 0 | 2 | 0 |
 | python -B experiments/java-pilot/verify_integrity.py | 0 | 2 inventories | 0 |
 
+The checkpoint's seven product cases passed in one Linux run (zero skips,
+283.73 s). Five rejected a regression, then accepted a corrected proposal
+from V0. Two stopped before model dispatch. Subsequent work retained the
+Java local declaration during refactoring and added owner history counts.
+The frontend passed 71 tests and its production build with Node 24.22.2
+and npm 11.19.1. npm audit reported critical severity for Vite and high
+severity for Monaco Editor and DOMPurify on the existing lock. Dependency
+changes require separate review. Local governance passed 91 tests, the
+documentation check, repository hygiene and the pinned pilot inventory.
+
 The original C# and C++ positive attempts stopped at unresolved method
 ranges. The refusal checks prove safe behavior only. The product suite
 exercises a broken proposal followed by a corrected one on the five
@@ -52,6 +62,7 @@ Real Groq generation is NOT_RUN. Four explicit opt-in smoke cases collect.
 The seven-language product matrix, release-grade local review, mixed final
 delivery, file-level and multi-target jobs and full unit detail in printed
 reports remain open. The existing web-only image needs the full worker
-environment for this flow. Hosted task checks and independent review are
-pending. No task merge, acceptance, issue closure or rotation is claimed.
+environment for this flow. [PR #142](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/142)
+has an independent review request for @tahaugurtoyran. GitHub showed
+zero submitted reviews at this checkpoint. Final hosted checks are pending. No task merge, acceptance, issue closure or rotation is claimed.
 Resume #35 on this branch before preparing #36.

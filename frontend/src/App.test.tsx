@@ -283,6 +283,7 @@ describe("owner history", () => {
       await settle(() => expect(host.textContent).toContain("evidence:baseline"));
       expect(host.textContent).toContain("One or both measurements are missing.");
       expect(host.textContent).toContain("attempt:failed");
+      await settle(() => expect(host.textContent).toContain("Unit outcomes are unavailable"));
       expect(host.textContent).not.toContain("Download final ZIP");
       expect(host.querySelector("tbody td")?.textContent).toBe("0metric:baselineevidence:baseline");
       expect(request).toHaveBeenCalledWith("/api/analyses/history?offset=0", expect.objectContaining({
@@ -310,6 +311,13 @@ describe("owner history", () => {
     const request = vi.spyOn(globalThis, "fetch").mockImplementation(async (path) => {
       const url = String(path);
       if (url.includes("?offset=")) return Response.json({ runs: [run], next_offset: null });
+      if (url.endsWith("/unit-outcomes")) return Response.json({
+        scope: run, denominator: 2, solved: 1, rejected: 1, kept_at_v0: 1, still_open: 1,
+        units: [
+          { job_id: "job:fixed", stage: "APPLICABLE", solved: true, kept_at_v0: false },
+          { job_id: "job:failed", stage: "REJECTED", solved: false, kept_at_v0: true },
+        ],
+      });
       if (url.endsWith("/report.pdf") && pdfAttempts++ === 0) {
         return new Response(null, { status: 503 });
       }
@@ -331,6 +339,9 @@ describe("owner history", () => {
       await settle(() => expect(host.textContent).toContain("analysis:completed"));
       await click(button("analysis:completed"));
       await settle(() => expect(host.textContent).toContain("project:completed"));
+      await settle(() => expect(host.textContent).toContain("job:failed"));
+      expect(host.querySelector(".unit-counts")?.textContent).toContain("Solved1 / 2");
+      expect(host.textContent).toContain("Kept at V01 / 2");
       expect(host.textContent).toContain("version:completed");
       expect(request.mock.calls.some(([path]) => String(path).endsWith("/narrative"))).toBe(false);
       await click(button("Download PDF"));

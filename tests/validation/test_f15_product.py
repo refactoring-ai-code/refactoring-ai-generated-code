@@ -83,14 +83,15 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
         ).replace(
             b"    public record",
             b"    private static int remainder(int available, int quantity) {\n"
-            b"        int spare = 1;\n        return available - quantity;\n"
+            b"        int balance = available - quantity;\n        return available - quantity;\n"
             b"    }\n\n    public record",
         )
-        digest = "ee957b84b30218200ee1038615b68438fa8171060188abc04d0daa1303c10e43"
+        digest = "232a2fe8e08dae19aa4bb2c68b94d56f4143db2e36f73c431da832093c6bb1e2"
         assert sha256(files[source]).hexdigest() == digest
         monkeypatch.setattr(java_pilot, "SOURCE_SHA256", digest)
         monkeypatch.setattr(sandbox_service, "SOURCE_SHA256", digest)
-        name, marker = "remainder", "        int spare = 1;"
+        name = "remainder"
+        marker, replacement = "return available - quantity;", "return balance;"
         rule = "pmd/java/bestpractices/UnusedLocalVariable"
     elif language == "go":
         name = "Normalize"
@@ -100,7 +101,8 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
         rule = "readability-simplify-boolean-expr"
         marker, replacement = "enabled == true", "enabled"
     elif language == "csharp":
-        name, rule, marker = "Clamp", "CS0219", "        int unused = 1;"
+        name, rule = "Clamp", "CS0219"
+        marker, replacement = "? 0", "? unused - 1"
     elif language == "python":
         files[source] = files[source].replace(
             b"max(value, 0)", b"value if (value >= 0) == True else 0",
@@ -150,12 +152,12 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
         candidate = unit.replace(marker, replacement)
         if len(calls) == 1:
             old, broken = {
-                "java": ("available - quantity", "available + quantity"),
+                "java": ("return balance;", "return -balance;"),
                 "python": ("else 0", "else -1"),
                 "javascript": ("Math.max(0, value)", "value"),
                 "typescript": ("Math.max(0, value)", "value"),
                 "go": ("return 0", "return -1"),
-                "csharp": ("? 0", "? -1"),
+                "csharp": ("? unused - 1", "? unused"),
                 "cpp": ("return enabled", "return false"),
             }[language]
             assert old in candidate

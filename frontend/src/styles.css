@@ -1197,6 +1197,22 @@ h1 {
   border-color: #417f69;
   background: #edf4ec;
 }
+.unit-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.unit-counts div {
+  padding: 12px 16px;
+  border-left: 3px solid #417f69;
+  background: #edf4ec;
+}
+.unit-counts dd {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .history-actions {
   display: flex;
   gap: 8px;

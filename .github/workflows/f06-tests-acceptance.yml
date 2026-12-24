@@ -210,6 +210,14 @@ jobs:
           ]
           if len(cpp) != 8:
               raise SystemExit("Expected eight real C++ sandbox and scanner acceptance cases")
+          product = [
+              case for case in cases
+              if case.get("classname", "").rsplit(".", 1)[-1] == "test_f15_product"
+              and case.get("name", "").startswith("test_product_path[")
+          ]
+          if len(product) != 7:
+              raise SystemExit("Expected seven product path cases including blocked profiles")
+          print(f"F15 product cases executed: {len(product)}")
           if any(case.find("skipped") is not None for case in cases):
               raise SystemExit("F06 tests unexpectedly skipped")
           print(f"F06 tests executed: {len(cases)}, Java sandbox tests: {len(sandbox)}, "

@@ -73,9 +73,6 @@ def unit_diff(
         if (source.file.path.endswith((".ts", ".js", ".tsx", ".jsx"))
                 and before.strip() == "debugger;" and not after.strip()):
             continue
-        if (source.file.path.endswith((".cs", ".java")) and not after.strip()
-                and re.fullmatch(r"\s*int [a-zA-Z_]\w* = [0-9]+;", before)):
-            continue
         if before != after and _editable(before) != _editable(after):
             raise GenerationFailed(Failure.INVALID_PATCH)
     text = source.eol.join((*source.lines, ""))
