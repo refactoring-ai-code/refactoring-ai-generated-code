@@ -1368,6 +1368,7 @@
         "backend/workers/",
         "backend/api/",
         "backend/app/main.py",
+        "backend/validation/finalize/",
         "backend/validation/candidates/",
         "backend/storage/migrations/",
         "frontend/"
