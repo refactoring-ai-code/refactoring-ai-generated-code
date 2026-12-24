@@ -76,6 +76,10 @@ def test_semgrep_real_report_resolves_unicode_crlf(tmp_path):
         "manifest_sha256": "f" * 64, "manifest": {"excluded": []},
     }
     result = normalize(description, sources, [receipt])
+    scope = result.bundle.scope
+    assert normalize(description, sources, [receipt], approved_scope=scope).bundle.scope == scope
+    with pytest.raises(InvalidSnapshot):
+        normalize(description, {"changed.py": SOURCE}, [receipt], approved_scope=scope)
     location = next(row for row in result.bundle.records if row.kind == "SourceLocation")
     assert location.resolution == "RESOLVED"
     assert (location.start_line, location.start_column) == (2, 22)

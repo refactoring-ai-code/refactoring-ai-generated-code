@@ -63,7 +63,7 @@ def test_product_path(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, lan
 
 
 def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, relative, *,
-             live=False):
+             live=False, review_hook=None):
     client, owner, other = gate_api
     image = os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"]
     monkeypatch.setenv("GENESIS_SANDBOX_IMAGE_ID", image)
@@ -111,6 +111,11 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     else:
         files[source] = files[source].replace(b"  return", b"  debugger;\n  return")
         rule, marker = "no-debugger", "  debugger;"
+    if review_hook:
+        assert language == "python"
+        files[source] = files[source].replace(
+            b"    return", b"    # private-fixture-marker\n    return",
+        )
     frozen = seal(files, *known_suite(root)).manifest if root else None
     upload = client.post(
         "/api/projects", headers={**owner, "Idempotency-Key": "f15-web-upload"},
@@ -131,6 +136,9 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     assert state == State.AWAITING_ISSUE_SELECTION
     endpoint = "/api/analyses/" + analysis
     bundle, passing = IssueSelections(store).findings(ACTOR, analysis)
+    if review_hook:
+        assert b"private-fixture-marker" in files[source]
+        review_hook(store, analysis, bundle, source)
     finding, = [r for r in bundle.records if r.kind == "Finding" and r.rule_id == rule]
     review = tmp_path / "review.json"
     review.write_text(reviewed_fixture(bundle, finding, name).model_dump_json())
