@@ -1,41 +1,57 @@
-# F14-MIX · Mixed-language integration delivery
+# F15-P0 #35 release assessment
 
-[F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/34)
-is assigned to Taha Uğur Toyran (@tahaugurtoyran), rotation index 4.
-The task branch is feature/34-f14-mix. The handoff baseline was
-b2b7baa791dcf5c25b2c37f6c4da6da1233efda3. The approved implementation baseline is
-2f6bc0ee741a290229c48e363e99bd022fb98e13 after
-[scope PR #135](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/135)
-and [scope PR #136](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/136).
+**BLOCKED, acceptance pending.** Burkay Cakar (@cakarburkayy), rotation index 0.
+Task branch feature/35-f15-p0. The last accepted product delivery is
+[F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/137)
+with [acceptance #138](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/138).
+The scope baseline is d9186ba9044b91412846b1bb1e97a235e65e10bd.
+See the [task matrix](docs/F15-P0.md) for the product flow, evidence boundary,
+manual smoke command and remaining prerequisites.
 
-Prerequisites #32, #33, #40, #41 and #42 have trusted acceptance records. The
-[F14-CPP delivery report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/23079e448bebfc9afa2935a7b84053b0b374d36f/report.md)
-and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/23079e448bebfc9afa2935a7b84053b0b374d36f/docs/F14-CPP.md)
-pin the immediate predecessor. Its [PR F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49659808159)
-and [main F06 run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/49662618129)
-recorded 87 tests with zero skips.
+## Implementation checkpoint
 
-| Criterion | Evidence expected on the task PR |
-| --- | --- |
-| Seven adapters | The backend suite routes one mixed manifest and runs its analyzer through the registered adapters. It checks the actual Java, Python and JS/TS parser evidence and retains the C++ context limitation. The F06 matrix exercises all seven sandbox profiles. |
-| Separate toolchains, tests and coverage | The F06 matrix asserts matching component IDs and suite identities, actual tool versions, passing outcomes, zero skips, and distinct test and coverage evidence. |
-| Honest React/TS + Python and native boundaries | The React HTTP reference and native HTTP/ABI observations remain unresolved. The Explorer retains explicit unavailable states and dependency uncertainty. |
-| Guarded behavior claims | Java and Python receipts cover only the selected component files. The Explorer links metrics through component evidence and reports the limits of cross-component behavior. |
+[53fd125](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/53fd1252dd27114c71113f4d73a5d050d53c4502)
+connects the approval callback, unit grouping and three-attempt ledger,
+bounded provider response, trusted profile reconstruction, candidate and
+combined validation, and owner-only unit outcomes. A configuration error
+or missing context cannot grant approval. Changes preserve the original
+pilot files and frozen suite. Separate Python and Node compiler checks
+run in the isolated image. Coverage records are bound to the actual subject.
 
-## Local verification and hosted checks
+## Local evidence
 
-On Windows, the frontend check passed the contract fixture check, 71 tests and
-the production build. The local Node version was 24.22.0; hosted CI pins 24.22.2.
-Ruff, documentation and repository hygiene checks passed. With Python 3.13.17,
-the focused backend command passed 4 tests and deselected 8 hosted cases.
-After installing verified Java, Maven and PMD, the full Windows adapter command
-reported 154 passed, seven failures and two setup errors in scanner, Roslyn,
-Go and symbolic-link cases. The hosted backend check supplies those tools.
-The governance
-suite requires Linux for two symbolic-link cases that encounter WinError 1314
-on this Windows host. Full F06 requires the hosted Linux image. GitHub checks
-on the task PR and its main merge provide the final test and integrity evidence.
+Incremental runs used the branch leading to the checkpoint above. The host
+was Windows with WSL Ubuntu, Python 3.13.17 and Docker Desktop Linux
+29.7.2. The seven-profile image ID was
+sha256:f78144843d4b5ae74d49bad355126d62fde26497a410a2336e90111537f3a2c5.
+All pytest commands used -c backend/pyproject.toml --rootdir . from the
+checkout root unless otherwise noted. Counts overlap across focused runs.
 
-The change preserves the approved source fixture bytes, original frozen
-manifests and acceptance records. See the [technical report](docs/F14-MIX.md)
-for evidence semantics. Task delivery awaits acceptance.
+| Command or test selection | Exit | Passed | Skipped |
+|---|---:|---:|---:|
+| python -m pytest backend/tests .github/scanners/test_smoke.py tests/language_adapters/test_f15_security.py | 0 | 47 | 0 |
+| python -m pytest tests/language_adapters | 0 | 185 | 0 |
+| python -m pytest tests/validation --ignore=tests/validation/test_f15_product.py | 0 | 100 | 0 |
+| Product upload, two approvals, unit counts and archive checks with a synthetic proposal | 0 | 5 | 0 |
+| C# and C++ identifier-only range refusal | 0 | 2 | 0 |
+| python -B experiments/java-pilot/verify_integrity.py | 0 | 2 inventories | 0 |
+
+The original C# and C++ positive attempts stopped at unresolved method
+ranges. The refusal checks prove safe behavior only. The product suite
+exercises a broken proposal followed by a corrected one on the five
+other profiles. A test-only Java digest and synthetic review metadata
+are explicit limitations. The separate sandbox suite covers broken
+baselines, missing tests, individual regressions and combined regression.
+The adapter suite includes timeout, signature and independent-unit checks.
+The [live Qwen runs](tests/e2e/f15-p0/README.md) include two incomplete
+scanner-backed reviews and one completed review with an unconfirmed label.
+
+## Outstanding acceptance gates
+
+Real Groq generation is NOT_RUN. Four explicit opt-in smoke cases collect.
+The seven-language product matrix, release-grade local review, mixed final
+delivery, file-level and multi-target jobs and full unit detail in printed
+reports remain open. The existing web-only image needs the full worker
+environment for this flow. Hosted task checks and independent review are
+pending. No task merge, acceptance, issue closure or rotation is claimed.
+Resume #35 on this branch before preparing #36.
