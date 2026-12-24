@@ -48,8 +48,9 @@ from backend.validation.sandbox.service import (
     _verified_workspace,
 )
 
-from .analysis import Measurements, measure_quality, measure_security
+from .analysis import Measurements, Quality, measure_quality, measure_security
 from .pilot import JavaPilot, execute_pilot
+from .scripts import ScriptPilot, script_pair, script_quality
 from .workspace import ApplyUnavailable, InvalidCandidate, apply_candidate, manifest_bytes
 
 
@@ -268,6 +269,58 @@ def _run_sealed_regression(worker, pilot, before, after, identity, data):
     )
 
 
+def _script_regression(worker, pilot, metadata, before, after, identity, data):
+    try:
+        (original, left), (trial, right), compilation = script_pair(
+            worker.runtime, pilot, metadata, identity["scope"], before, after,
+            identity["subject_sha256"],
+        )
+    except (ValueError, KeyError, SnapshotCorrupt):
+        return Regression(reason="SCRIPT_SUITE_UNVERIFIED")
+    for receipt, proof in ((original, left), (trial, right)):
+        # The baseline test/metric identifiers are deterministic and already
+        # belong to Gate 1. Keep the new Docker receipt for the comparison run.
+        bundle = receipt.evidence if receipt is original else proof.bundle
+        data.records.extend(r for r in bundle.records
+                            if isinstance(r, (Evidence, TestResult, Metric)))
+        data.artifacts.extend(bundle.artifacts)
+        data.payloads[receipt.evidence.records[0].artifact_id] = receipt.receipt
+    if (not original.result.environment_sha256
+            or original.result.environment_sha256 != trial.result.environment_sha256
+            or left.facts["test"]["outcome"] != "PASSED"):
+        return Regression(reason="BASELINE_COMPARISON_UNVERIFIED")
+    initial, current = (p.facts["coverage"]["percent"] for p in (left, right))
+    coverage = "COVERAGE_NOT_COMPARABLE"
+    if initial is not None and current is not None:
+        coverage = "COVERAGE_LOSS" if current < initial else None
+    behavior = right.facts["test"]["outcome"]
+    tests = [r for r in right.bundle.records if isinstance(r, TestResult)]
+    build_ids = []
+    build = right.facts.get("build", {}).get("status", "UNVERIFIED")
+    if compilation is not None:
+        result = compilation.result
+        if (not result.environment_sha256 or result.image_id != trial.result.image_id
+                or compilation.evidence is None):
+            return Regression(reason="BUILD_UNVERIFIED")
+        proof = compilation.evidence.records[0]
+        data.records.append(proof)
+        data.artifacts.extend(compilation.evidence.artifacts)
+        data.payloads[proof.artifact_id] = compilation.receipt
+        build_ids.append(proof.id)
+        if result.status == "COMPLETED" and result.container_exit_code == 0:
+            build = "PASSED"
+        elif result.reason == "COMMAND_EXITED_NONZERO":
+            build = "FAILED"
+    return Regression(
+        build=build, behavior=behavior, execution="COMPLETED",
+        reason=None if behavior == "PASSED" else "REGRESSION" if behavior == "FAILED"
+        else "TESTS_UNVERIFIED",
+        coverage_reason=coverage, test_ids=tuple(r.id for r in tests),
+        evidence_ids=(*build_ids, *(eid for t in tests for eid in t.evidence_ids)),
+        facts={"baseline": left.facts, "candidate": right.facts},
+    )
+
+
 class CandidateValidator:
     """The trusted dispatcher supplies a bounded patch policy and analyzed scope."""
 
@@ -279,7 +332,7 @@ class CandidateValidator:
         self, *, actor_id: str, baseline: ContractBundle, draft: PatchDraft, policy: PatchPolicy,
         quality_paths: tuple[str, ...], pilot: JavaPilot | None = None, limits: Limits = Limits(),
         csharp: CSharpPilot | None = None, go: GoPilot | None = None,
-        cpp: CppPilot | None = None,
+        cpp: CppPilot | None = None, script: ScriptPilot | None = None,
     ) -> CandidateOutcome:
         candidate = draft.candidate
         scope = baseline.scope
@@ -297,6 +350,13 @@ class CandidateValidator:
         )
         if actor_id != selection.actor_id:
             return CandidateOutcome("UNVERIFIED", ("RUN_PRECONDITION_FAILED",))
+        if draft.members and (
+            draft.members[0] != candidate.target_finding_id
+            or len(set(draft.members)) != len(draft.members)
+            or not set(draft.members) <= set(selection.selected_finding_ids)
+            or candidate.job_id != "job:" + canonical_sha256(["F15", selection.id, draft.members])
+        ):
+            return CandidateOutcome("REJECTED", ("PATCH_CONTRACT_INVALID",))
         if not self.sandbox.consent_version:
             return CandidateOutcome("UNVERIFIED", ("SANDBOX_NOT_CONFIGURED",))
         snapshots = self.sandbox.snapshots
@@ -304,8 +364,13 @@ class CandidateValidator:
             metadata = snapshots.describe(actor_id, scope.version_id)
             if not self.sandbox._authorized(actor_id, scope, metadata):
                 return CandidateOutcome("UNVERIFIED", ("RUN_PRECONDITION_FAILED",))
-            if sum(item is not None for item in (pilot, csharp, go, cpp)) > 1:
+            if sum(item is not None for item in (pilot, csharp, go, cpp, script)) > 1:
                 return CandidateOutcome("REJECTED", ("MULTIPLE_EXECUTION_PROFILES",))
+            if script is not None and (
+                script.frozen.suite not in policy.expected_test_suites
+                or script.component not in route(metadata["manifest"]).components
+            ):
+                return CandidateOutcome("REJECTED", ("SCRIPT_COMPONENT_OR_SUITE_UNVERIFIED",))
             if csharp is not None and (
                 csharp.frozen.suite not in policy.expected_test_suites
                 or csharp.component not in route(metadata["manifest"]).components
@@ -342,7 +407,8 @@ class CandidateValidator:
                 outputs = apply_candidate(derivative.path, before, draft, policy, limits)
                 return self._measure(
                     submitted, policy, candidate, before, outputs, v0.path, derivative.path,
-                    metadata, tuple(sorted(set(quality_paths))), pilot, csharp or go or cpp,
+                    metadata, tuple(sorted(set(quality_paths))), pilot,
+                    csharp or go or cpp or script, draft.members,
                 )
         except InvalidCandidate as error:
             return CandidateOutcome("REJECTED", (str(error),))
@@ -353,7 +419,7 @@ class CandidateValidator:
 
     def _measure(
         self, submitted, policy, candidate, before, after, baseline_root, candidate_root,
-        metadata, quality_paths, pilot, sealed,
+        metadata, quality_paths, pilot, sealed, members=(),
     ) -> CandidateOutcome:
         manifest = manifest_bytes(after)
         subject = sha256(manifest).hexdigest()
@@ -366,21 +432,47 @@ class CandidateValidator:
             redaction="NO_SENSITIVE_CONTENT",
         )
         data = Measurements(artifacts=[artifact], payloads={artifact.id: manifest})
-        if sealed is not None:
+        if isinstance(sealed, ScriptPilot):
+            regression = _script_regression(
+                self.sandbox, sealed, metadata, before, after, identity, data,
+            )
+        elif sealed is not None:
             regression = _run_sealed_regression(self.sandbox, sealed, before, after, identity, data)
         else:
             regression = _run_regression(self.sandbox, pilot, before, after, identity, data)
         records = {record.id: record for record in submitted.records}
-        target = records[candidate.target_finding_id]
-        quality = measure_quality(
-            data, self.quality, baseline_root, candidate_root, quality_paths, target,
-            [item for item in (records[id_] for id_ in target.location_ids)
-             if isinstance(item, SourceLocation)], before, identity,
-            [record for record in submitted.records if isinstance(record, Metric)],
-            cpp_component=sealed.component if isinstance(sealed, CppPilot) else None,
-            cpp_runtime=self.sandbox.runtime if isinstance(sealed, CppPilot) else None,
+        results = []
+        for identifier in members or (candidate.target_finding_id,):
+            target = records[identifier]
+            if isinstance(sealed, ScriptPilot):
+                if len(target.location_ids) != 1:
+                    return CandidateOutcome("UNVERIFIED", ("QUALITY_NOT_COMPARABLE",))
+                results.append(script_quality(
+                    data, identity, sealed.component, before, after, target,
+                    records[target.location_ids[0]],
+                    [record for record in submitted.records if isinstance(record, Metric)],
+                ))
+                continue
+            results.append(measure_quality(
+                data, self.quality, baseline_root, candidate_root, quality_paths, target,
+                [item for item in (records[id_] for id_ in target.location_ids)
+                 if isinstance(item, SourceLocation)], before, identity,
+                [record for record in submitted.records if isinstance(record, Metric)],
+                cpp_component=sealed.component if isinstance(sealed, CppPilot) else None,
+                cpp_runtime=self.sandbox.runtime if isinstance(sealed, CppPilot) else None,
+            ))
+        worst = min(results, key=lambda item: (
+            "WORSE", "UNCHANGED", "NOT_COMPARABLE", "IMPROVED",
+        ).index(item.outcome))
+        quality = Quality(
+            worst.outcome, worst.reason,
+            tuple(metric for result in results for metric in result.metric_ids),
+            max(result.new_findings for result in results),
         )
-        security = measure_security(data, metadata, before, after, identity)
+        security = measure_security(
+            data, metadata, before, after, identity,
+            sealed.component.language if isinstance(sealed, ScriptPilot) else None,
+        )
         result = ValidationResult(
             **identity, id=f"validation:{uuid4().hex}", kind="ValidationResult",
             candidate_ids=[candidate.id], validation_scope="CANDIDATE",
@@ -405,6 +497,7 @@ class CandidateValidator:
             (bool(security.new_finding_ids), "NEW_SECURITY_FINDINGS"),
         ) if condition)
         uncertain = tuple(reason for condition, reason in (
+            (regression.build not in {"FAILED", "PASSED"}, "BUILD_UNVERIFIED"),
             (regression.behavior == "UNVERIFIED", "BEHAVIOR_UNVERIFIED"),
             (quality.outcome == "NOT_COMPARABLE", "QUALITY_NOT_COMPARABLE"),
             (regression.coverage_reason not in {None, "COVERAGE_LOSS"}, "COVERAGE_UNVERIFIED"),

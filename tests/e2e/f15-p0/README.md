@@ -23,3 +23,33 @@ show two completed calls. L01 returned no findings in 21.03 s. L02 returned
 SECRET_EXPOSURE at line 2 in 24.02 s. The latter label does not describe the
 permissive role predicate on line 3. No accuracy or release claim follows from
 these responses. This diagnostic is outside automatic pytest discovery.
+
+## Source-bound scanner and Qwen trials
+
+The local_review.py harness runs real Gitleaks, Semgrep and offline OSV on a
+synthetic Python file and a pinned requirement. The Python adapter supplies
+symbols. The second stage checks both inventories and the Git tree, selects
+only score.py and verifies that the line-2 marker is absent from the masked
+request. The two processes exchange the generated packet through a local
+file. Run from the repository root with the root on PYTHONPATH. The Linux
+stage requires the scanner tools and GENESIS_OSV_CACHE. The review host
+requires the pinned loopback server shown above.
+
+~~~text
+python tests/e2e/f15-p0/local_review.py prepare PACKET
+python tests/e2e/f15-p0/local_review.py review PACKET
+python tests/e2e/f15-p0/local_review.py prepare SECOND_PACKET --standalone
+python tests/e2e/f15-p0/local_review.py review SECOND_PACKET --standalone
+python tests/e2e/f15-p0/local_review.py review SECOND_PACKET --standalone --limit 1
+~~~
+
+| Fixture and limit | Exit | Observation |
+|---|---:|---|
+| max call, 3 | 1 | [Missing dependency context](qwen-unresolved.json) |
+| Inline expression, 3 | 1 | [Reference rejected](qwen-reference.json) |
+| Inline expression, 1 | 0 | [Completed with CONFIGURATION](qwen-standalone.json) |
+
+All three deterministic scanners completed and the masking assertion passed
+for both inputs. The CONFIGURATION label on this simple arithmetic example
+has no independent confirmation. These trials provide separate evidence of
+local review and rejection handling. Product-integrated review remains open.

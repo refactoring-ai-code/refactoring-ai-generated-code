@@ -286,7 +286,9 @@ def _coverage_records(
     }
     metric = recorder.add(
         "Metric", recorder.id("metric", "python_line_coverage"), name="python_line_coverage",
-        unit="PERCENT", currency_code=None, phase="BASELINE",
+        unit="PERCENT", currency_code=None,
+        phase=("BASELINE" if recorder.base["subject_sha256"]
+               == recorder.base["scope"]["baseline_sha256"] else "CANDIDATE"),
         value=round(100 * covered / statements, 6), measurement="MEASURED", reason=None,
         comparison=comparison, direction="HIGHER_IS_BETTER", population="NONE", denominator=None,
         attempt_ids=[], evidence_ids=[evidence_id],

@@ -19,6 +19,7 @@ from backend.refactoring.patch_scope import Limits
 from backend.refactoring.providers import Failure, GenerationFailed, ProviderRegistry
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable
 from backend.validation.candidates.pilot import JavaPilot
+from backend.validation.candidates.profiles import profile_kwargs
 from backend.validation.candidates.service import CandidateValidator
 from backend.workers.patch_requests import PatchRequest
 
@@ -41,6 +42,12 @@ def _transport_failure(error: GenerationFailed) -> TransportFailure:
 def _pilot_fingerprint(pilot: JavaPilot | None):
     if pilot is None:
         return None
+    if not isinstance(pilot, JavaPilot):
+        return {
+            "component": pilot.component.as_dict(),
+            "suite": pilot.frozen.suite.model_dump(mode="json"),
+            "manifest": sha256(pilot.frozen.manifest).hexdigest(),
+        }
     return {
         "paths": [pilot.source, pilot.pom, pilot.fixed_test],
         "suite": pilot.frozen.suite.model_dump(mode="json"),
@@ -86,6 +93,7 @@ class RetryRequests:
         reviewed_java: ContractBundle | None = None,
         reviewed_masks: Mapping[str, frozenset[int]] | None = None,
         protected_paths: tuple[str, ...] = (), limits: Limits = Limits(),
+        unit_scoped: bool = False,
     ) -> dict[str, JobResult[RetryResult]]:
         if request.egress != self._egress:
             raise GenerationFailed(Failure.EGRESS_DENIED)
@@ -113,7 +121,10 @@ class RetryRequests:
         plan = build_approved_dag(
             approval, java, max_tokens=self._egress.max_prompt_tokens,
             measure_tokens=measure_context, effect_evidence_ids=effects,
+            unit_scoped=unit_scoped,
         )
+        if unit_scoped:
+            self._ledger.bind_units(plan)
         masks = dict(reviewed_masks or {})
         manager = PatchManager(
             approval, self._provider, self._egress, cloud_consent=consent, limits=limits,
@@ -228,7 +239,7 @@ class RetryRequests:
         # Keep the scheduler slot and the lease while an isolated subprocess is cleaning up.
         pending = asyncio.create_task(asyncio.to_thread(
             self._validator.validate, actor_id=plan.actor_id, baseline=approval.bundle, draft=draft,
-            policy=policy, quality_paths=quality_paths, pilot=pilot, limits=limits,
+            policy=policy, quality_paths=quality_paths, limits=limits, **profile_kwargs(pilot),
         ))
         try:
             outcome = await asyncio.shield(pending)

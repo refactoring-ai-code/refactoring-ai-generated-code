@@ -41,6 +41,16 @@ _OPEN = {"READY", "GENERATING", "VALIDATING"}
 
 # The retry worker owns these additive tables in the existing state database.
 _metadata = MetaData()
+_units = Table(
+    "genesis_retry_units", _metadata,
+    Column("run_id", ForeignKey(issue_selections.c.run_id, ondelete="CASCADE"),
+           primary_key=True),
+    Column("finding_id", String, primary_key=True),
+    Column("job_id", String, nullable=False),
+    Column("leader", String, nullable=False),
+    Column("input_sha256", String, nullable=False),
+    Column("blocked", Boolean, nullable=False),
+)
 _history = Table(
     "genesis_retry_attempts", _metadata,
     Column("id", ForeignKey(attempts.c.id), primary_key=True),
@@ -84,6 +94,7 @@ class DraftReceipt(BaseModel):
     prompt_tokens: int
     completion_tokens: int
     response_sha256: str
+    members: tuple[str, ...] = ()
 
     @classmethod
     def from_draft(cls, draft: PatchDraft):
@@ -94,6 +105,7 @@ class DraftReceipt(BaseModel):
             self.candidate, self.attempt, self.artifact, self.diff,
             "Candidate generated for the approved quality target.",
             self.prompt_tokens, self.completion_tokens, self.response_sha256,
+            self.members,
         )
 
 
@@ -194,6 +206,31 @@ class RetryLedger:
         self.engine = engine
         with state_write(engine) as db:
             _metadata.create_all(db)
+
+    def bind_units(self, plan: TaskDAG) -> None:
+        """Freeze membership even for jobs without enough context for an attempt."""
+        expected = {
+            member: (job.id, job.finding_id, job.input_sha256, job.masked_payload is None)
+            for job in plan.jobs for member in job.members
+        }
+        check(len(expected) == sum(len(job.members) for job in plan.jobs),
+              "STALE_SELECTION", "job_id")
+        with state_write(self.engine) as db:
+            check(self._live(db, plan), "STALE_SELECTION", "selection_id")
+            current = {
+                r.finding_id: (r.job_id, r.leader, r.input_sha256, r.blocked)
+                for r in db.execute(select(_units).where(_units.c.run_id == plan.run_id))
+            }
+            if current:
+                check(current == expected, "STALE_SELECTION", "job_id")
+                return
+            check(not db.scalar(select(_history.c.id).where(_history.c.run_id == plan.run_id)),
+                  "STALE_SELECTION", "job_id")
+            for member, (job, leader, digest, blocked) in expected.items():
+                db.execute(_units.insert().values(
+                    run_id=plan.run_id, finding_id=member, job_id=job,
+                    leader=leader, input_sha256=digest, blocked=blocked,
+                ))
 
     @staticmethod
     def _live(db: Connection, plan: TaskDAG) -> bool:

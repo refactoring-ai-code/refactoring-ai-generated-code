@@ -189,6 +189,7 @@ async def input_lifespan(app: FastAPI) -> AsyncIterator[None]:
         )
         yield
     finally:
+        app.state.patch_worker = None
         app.state.input_service = None
         engine.dispose()
 

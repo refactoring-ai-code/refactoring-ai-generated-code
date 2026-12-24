@@ -1,15 +1,16 @@
 """Build a deterministic task DAG from a single authorized Gate 1 selection."""
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 
-from backend.core.schemas.models import ContractBundle, IssueSelection
+from backend.core.schemas.models import ContractBundle, IssueSelection, SourceLocation
 from backend.core.schemas.validation import canonical_sha256, check
 from backend.refactoring.context.budget import TokenMeasure
 from backend.refactoring.context.builder import ContextResult, assemble_context
 from backend.refactoring.context.gate1 import ApprovedSelection
+from backend.refactoring.context.graph import SymbolIndex
 
 from .footprint import Footprint, context_footprint
 
@@ -24,6 +25,8 @@ class Job:
     read_paths: tuple[str, ...] = field(repr=False)
     write_paths: tuple[str, ...] = field(repr=False)
     masked_payload: bytes | None = field(repr=False)
+    unit: SourceLocation | None = field(default=None, repr=False)
+    members: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -93,6 +96,7 @@ def build_approved_dag(
     measure_tokens: TokenMeasure | None = None,
     effect_evidence_ids: Mapping[str, str] | None = None,
     prerequisites: Mapping[str, Iterable[str]] | None = None,
+    unit_scoped: bool = False,
 ) -> TaskDAG:
     """Trusted entry point when independently reviewed effect evidence is available."""
     selection = approval.selection
@@ -118,6 +122,7 @@ def build_approved_dag(
         raise ValueError("Refactoring task prerequisites contain a cycle.") from None
 
     jobs: list[Job] = []
+    groups = {}
     earlier: list[tuple[Job, Footprint]] = []
     for finding_id in order:
         context = assemble_context(
@@ -129,10 +134,53 @@ def build_approved_dag(
             effect_evidence_id=effect_evidence_ids.get(finding_id),
         )
         footprint = context_footprint(context)
+        if unit_scoped:
+            # This entry point has no inter-finding prerequisites. Never silently
+            # collapse a dependency into its own parent.
+            check(not prerequisites, field="prerequisites")
+            index = SymbolIndex(context.catalog)
+            symbol = index.symbols.get(context.package.target_symbol_id)
+            location = index.locations[symbol.location_id] if symbol else None
+            key = finding_id if location is None else (
+                location.file_id, location.file_sha256, location.start_line,
+                location.start_column, location.end_line, location.end_column,
+            )
+            groups.setdefault(key, []).append((context, footprint, location))
+            continue
         ordered_after = tuple(
             job.finding_id for job, previous in earlier if footprint.conflicts_with(previous)
         )
         job = _job(context, footprint, selection, required[finding_id], ordered_after)
+        jobs.append(job)
+        earlier.append((job, footprint))
+
+    for group in groups.values():
+        context, _, location = group[0]
+        footprints = [f for _, f, _ in group]
+        footprint = Footprint(
+            frozenset().union(*(f.reads for f in footprints)),
+            frozenset().union(*(f.writes for f in footprints)),
+            frozenset().union(*(f.contracts for f in footprints)),
+            bool(location) and all(f.known for f in footprints),
+        )
+        edges = tuple(j.finding_id for j, f in earlier if footprint.conflicts_with(f))
+        parts = [_job(c, f, selection, (), edges) for c, f, _ in group]
+        members = tuple(p.finding_id for p in parts)
+        payload = None
+        # Unknown file-wide relationships serialize all peers. The exact target
+        # still needs complete context, including independent effect evidence.
+        if location and all(c.masked_payload for c, _, _ in group):
+            payload = b"[" + b",".join(c.masked_payload for c, _, _ in group) + b"]"
+        job = replace(
+            parts[0], unit=location, members=members, masked_payload=payload,
+            id="job:" + canonical_sha256(["F15", selection.id, members]),
+            input_sha256=canonical_sha256([
+                "F15", [p.input_sha256 for p in parts],
+                location.model_dump(mode="json", exclude={"recorded_at"}) if location else None,
+            ]),
+            read_paths=tuple(sorted({path for p in parts for path in p.read_paths})),
+            write_paths=tuple(sorted({path for p in parts for path in p.write_paths})),
+        )
         jobs.append(job)
         earlier.append((job, footprint))
 

@@ -211,7 +211,13 @@ def _measure_source_rule(
                 for report, raw in zip(reports, (before, after), strict=True)]
     if any(items is None for items in warnings):
         return Quality(reason="QUALITY_REPORT_UNVERIFIED")
-    location = locations[0]
+    return _compare_warnings(
+        collection, identity, context, warnings, target, locations[0],
+        {"clang-tidy": "cpp", "go-types": "go", "roslyn": "roslyn"}[target.tool.tool_id],
+    )
+
+
+def _compare_warnings(collection, identity, context, warnings, target, location, tool):
     selected = (location.path, target.rule_id)
     start = (location.start_line, location.start_column, location.end_line, location.end_column)
     initial, current = (Counter((path, rule) for path, rule, _ in rows) for rows in warnings)
@@ -227,8 +233,7 @@ def _measure_source_rule(
         ("CANDIDATE", current[selected], identity["subject_sha256"]),
     ):
         base = {**identity, "subject_sha256": subject}
-        label = {"clang-tidy": "cpp", "go-types": "go", "roslyn": "roslyn"}[target.tool.tool_id]
-        label += "-candidate-quality"
+        label = tool + "-candidate-quality"
         evidence = collection.proof(base, label, narrowed.tool, {
             "subject_sha256": subject, "target_rule": target.rule_id, "occurrences": count,
             "new_findings": new_count, "context": narrowed.model_dump(mode="json"),
@@ -258,9 +263,16 @@ class Security:
     new_finding_ids: tuple[str, ...]
 
 
-def _scan(sources: dict[str, bytes], advisory_cache: Path | None) -> list[Receipt]:
+def _scan(sources: dict[str, bytes], advisory_cache: Path | None, language=None) -> list[Receipt]:
+    from backend.analyzers.security.script_tools import scan_profile
+
     with TemporaryDirectory(prefix="genesis-candidate-scan-") as folder:
-        return [scan_tool(tool, Path(folder), sources, advisory_cache) for tool in TOOLS]
+        return [
+            scan_profile(Path(folder), sources, advisory_cache, language)
+            if language and tool == "osv-scanner"
+            else scan_tool(tool, Path(folder), sources, advisory_cache)
+            for tool in TOOLS
+        ]
 
 
 def _observation_keys(receipts: list[Receipt], sources: dict[str, bytes]):
@@ -275,12 +287,12 @@ def _observation_keys(receipts: list[Receipt], sources: dict[str, bytes]):
 
 def measure_security(
     collection: Measurements, metadata: dict, before: dict[str, bytes],
-    after: dict[str, bytes], identity: dict,
+    after: dict[str, bytes], identity: dict, language=None,
 ) -> Security:
     configured = os.environ.get("GENESIS_OSV_CACHE")
     cache = Path(configured) if configured else None
     try:
-        baseline, candidate = _scan(before, cache), _scan(after, cache)
+        baseline, candidate = _scan(before, cache, language), _scan(after, cache, language)
         subject = identity["subject_sha256"]
         scan = normalize({**metadata, "manifest_sha256": subject}, after, candidate)
     except (OSError, ValueError):
@@ -327,7 +339,8 @@ def measure_security(
         "subject_sha256": subject, "baseline_sha256": identity["scope"].baseline_sha256,
         "new_finding_ids": new, "comparable": comparable, "baseline": [
             {"tool": item.tool, "version": item.version, "config": item.config_sha256,
-             "status": item.status, "included": list(item.included)} for item in baseline
+             "status": item.status, "included": list(item.included), "reason": item.reason}
+            for item in baseline
         ],
     }
     observed = next(
