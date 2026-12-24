@@ -17,10 +17,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with:
-          distribution: temurin
-          java-version: '21.0.4+7.0.LTS'
+      - name: Install verified Temurin 21.0.4+7 archive
+        run: bash .github/install-temurin.sh
       - name: Install pinned and checksum-verified Maven
         shell: bash
         run: |
