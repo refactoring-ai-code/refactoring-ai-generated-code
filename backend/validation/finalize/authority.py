@@ -7,7 +7,12 @@ from sqlalchemy import inspect, select
 from sqlalchemy.engine import Connection
 
 from backend.core.schemas.models import ContractBundle, IssueSelection, ValidationResult
-from backend.core.schemas.validation import PatchPolicy, canonical_sha256, check, validate_bundle
+from backend.core.schemas.validation import (
+    PatchPolicy,
+    canonical_sha256,
+    check,
+    validate_patch_bundle,
+)
 from backend.refactoring.patch_manager import PatchDraft
 from backend.refactoring.retry.ledger import (
     MAX_ATTEMPTS,
@@ -135,11 +140,13 @@ def _candidate(connection, baseline, selection, row):
         and candidate.id == source.id == row.candidate_id
         and candidate.diff_artifact_id == draft.artifact.id == row.artifact_id
         and candidate.diff_sha256 == source.diff_sha256 == draft.artifact.sha256
+        and candidate.model == source.model
+        and getattr(candidate, "proposal", None) == getattr(source, "proposal", None)
         and candidate.allowed_paths == source.allowed_paths
         and candidate.changed_files == source.changed_files,
         "STALE_SELECTION", "attempt_id",
     )
-    bundle = validate_bundle(receipt.bundle, patch_policy=PatchPolicy(
+    bundle = validate_patch_bundle(receipt.bundle, patch_policy=PatchPolicy(
         baseline.scope, tuple(source.allowed_paths), tuple(baseline.files),
         tuple(baseline.test_suites),
     ))

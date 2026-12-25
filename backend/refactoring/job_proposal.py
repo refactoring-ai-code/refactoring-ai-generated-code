@@ -127,7 +127,8 @@ def _file_expression(raw, loc, replacement):
     raise GenerationFailed(Failure.INVALID_PATCH)
 
 
-def propose(approval, finding_id, *, negotiated, masks, model=None, replacements=None):
+def _build(approval, finding_id, *, negotiated, masks, model=None, replacements=None,
+           limits=Limits()):
     """Atomically admit a tool correction or a complete set of worker model replies."""
     if negotiated != VERSION:
         raise GenerationFailed(Failure.CONTEXT_REQUIRED)
@@ -150,7 +151,6 @@ def propose(approval, finding_id, *, negotiated, masks, model=None, replacements
     files = {item.path: item for item in bundle.files}
     protected = PatchPolicy(bundle.scope, (), (), ()).protected_paths
     targets, edits, sources = {}, {}, {}
-    limits = Limits()
     masks = _record_masks(records, set(files), masks)
     for identifier in finding.location_ids:
         loc = index.locations.get(identifier)
@@ -245,12 +245,25 @@ def propose(approval, finding_id, *, negotiated, masks, model=None, replacements
         schema_version=VERSION,
         scope=bundle.scope,
         selection_id=selection.id,
-        job_id="job:"
-        + canonical_sha256(
-            [VERSION, selection.id, finding_id, [t.model_dump(mode="json") for t in ordered]]
-        ),
+        job_id="job:" + canonical_sha256(["F15", selection.id, [finding_id]]),
         finding_ids=[finding_id],
         targets=ordered,
         origin=origin,
         diff_sha256=sha256(diff).hexdigest(),
-    ), diff
+    ), diff, changes
+
+
+def propose(approval, finding_id, *, negotiated, masks, model=None, replacements=None):
+    job, diff, _ = _build(approval, finding_id, negotiated=negotiated, masks=masks,
+                          model=model, replacements=replacements)
+    return job, diff
+
+
+def tool_correction(approval, finding_id, masks):
+    from subprocess import TimeoutExpired
+
+    try:
+        return _build(approval, finding_id, negotiated=VERSION, masks=masks)
+    except (OSError, ValueError, SyntaxError, RecursionError, TimeoutExpired,
+            TypeError, KeyError, IndexError):
+        raise GenerationFailed(Failure.CONTEXT_REQUIRED) from None

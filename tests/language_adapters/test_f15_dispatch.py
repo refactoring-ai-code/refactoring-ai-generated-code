@@ -151,3 +151,51 @@ async def test_worker_rejects_signature_and_continues_after_timeout(
         assert calls == [2, 2, 2, 1, 1, 1]
         with store.engine.begin() as db:
             assert not review(db, approval.bundle, selection).choices
+
+
+@pytest.mark.asyncio
+async def test_atomic_two_method_dispatch(make_approved_store):
+    paths = ("First.java", "Second.java")
+    files = {path: ("class " + path[:-5] + " {\n  public static int work(int x) "
+                    "{ return x + 0; }\n}\n").encode() for path in paths}
+    store, selection = make_approved_store(files, {"a": paths[0], "b": paths[1]}, combined=True)
+    approval, java = approved_inputs(store, selection)
+    reviewed, effects = with_effect_reviews(approval, java)
+
+    def plan(catalog):
+        dag = build_approved_dag(
+            approval, catalog, max_tokens=6000, measure_tokens=len,
+            effect_evidence_ids=effects, unit_scoped=True,
+        )
+        job, = dag.jobs
+        return job
+
+    assert plan(reviewed).masked_payload is None
+    symbols = sorted(r.id for r in reviewed.records if r.kind == "Symbol" and r.name == "work")
+    assert len(symbols) == 2
+    records = [r.model_copy(update={"symbol_ids": symbols})
+               if r.id in effects.values() else r for r in reviewed.records]
+    job = plan(reviewed.model_copy(update={"records": records}))
+    assert job.multi_catalog is not None and job.masked_payload
+    calls = []
+
+    class Reply(LocalReply):
+        async def generate_units(self, prompt, **limits):
+            request = json.loads(prompt)
+            assert len(request["units"]) == len(request["context"]) == 2
+            assert "class First" not in prompt and "class Second" not in prompt
+            calls.append(1)
+            return Generation(json.dumps({
+                "replacements": [unit.replace("x + 0", "x") for unit in request["units"]],
+                "explanation": "Remove redundant additions.",
+            }), 1200, 60, "synthetic")
+
+    manager = PatchManager(
+        approval, Reply(), Egress("synthetic"), cloud_consent=True, limits=Limits(),
+        protected_paths=(), reviewed_masks={},
+    )
+    draft = await manager.generate(job, approval.sources)
+    receipt = DraftReceipt.from_draft(draft)
+    assert calls == [1] and receipt.proposal.job_id == job.id
+    assert {t.symbol_id for t in receipt.proposal.targets} == set(symbols)
+    assert {item.path for item in draft.candidate.changed_files} == set(paths)

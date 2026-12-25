@@ -24,7 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import Connection, Engine
 
 from backend.core.schemas.models import Artifact, Attempt, ContractBundle, PatchCandidate
-from backend.core.schemas.patch_jobs import Generated, Proposal
+from backend.core.schemas.patch_jobs import Generated, Proposal, ToolBundle, ToolCandidate
 from backend.core.schemas.validation import check
 from backend.core.workflow import State, utc_now
 from backend.refactoring.conflicts.dag import Job, TaskDAG
@@ -88,7 +88,7 @@ class DraftReceipt(BaseModel):
         ser_json_bytes="base64", val_json_bytes="base64", hide_input_in_errors=True,
     )
 
-    candidate: PatchCandidate
+    candidate: ToolCandidate | PatchCandidate
     attempt: Attempt
     artifact: Artifact
     diff: bytes = Field(repr=False)
@@ -101,6 +101,13 @@ class DraftReceipt(BaseModel):
     @model_validator(mode="after")
     def bind_proposal(self):
         job = self.proposal
+        if isinstance(self.candidate, ToolCandidate):
+            if (job != self.candidate.proposal
+                    or self.members != (self.candidate.target_finding_id,)
+                    or self.prompt_tokens or self.completion_tokens
+                    or self.candidate.diff_sha256 != sha256(self.diff).hexdigest()):
+                raise ValueError("Invalid tool receipt.")
+            return self
         if job is None:
             return self  # Legacy drafts remain readable.
         patch = self.candidate
@@ -109,10 +116,9 @@ class DraftReceipt(BaseModel):
                 or not isinstance(job.origin, Generated) or job.origin.model != patch.model
                 or job.diff_sha256 != patch.diff_sha256
                 or job.diff_sha256 != sha256(self.diff).hexdigest()
-                or len(job.targets) != 1 or job.targets[0].symbol_id is None
-                or len(patch.changed_files) != 1
-                or job.targets[0].path != patch.changed_files[0].path
-                or job.targets[0].file_sha256 != patch.changed_files[0].before_sha256):
+                or any(target.symbol_id is None for target in job.targets)
+                or {(target.path, target.file_sha256) for target in job.targets}
+                != {(item.path, item.before_sha256) for item in patch.changed_files}):
             raise ValueError("Incompatible model job receipt.")
         return self
 
@@ -134,7 +140,7 @@ class ValidationReceipt(BaseModel):
         ser_json_bytes="base64", val_json_bytes="base64", hide_input_in_errors=True,
     )
 
-    bundle: ContractBundle = Field(repr=False)
+    bundle: ToolBundle | ContractBundle = Field(repr=False)
     payloads: dict[str, bytes] = Field(repr=False)
 
 

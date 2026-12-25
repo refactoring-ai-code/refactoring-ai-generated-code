@@ -126,6 +126,7 @@ def assemble_context(
     max_tokens: int,
     measure_tokens: TokenMeasure | None = None,
     effect_evidence_id: str | None = None,
+    focus: str | None = None,
 ) -> ContextResult:
     """Assemble context from trusted inputs; an effects claim requires separate review evidence."""
     base, selection = approval.bundle, approval.selection
@@ -158,6 +159,8 @@ def assemble_context(
             approved_locations[location.id] = match.id
     selected_symbols = set(approved_locations.values())
     target_id = next(iter(selected_symbols)) if len(selected_symbols) == 1 and not missing else None
+    if focus is not None and not missing and focus in selected_symbols:
+        target_id = focus
     if target_id is None:
         missing.add(finding.id)
 

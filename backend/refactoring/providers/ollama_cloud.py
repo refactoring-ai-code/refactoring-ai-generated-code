@@ -18,6 +18,13 @@ _SYSTEM = _UNIT_SYSTEM + (
 )
 
 
+_MULTI_SYSTEM = _UNIT_SYSTEM + (
+    ' The ordered units are one atomic job. Return only one JSON object with a '
+    '"replacements" array of full callable strings in input order and a short '
+    '"explanation" string. Do not include file names or omit any unit.'
+)
+
+
 def _post(body: bytes) -> bytes:
     connection = HTTPConnection("127.0.0.1", 11434, timeout=90)
     try:
@@ -58,6 +65,14 @@ class OllamaCloud:
     async def generate_unit(
         self, prompt: str, *, max_prompt_tokens: int, max_completion_tokens: int,
     ) -> Generation:
+        return await self._request(prompt, max_prompt_tokens, max_completion_tokens, _SYSTEM)
+
+    async def generate_units(
+        self, prompt: str, *, max_prompt_tokens: int, max_completion_tokens: int,
+    ) -> Generation:
+        return await self._request(prompt, max_prompt_tokens, max_completion_tokens, _MULTI_SYSTEM)
+
+    async def _request(self, prompt, max_prompt_tokens, max_completion_tokens, system):
         if not self._approved:
             raise GenerationFailed(Failure.COST_UNVERIFIED)
         if self._limited:
@@ -65,7 +80,7 @@ class OllamaCloud:
         body = json.dumps({
             "model": self.model, "stream": False, "think": False,
             "messages": [
-                {"role": "system", "content": _SYSTEM},
+                {"role": "system", "content": system},
                 {"role": "user", "content": prompt},
             ],
             "options": {"temperature": 0, "num_predict": max_completion_tokens},

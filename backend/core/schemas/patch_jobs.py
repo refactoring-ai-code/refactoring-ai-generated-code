@@ -5,13 +5,18 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from .models import (
+    Artifact,
+    Attempt,
     ContractModel,
+    Entity,
+    FileIdentity,
     Identifier,
     ModelProvenance,
     PatchCandidate,
     PathValue,
     Scope,
     Sha256,
+    TestSuite,
     Text,
     ToolProvenance,
 )
@@ -97,3 +102,45 @@ def read_proposal(raw: bytes, *, negotiated: str) -> PatchCandidate | Proposal:
     if negotiated == VERSION:
         return Proposal.model_validate_json(raw)
     raise ValueError("Unsupported patch version")
+
+
+class ToolCandidate(PatchCandidate):
+    """A tool job has no model. Its proposal carries the measured provenance."""
+
+    schema_version: Literal["2.0.0"]
+    model: None
+    proposal: Proposal
+
+    @model_validator(mode="after")
+    def verified_origin(self):
+        job = self.proposal
+        if (not isinstance(job.origin, Deterministic)
+                or job.origin.rule != "F401" or job.origin.tool.tool_id != "ruff"
+                or job.origin.tool.version != "0.17.4"
+                or job.scope != self.scope or job.selection_id != self.selection_id
+                or job.job_id != self.job_id or job.diff_sha256 != self.diff_sha256
+                or job.finding_ids != [self.target_finding_id]
+                or len(job.targets) != 1 or job.targets[0].symbol_id is not None
+                or len(self.changed_files) != 1 or self.allowed_paths != [job.targets[0].path]
+                or self.changed_files[0].path != job.targets[0].path
+                or self.changed_files[0].before_sha256 != job.targets[0].file_sha256):
+            raise ValueError("Invalid tool candidate binding.")
+        return self
+
+
+class ToolBundle(ContractModel):
+    schema_version: Literal["2.0.0"]
+    mode: Literal["INTERCHANGE"]
+    scope: Scope
+    files: list[FileIdentity]
+    artifacts: list[Artifact]
+    test_suites: list[TestSuite]
+    attempts: list[Attempt]
+    records: Annotated[list[ToolCandidate | Entity], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def tool_only(self):
+        candidates = [r for r in self.records if isinstance(r, PatchCandidate)]
+        if len(candidates) != 1 or not isinstance(candidates[0], ToolCandidate):
+            raise ValueError("A tool bundle must contain one tool candidate.")
+        return self

@@ -114,7 +114,7 @@ def _gate_bundle(
                     or record.classification != "QUALITY_REFACTOR"
                     or len(record.location_ids) != 1
                     or (record.tool.tool_id, record.rule_id) not in {
-                        ("eslint", "no-debugger"), ("ruff", "E712"),
+                        ("eslint", "no-debugger"), ("ruff", "E712"), ("ruff", "F401"),
                     }):
                 return record
             location = by_id[record.location_ids[0]]

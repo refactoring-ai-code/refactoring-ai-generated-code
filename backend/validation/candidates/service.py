@@ -21,11 +21,12 @@ from backend.core.schemas.models import (
     TestResult,
     ValidationResult,
 )
+from backend.core.schemas.patch_jobs import ToolCandidate
 from backend.core.schemas.validation import (
     ContractViolation,
     PatchPolicy,
     canonical_sha256,
-    validate_bundle,
+    validate_patch_bundle,
 )
 from backend.core.workflow import utc_now
 from backend.language_adapters.cpp.sandbox import CppUnavailable, collect_cpp, observe_cpp, plan_cpp
@@ -337,7 +338,7 @@ class CandidateValidator:
         candidate = draft.candidate
         scope = baseline.scope
         try:
-            submitted = validate_bundle(baseline.model_copy(update={
+            submitted = validate_patch_bundle(baseline.model_copy(update={
                 "records": [*baseline.records, candidate],
                 "attempts": [*baseline.attempts, draft.attempt],
                 "artifacts": [*baseline.artifacts, draft.artifact],
@@ -404,6 +405,21 @@ class CandidateValidator:
                     for file in policy.expected_files
                 ):
                     raise SnapshotCorrupt("BASELINE_HASH_MISMATCH")
+                if isinstance(candidate, ToolCandidate):
+                    from backend.refactoring.context.gate1 import ApprovedSelection
+                    from backend.refactoring.job_proposal import tool_correction
+                    from backend.refactoring.providers import GenerationFailed
+
+                    try:
+                        expected, diff, edits = tool_correction(
+                            ApprovedSelection(baseline, selection, before),
+                            candidate.target_finding_id, {},
+                        )
+                    except (GenerationFailed, ContractViolation):
+                        return CandidateOutcome("REJECTED", ("TOOL_FIX_UNVERIFIED",))
+                    if (expected != candidate.proposal or expected != draft.proposal
+                            or diff != draft.diff or edits != candidate.changed_files):
+                        return CandidateOutcome("REJECTED", ("TOOL_FIX_UNVERIFIED",))
                 outputs = apply_candidate(derivative.path, before, draft, policy, limits)
                 return self._measure(
                     submitted, policy, candidate, before, outputs, v0.path, derivative.path,
@@ -516,7 +532,7 @@ class CandidateValidator:
             "confidence": Confidence(value=None, reason="Candidate validation evidence recorded."),
         })
         artifacts = {item.id: item for item in [*submitted.artifacts, *data.artifacts]}
-        completed = validate_bundle(submitted.model_copy(update={
+        completed = validate_patch_bundle(submitted.model_copy(update={
             "files": [*submitted.files, *data.files],
             "artifacts": list(artifacts.values()),
             "records": [*(item for item in submitted.records if item.id != candidate.id),

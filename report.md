@@ -123,6 +123,17 @@ The worker now disables further dispatch on that provider instance after 402.
 DeepSeek was not called. No prompts, credentials or response bodies are stored
 in this report.
 
-Real cloud corrections, full Gate 2 validation for file and multi-target
-jobs, and a combined mixed-component archive remain unverified. No release
+[Correction PR #146](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/146)
+adds a versioned tool bundle, real Ruff F401 replay at candidate validation
+and atomic multi-method dispatch. The no-key Python case passed both gates,
+ZIP and report assertions in 20.68 s. The stored receipt contained no model
+and zero tokens. Run the sandbox command in docs/F15-P0.md with
+tests/validation/test_f15_tool.py for that case. Running pytest on
+tests/language_adapters/test_f15*.py passed all 29 cases in 3.48 s.
+The local frontend check passed 72 tests and the build. An earlier full
+local run encountered C# and JavaScript product failures. The focused C#
+case passed on repeat. Use the latest CI revision for delivery evidence.
+
+Real cloud corrections, Gate 2 for multi-target jobs and a combined
+mixed-component archive remain unverified. No release
 acceptance, closure or rotation. Continue #35 before activating #36.

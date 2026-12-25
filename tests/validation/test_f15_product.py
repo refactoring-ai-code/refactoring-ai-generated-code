@@ -63,7 +63,7 @@ def test_product_path(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, lan
 
 
 def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, relative, *,
-             live=False, review_hook=None):
+             live=False, review_hook=None, tool=False):
     if live != "ollama":
         monkeypatch.delenv("GENESIS_OLLAMA_CLOUD_MODEL", raising=False)
     client, owner, other = gate_api
@@ -105,6 +105,9 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     elif language == "csharp":
         name, rule = "Clamp", "CS0219"
         marker, replacement = "? 0", "? unused - 1"
+    elif tool:
+        files[source] = b"import math\n" + files[source]
+        rule, marker = "F401", "import math\n"
     elif language == "python":
         files[source] = files[source].replace(
             b"max(value, 0)", b"value if (value >= 0) == True else 0",
@@ -148,6 +151,9 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     if live == "ollama":
         assert os.environ.get("GENESIS_OLLAMA_CLOUD_MODEL")
         assert os.environ.get("GENESIS_OLLAMA_ZERO_EXTRA_COST") == "1"
+    elif tool:
+        monkeypatch.delenv("GROQ_API_KEY", raising=False)
+        monkeypatch.delenv("GENESIS_GROQ_FREE_PLAN", raising=False)
     elif live:
         if not os.environ.get("GROQ_API_KEY") or os.environ.get("GENESIS_GROQ_FREE_PLAN") != "1":
             pytest.fail("Live smoke requires an operator-confirmed free account.")
@@ -206,7 +212,16 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     assert pending["denominator"] == pending["kept_at_v0"] == pending["still_open"] == 1
     assert pending["solved"] == pending["rejected"] == 0
     assert units == [(False,)]
-    if live:
+    if tool:
+        from backend.refactoring.retry.ledger import DraftReceipt, _payloads
+
+        assert not calls and stages == [("APPLICABLE",)]
+        with store.engine.begin() as db:
+            raw = db.execute(select(_payloads.c.draft)).scalar_one()
+        entry = DraftReceipt.model_validate_json(raw)
+        assert entry.proposal.origin.kind == "TOOL" and entry.proposal.origin.rule == "F401"
+        assert entry.candidate.model is None and entry.prompt_tokens == entry.completion_tokens == 0
+    elif live:
         assert 1 <= len(stages) <= 3 and stages[-1] == ("APPLICABLE",)
     else:
         assert len(calls) == 2, (units, stages)
