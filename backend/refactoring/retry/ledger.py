@@ -5,7 +5,7 @@ from hashlib import sha256
 from time import time
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import (
     JSON,
     Boolean,
@@ -24,6 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import Connection, Engine
 
 from backend.core.schemas.models import Artifact, Attempt, ContractBundle, PatchCandidate
+from backend.core.schemas.patch_jobs import Generated, Proposal
 from backend.core.schemas.validation import check
 from backend.core.workflow import State, utc_now
 from backend.refactoring.conflicts.dag import Job, TaskDAG
@@ -95,6 +96,25 @@ class DraftReceipt(BaseModel):
     completion_tokens: int
     response_sha256: str
     members: tuple[str, ...] = ()
+    proposal: Proposal | None = None
+
+    @model_validator(mode="after")
+    def bind_proposal(self):
+        job = self.proposal
+        if job is None:
+            return self  # Legacy drafts remain readable.
+        patch = self.candidate
+        if (job.scope != patch.scope or job.selection_id != patch.selection_id
+                or job.job_id != patch.job_id or job.finding_ids != sorted(self.members)
+                or not isinstance(job.origin, Generated) or job.origin.model != patch.model
+                or job.diff_sha256 != patch.diff_sha256
+                or job.diff_sha256 != sha256(self.diff).hexdigest()
+                or len(job.targets) != 1 or job.targets[0].symbol_id is None
+                or len(patch.changed_files) != 1
+                or job.targets[0].path != patch.changed_files[0].path
+                or job.targets[0].file_sha256 != patch.changed_files[0].before_sha256):
+            raise ValueError("Incompatible model job receipt.")
+        return self
 
     @classmethod
     def from_draft(cls, draft: PatchDraft):
@@ -105,7 +125,7 @@ class DraftReceipt(BaseModel):
             self.candidate, self.attempt, self.artifact, self.diff,
             "Candidate generated for the approved quality target.",
             self.prompt_tokens, self.completion_tokens, self.response_sha256,
-            self.members,
+            self.members, self.proposal,
         )
 
 

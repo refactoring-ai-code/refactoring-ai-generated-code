@@ -1,7 +1,7 @@
 # F15-P0 #35 release assessment
 
 **BLOCKED, acceptance pending.** Burkay Cakar (@cakarburkayy), rotation index 0.
-Task branch feature/35-f15-p0. The last accepted product delivery is
+Initial branch feature/35-f15-p0. Correction branch fix/35-f15-patch-jobs. The last accepted product delivery is
 [F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/137)
 with [acceptance #138](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/138).
 [Scope PR #143](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/143)
@@ -84,12 +84,45 @@ rejected worker responses with fabricated references. The default profile
 completed with masking, three scanners and an unconfirmed INPUT_VALIDATION
 label. The upload-to-ZIP smoke passed in 67.83 s with synthetic patch replies.
 
+## Integration and follow-up on 2026-12-25
+
+[Task PR #142](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/142)
+merged bc6dd348c22f3f611b5c683a5522dfbc7bfb301c as b8a7e3879760b50d7b979ae7c3837ce54efee713.
+Independent review was requested. No review was submitted at merge.
+[PR](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51661303965)
+and [main](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51664057147)
+each ran 108 sandbox cases including seven product scenarios, zero skipped.
+The [original dependency audit](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51661304061)
+passed. An [edit-triggered audit](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51664049459)
+observed a moved main after merge. The [merged revision audit](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51664496684)
+verified the exact base, head and merge. The local C# security comparison
+was incomplete in one run. The C# and Go modules passed all 14 tests on
+repeat and the complete suite passed 108 tests in 839.84 s. The cause of
+the intermittent scanner failure remains unknown.
+
+[PR #145](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/145)
+merged at 19e60a14c5e57009c23423dcb76b8c6482298b25, the correction baseline.
+[ADR 0009](docs/DECISIONS/0009-patch-job-provenance.md) preserves CIR 1.0.
+The worker persists a separate proposal receipt for new callable jobs.
+The new proposal builder checks exact Ruff edits, bounded file expressions
+and atomic multi-target replies. History rejects invalid selections and
+inconsistent outcome counts. See [reproduction and limits](docs/F15-P0.md).
+
+Local contract verification ran 55 checks, zero skips. Schema regeneration
+left the legacy exports unchanged. Linux adapter tests passed 190 cases
+before the payment response regression test was added. All three Ollama
+boundary tests then passed without contacting a model.
+
 ## Outstanding acceptance gates
 
-The owner excluded live Groq generation from this run. It remains NOT_RUN. Four explicit opt-in smoke cases collect.
-Real provider proposals, broader model reliability evidence, mixed final
-delivery, file-level and multi-target jobs remain open. The existing web-only image needs the full worker
-environment for this flow. [PR #142](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/142)
-has an independent review request for @tahaugurtoyran. GitHub showed
-zero submitted reviews at this checkpoint. Final hosted checks are pending. No task merge, acceptance, issue closure or rotation is claimed.
-Resume #35 on this branch before preparing #36.
+Groq was excluded by the owner. The authorized zero-extra-cost Ollama trial
+sent one synthetic Python callable to glm-5.3-flash:cloud via the local
+daemon. HTTP 402 ended the trial with TRANSPORT_UNAVAILABLE, pytest exit 1.
+No provider patch, accepted candidate or final ZIP resulted from this call.
+The worker now disables further dispatch on that provider instance after 402.
+DeepSeek was not called. No prompts, credentials or response bodies are stored
+in this report.
+
+Real cloud corrections, full Gate 2 validation for file and multi-target
+jobs, and a combined mixed-component archive remain unverified. No release
+acceptance, closure or rotation. Continue #35 before activating #36.

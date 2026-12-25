@@ -295,7 +295,7 @@ describe("owner history", () => {
     }
   });
 
-  it("keeps ZIP available after a PDF error and submits narration only on request", async () => {
+  it.each([true, false])("checks job selection (%s) and preserves independent downloads", async (selected) => {
     const run = {
       run_id: "run:completed", analysis_id: "analysis:completed", version_id: "version:completed",
       project_id: "project:completed", source_revision: "a".repeat(40),
@@ -314,8 +314,8 @@ describe("owner history", () => {
       if (url.endsWith("/unit-outcomes")) return Response.json({
         scope: run, denominator: 2, solved: 1, rejected: 1, kept_at_v0: 1, still_open: 1,
         units: [
-          { job_id: "job:fixed", stage: "APPLICABLE", solved: true, kept_at_v0: false },
-          { job_id: "job:failed", stage: "REJECTED", solved: false, kept_at_v0: true },
+          { job_id: "job:" + "a".repeat(64), stage: "APPLICABLE", selected, solved: true, kept_at_v0: false },
+          { job_id: "job:" + "b".repeat(64), stage: "REJECTED", selected: false, solved: false, kept_at_v0: true },
         ],
       });
       if (url.endsWith("/report.pdf") && pdfAttempts++ === 0) {
@@ -339,7 +339,12 @@ describe("owner history", () => {
       await settle(() => expect(host.textContent).toContain("analysis:completed"));
       await click(button("analysis:completed"));
       await settle(() => expect(host.textContent).toContain("project:completed"));
-      await settle(() => expect(host.textContent).toContain("job:failed"));
+      if (!selected) {
+        await settle(() => expect(host.textContent).toContain("Unit outcomes are unavailable"));
+        expect(host.querySelector(".unit-counts")).toBeNull();
+        return;
+      }
+      await settle(() => expect(host.textContent).toContain("job:" + "b".repeat(64)));
       expect(host.querySelector(".unit-counts")?.textContent).toContain("Solved1 / 2");
       expect(host.textContent).toContain("Kept at V01 / 2");
       expect(host.textContent).toContain("version:completed");

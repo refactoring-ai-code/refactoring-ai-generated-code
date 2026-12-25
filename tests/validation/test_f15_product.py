@@ -64,6 +64,8 @@ def test_product_path(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, lan
 
 def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, relative, *,
              live=False, review_hook=None):
+    if live != "ollama":
+        monkeypatch.delenv("GENESIS_OLLAMA_CLOUD_MODEL", raising=False)
     client, owner, other = gate_api
     image = os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"]
     monkeypatch.setenv("GENESIS_SANDBOX_IMAGE_ID", image)
@@ -143,7 +145,10 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     review = tmp_path / "review.json"
     review.write_text(reviewed_fixture(bundle, finding, name).model_dump_json())
     monkeypatch.setenv("GENESIS_PATCH_REVIEW", str(review))
-    if live:
+    if live == "ollama":
+        assert os.environ.get("GENESIS_OLLAMA_CLOUD_MODEL")
+        assert os.environ.get("GENESIS_OLLAMA_ZERO_EXTRA_COST") == "1"
+    elif live:
         if not os.environ.get("GROQ_API_KEY") or os.environ.get("GENESIS_GROQ_FREE_PLAN") != "1":
             pytest.fail("Live smoke requires an operator-confirmed free account.")
     else:
@@ -229,6 +234,10 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
         assert [p for p in contents if contents[p] != files[p]] == [source]
         if not live:
             assert contents[source] == files[source].replace(marker.encode(), replacement.encode())
+    if live == "ollama":
+        print(json.dumps({"language": language, "model": os.environ["GENESIS_OLLAMA_CLOUD_MODEL"],
+                          "attempts": [s[0] for s in stages], "zip": result["artifact_id"],
+                          "verdict": result["verdict"], "source": bundle.scope.baseline_sha256}))
     assert store.download(ACTOR, version) == original
     report = endpoint + "/report"
     result_report = client.get(report, headers=owner).json()

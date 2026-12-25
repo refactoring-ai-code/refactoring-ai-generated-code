@@ -5,6 +5,8 @@
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
 > Burkay Çakar (@cakarburkayy), rotation index 0, owns [F15-P0 #35](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/35). [F14-CPP #42](F14-CPP.md) is accepted. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> **2026-12-25 — [F15-P0 correction](F15-P0.md).** #142 and #145 merged. The live Ollama test stopped on HTTP 402. Burkay remains assigned. Real cloud generation and final validation of the additional proposal types are pending.
+
 > **2026-12-24 — [F15-P0 progress](F15-P0.md).** Release is BLOCKED. The worker consumes an owner-bound issue selection and trusted operator review. Seven single-component product paths have synthetic proposal evidence. Roslyn and Clang now return callable ranges. Unit outcomes appear in history, HTML and PDF. No rotation change.
 > [F14-MIX](F14-MIX.md) is accepted via [task PR #137](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/137), merged at d4b1f3ae6d6390599843e7a40d89a135c5850427.
 > **2026-12-20 — governance update, no rotation turn.** [ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md) makes patch generation method-scoped. It also widens the not-started F15-P0 #35 to implement this rule and connect the existing Gate 1 → patch → validation → Gate 2 stages in the product runtime, because only tests call the patch path today. F15-EXPERIMENT #36 reports per-unit outcomes. The rotation, F14-MIX #34 and the 34-task / 69-edge graph are unchanged.

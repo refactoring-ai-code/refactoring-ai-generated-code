@@ -1,0 +1,416 @@
+{
+  "$defs": {
+    "Deterministic": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "TOOL",
+          "title": "Kind",
+          "type": "string"
+        },
+        "rule": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Rule",
+          "type": "string"
+        },
+        "tool": {
+          "$ref": "#/$defs/ToolProvenance"
+        }
+      },
+      "required": [
+        "kind",
+        "rule",
+        "tool"
+      ],
+      "title": "Deterministic",
+      "type": "object"
+    },
+    "Generated": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "MODEL",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/ModelProvenance"
+        }
+      },
+      "required": [
+        "kind",
+        "model"
+      ],
+      "title": "Generated",
+      "type": "object"
+    },
+    "ModelProvenance": {
+      "additionalProperties": false,
+      "description": "Provider/model attribution without guessing deployment or generation settings.",
+      "properties": {
+        "model": {
+          "description": "Reported model name; not proof that an integration exists.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Provider identity; local providers are allowed.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact observed model revision, or null.",
+          "title": "Revision"
+        },
+        "revision_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the exact revision is unknown, or null.",
+          "title": "Revision Reason"
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "propertyNames": {
+                "maxLength": 2048,
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Observed non-secret generation settings, or null.",
+          "title": "Settings"
+        },
+        "settings_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why settings are unknown, or null when known.",
+          "title": "Settings Reason"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "revision",
+        "revision_reason",
+        "settings",
+        "settings_reason"
+      ],
+      "title": "ModelProvenance",
+      "type": "object"
+    },
+    "Scope": {
+      "additionalProperties": false,
+      "description": "Identity of one immutable source snapshot and repeat analysis/run.",
+      "properties": {
+        "analysis_id": {
+          "description": "Analysis ID; analysis: prefix; fresh for a repeat analysis.",
+          "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "baseline_sha256": {
+          "description": "SHA-256 of the immutable source manifest bytes.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Baseline Sha256",
+          "type": "string"
+        },
+        "project_id": {
+          "description": "Project registry ID; project: prefix.",
+          "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "run_id": {
+          "description": "Execution run ID; run: prefix; never reused for a retry.",
+          "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "source_revision": {
+          "description": "Git object SHA-1 of the source, not a file SHA-256.",
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "version_id": {
+          "description": "Immutable project version ID; version: prefix.",
+          "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Version Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "version_id",
+        "analysis_id",
+        "run_id",
+        "source_revision",
+        "baseline_sha256"
+      ],
+      "title": "Scope",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "location_id": {
+          "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Location Id",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "symbol_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Symbol Id"
+        }
+      },
+      "required": [
+        "path",
+        "file_sha256",
+        "location_id",
+        "symbol_id",
+        "start",
+        "end"
+      ],
+      "title": "Target",
+      "type": "object"
+    },
+    "ToolProvenance": {
+      "additionalProperties": false,
+      "description": "Actual tool/version/config lineage; unavailable values stay unknown.",
+      "properties": {
+        "config_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why configuration is unavailable, or null when known.",
+          "title": "Config Reason"
+        },
+        "config_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Actual configuration fingerprint, never an invented default.",
+          "title": "Config Sha256"
+        },
+        "tool_id": {
+          "description": "Tool product or adapter identity.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Tool Id",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Observed tool version; null if unknown.",
+          "title": "Version"
+        },
+        "version_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the version is unknown, or null when known.",
+          "title": "Version Reason"
+        }
+      },
+      "required": [
+        "tool_id",
+        "version",
+        "version_reason",
+        "config_sha256",
+        "config_reason"
+      ],
+      "title": "ToolProvenance",
+      "type": "object"
+    }
+  },
+  "$id": "urn:genesis:patch-job:2.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Unvalidated proposal. Offsets are half-open Unicode scalar positions in V0.",
+  "properties": {
+    "diff_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Diff Sha256",
+      "type": "string"
+    },
+    "finding_ids": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Finding Ids",
+      "type": "array"
+    },
+    "job_id": {
+      "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Job Id",
+      "type": "string"
+    },
+    "origin": {
+      "discriminator": {
+        "mapping": {
+          "MODEL": "#/$defs/Generated",
+          "TOOL": "#/$defs/Deterministic"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Deterministic"
+        },
+        {
+          "$ref": "#/$defs/Generated"
+        }
+      ],
+      "title": "Origin"
+    },
+    "schema_version": {
+      "const": "2.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/Scope"
+    },
+    "selection_id": {
+      "pattern": "^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Selection Id",
+      "type": "string"
+    },
+    "targets": {
+      "items": {
+        "$ref": "#/$defs/Target"
+      },
+      "minItems": 1,
+      "title": "Targets",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "scope",
+    "selection_id",
+    "job_id",
+    "finding_ids",
+    "targets",
+    "origin",
+    "diff_sha256"
+  ],
+  "title": "Proposal",
+  "type": "object"
+}

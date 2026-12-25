@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from backend.analyzers.local_llm.context import SENSITIVE
 from backend.analyzers.security.pipeline import MASK
+from backend.core.schemas.coordinates import source_offsets
 from backend.core.schemas.models import (
     Artifact,
     Attempt,
@@ -19,6 +20,7 @@ from backend.core.schemas.models import (
     PatchCandidate,
     SourceLocation,
 )
+from backend.core.schemas.patch_jobs import VERSION, Generated, Proposal, Target
 from backend.core.schemas.validation import PatchPolicy, validate_bundle
 from backend.core.workflow import utc_now
 
@@ -68,6 +70,7 @@ class PatchDraft:
     completion_tokens: int
     response_sha256: str
     members: tuple[str, ...] = ()
+    proposal: Proposal | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -328,9 +331,22 @@ class PatchManager:
             "records": [*bundle.records, candidate], "attempts": [*bundle.attempts, attempt],
             "artifacts": [*bundle.artifacts, artifact],
         }), patch_policy=policy)
+        receipt = None
+        if job.members:
+            loc = job.unit
+            if loc is None or not job.target_symbol_id:
+                raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+            start, end = source_offsets(loc, self._approval.sources[loc.path])
+            receipt = Proposal(
+                schema_version=VERSION, scope=bundle.scope, selection_id=candidate.selection_id,
+                job_id=job.id, finding_ids=sorted(job.members), diff_sha256=artifact.sha256,
+                origin=Generated(kind="MODEL", model=candidate.model),
+                targets=[Target(path=loc.path, file_sha256=loc.file_sha256, location_id=loc.id,
+                                symbol_id=job.target_symbol_id, start=start, end=end)],
+            )
         return PatchDraft(
             candidate, attempt, artifact, diff, proposal.explanation,
             response.prompt_tokens, response.completion_tokens,
             sha256(response.response_id.encode("utf-8")).hexdigest(),
-            job.members,
+            job.members, receipt,
         )

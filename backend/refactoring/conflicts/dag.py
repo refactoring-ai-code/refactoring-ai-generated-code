@@ -27,6 +27,7 @@ class Job:
     masked_payload: bytes | None = field(repr=False)
     unit: SourceLocation | None = field(default=None, repr=False)
     members: tuple[str, ...] = ()
+    target_symbol_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -173,6 +174,7 @@ def build_approved_dag(
             payload = b"[" + b",".join(c.masked_payload for c, _, _ in group) + b"]"
         job = replace(
             parts[0], unit=location, members=members, masked_payload=payload,
+            target_symbol_id=context.package.target_symbol_id,
             id="job:" + canonical_sha256(["F15", selection.id, members]),
             input_sha256=canonical_sha256([
                 "F15", [p.input_sha256 for p in parts],

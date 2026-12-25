@@ -13,7 +13,7 @@ from backend.refactoring.conflicts.dag import build_approved_dag
 from backend.refactoring.patch_manager import Egress, PatchManager
 from backend.refactoring.patch_scope import Limits, redact_source
 from backend.refactoring.providers import Failure, Generation, GenerationFailed
-from backend.refactoring.retry.ledger import RetryLedger
+from backend.refactoring.retry.ledger import DraftReceipt, RetryLedger
 from backend.refactoring.unit_scope import unit_diff, unit_source
 
 
@@ -53,6 +53,13 @@ async def test_grouped_unit_bound_to_approval_and_v0(make_approved_store):
     )
     draft = await manager.generate(job, approval.sources)
     assert draft.members == job.members
+    receipt = DraftReceipt.from_draft(draft)
+    assert receipt.proposal.finding_ids == sorted(job.members)
+    assert receipt.proposal.targets[0].symbol_id == job.target_symbol_id
+    restored = DraftReceipt.model_validate_json(receipt.model_dump_json()).as_draft()
+    assert restored.proposal == draft.proposal
+    with pytest.raises(ValueError):
+        DraftReceipt.model_validate({**receipt.model_dump(), "diff": b"other"})
     assert draft.candidate.changed_files[0].after_sha256 == sha256(
         SOURCE.replace(b"x + 0", b"x"),
     ).hexdigest()
