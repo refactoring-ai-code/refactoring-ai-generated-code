@@ -165,3 +165,16 @@ Use the [current PR checks](https://github.com/refactoring-ai-code/refactoring-a
 for the new revision. Main CI is pending merge. No new cloud request was made.
 Live model corrections and a combined mixed-component archive remain unverified. No release
 acceptance, closure or rotation. Continue #35 before activating #36.
+
+
+### Follow-up to the first #147 CI run
+
+At 7e9c9454dc9d40ac02d3be3a7b5ecb233625aab1 the [Linux run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51754486535/job/159994802541)
+passed 110 of 111 tests with zero skips. The Python expression case reached
+the owner ZIP. The atomic case stopped before transport. A separate two-method
+reproduction measured 6,032 bytes including the provider reserve against the
+6,000 limit. The correction sends identical context fields once and keeps
+per-target differences ordered. The dispatch test reconstructs both original
+contexts. The provider limit is unchanged. Local Docker Desktop exposed
+extra network interfaces even with networking disabled, so the Linux guest
+correctly refused that local environment. See the PR for the next CI result.

@@ -154,7 +154,7 @@ async def test_worker_rejects_signature_and_continues_after_timeout(
 
 
 @pytest.mark.asyncio
-async def test_atomic_two_method_dispatch(make_approved_store):
+async def test_atomic_two_method_dispatch(make_approved_store, monkeypatch):
     paths = ("First.java", "Second.java")
     files = {path: ("class " + path[:-5] + " {\n  public static int work(int x) "
                     "{ return x + 0; }\n}\n").encode() for path in paths}
@@ -184,6 +184,26 @@ async def test_atomic_two_method_dispatch(make_approved_store):
             request = json.loads(prompt)
             assert len(request["units"]) == len(request["context"]) == 2
             assert "class First" not in prompt and "class Second" not in prompt
+            contexts = json.loads(job.masked_payload)
+            for reduced, original in zip(request["context"], contexts, strict=True):
+                shared = request["shared_context"]
+                assert {**shared, **reduced, "references": {
+                    **shared["references"], **reduced["references"],
+                }} == original
+            from backend.refactoring.providers import ollama_cloud
+
+            def offline(body):
+                envelope = json.loads(body)
+                assert json.loads(envelope["messages"][1]["content"]) == request
+                return json.dumps({
+                    "model": envelope["model"], "done": True, "done_reason": "stop",
+                    "prompt_eval_count": 1200, "eval_count": 60,
+                    "message": {"role": "assistant", "content": "{}"},
+                }).encode()
+
+            monkeypatch.setattr(ollama_cloud, "_post", offline)
+            provider = ollama_cloud.OllamaCloud(ollama_cloud.MODELS[1], zero_extra_cost=True)
+            await provider.generate_units(prompt, **limits)
             calls.append(1)
             return Generation(json.dumps({
                 "replacements": [unit.replace("x + 0", "x") for unit in request["units"]],

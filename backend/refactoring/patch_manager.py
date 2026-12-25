@@ -334,8 +334,27 @@ class PatchManager:
         if not 2 <= len(units) <= 6 or len(allowed) > self._limits.files:
             raise GenerationFailed(Failure.CONTEXT_REQUIRED)
         ids = sorted(units)
+        # The focused contexts share a snapshot, evidence and dependency graph.
+        # Send identical metadata once, retaining target-specific roles in order.
+        contexts = json.loads(job.masked_payload)
+        if len(contexts) != len(ids):
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        shared = {}
+        for key in ("scope", "dependencies"):
+            if all(c[key] == contexts[0][key] for c in contexts):
+                shared[key] = contexts[0][key]
+                for context in contexts:
+                    del context[key]
+        roles = [c["references"] for c in contexts]
+        shared["references"] = {
+            key: value for key, value in roles[0].items()
+            if key != "target" and all(r.get(key) == value for r in roles)
+        }
+        for role in roles:
+            for key in shared["references"]:
+                del role[key]
         payload = {"units": [units[i] for i in ids], "rules": [finding.rule_id],
-                   "context": json.loads(job.masked_payload)}
+                   "shared_context": shared, "context": contexts}
         if attempt and attempt.previous:
             payload["correction"] = attempt.previous.for_provider()
         prompt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
