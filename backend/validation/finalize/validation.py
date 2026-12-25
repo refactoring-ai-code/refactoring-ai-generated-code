@@ -253,11 +253,9 @@ class CombinedValidator:
                 target = records[identifier]
                 locations = [records[key] for key in target.location_ids]
                 if isinstance(pilot, ScriptPilot):
-                    if len(locations) != 1:
-                        raise SnapshotCorrupt("Expected one script rule location.")
                     observations.append(script_quality(
                         data, identity, pilot.component, before, after, target,
-                        locations[0], metrics,
+                        locations, metrics,
                     ))
                 else:
                     observations.append(measure_quality(

@@ -28,8 +28,12 @@ from backend.validation.test_adapters import java_pilot
 from backend.workers.approved_patches import ReviewedInputs
 
 
-def reviewed_fixture(bundle, target, name):
+def reviewed_fixture(bundle, target, name, mode=None):
     symbol, = [r for r in bundle.records if r.kind == "Symbol" and r.name == name]
+    symbols = [symbol.id]
+    if mode == "atomic":
+        second, = [r for r in bundle.records if r.kind == "Symbol" and r.name == "positive"]
+        symbols.append(second.id)
     artifact = Artifact(
         id="artifact:fixture-review", sha256=sha256(b"synthetic").hexdigest(),
         media_type="application/json", redaction="NO_SENSITIVE_CONTENT",
@@ -39,7 +43,8 @@ def reviewed_fixture(bundle, target, name):
         subject_sha256=bundle.scope.baseline_sha256, recorded_at=target.recorded_at,
         id="evidence:fixture-review", kind="Evidence", producer_kind="HUMAN",
         actor_id="actor:synthetic-review", tool=target.tool, rule_id=None, model=None,
-        artifact_id=artifact.id, location_ids=[], symbol_ids=[symbol.id],
+        artifact_id=artifact.id, location_ids=target.location_ids if mode == "expression" else [],
+        symbol_ids=symbols,
         verification="VERIFIED", confidence=target.confidence, redaction=artifact.redaction,
     )
     return ReviewedInputs(
@@ -63,7 +68,7 @@ def test_product_path(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, lan
 
 
 def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, relative, *,
-             live=False, review_hook=None, tool=False):
+             live=False, review_hook=None, tool=False, mode=None):
     if live != "ollama":
         monkeypatch.delenv("GENESIS_OLLAMA_CLOUD_MODEL", raising=False)
     client, owner, other = gate_api
@@ -105,6 +110,35 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     elif language == "csharp":
         name, rule = "Clamp", "CS0219"
         marker, replacement = "? 0", "? unused - 1"
+    elif mode == "expression":
+        files[source] = (
+            b"ENABLED = True == True\n\n"
+            b"def normalize(value):\n    return max(value, 0) if ENABLED else value\n"
+        )
+        rule, marker, replacement = "E712", "True == True", "True"
+    elif mode == "atomic":
+        files[source] = (
+            b"# outside-the-job\n"
+            b"def positive(value):\n    return (value > 0) == True\n\n"
+            b"def normalize(value):\n    return value if positive(value) == True else 0\n"
+        )
+        rule, marker = "E712", " == True"
+        # Ruff emits two separate observations. Simulate one multi-location
+        # finding at the analyzer boundary, before selection and fingerprinting.
+        from backend.api import issue_analysis
+
+        gate_bundle = issue_analysis._gate_bundle
+
+        def grouped(*args):
+            bundle = gate_bundle(*args)
+            a, b = [r for r in bundle.records if r.kind == "Finding" and r.rule_id == rule]
+            assert a.tool == b.tool and a.evidence_ids == b.evidence_ids
+            combined = a.model_copy(update={"location_ids": a.location_ids + b.location_ids})
+            return bundle.model_copy(update={
+                "records": [combined if r == a else r for r in bundle.records if r != b],
+            })
+
+        monkeypatch.setattr(issue_analysis, "_gate_bundle", grouped)
     elif tool:
         files[source] = b"import math\n" + files[source]
         rule, marker = "F401", "import math\n"
@@ -146,7 +180,7 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
         review_hook(store, analysis, bundle, source)
     finding, = [r for r in bundle.records if r.kind == "Finding" and r.rule_id == rule]
     review = tmp_path / "review.json"
-    review.write_text(reviewed_fixture(bundle, finding, name).model_dump_json())
+    review.write_text(reviewed_fixture(bundle, finding, name, mode).model_dump_json())
     monkeypatch.setenv("GENESIS_PATCH_REVIEW", str(review))
     if live == "ollama":
         assert os.environ.get("GENESIS_OLLAMA_CLOUD_MODEL")
@@ -195,7 +229,40 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
             })}}],
         }).encode()
 
-    if not live:
+    if mode:
+        from backend.refactoring.providers import ollama_cloud
+
+        def synthetic(body):
+            envelope = json.loads(body)
+            prompt = envelope["messages"][1]["content"]
+            request = json.loads(prompt)
+            assert "outside-the-job" not in prompt and "score.py" not in prompt
+            calls.append(request)
+            reply = {"explanation": "Remove redundant comparisons."}
+            if mode == "atomic":
+                assert len(request["units"]) == len(request["context"]) == 2
+                assert all(unit.count("def ") == 1 for unit in request["units"])
+                fixed = [unit.replace(marker, replacement) for unit in request["units"]]
+                if len(calls) == 1:
+                    fixed = [unit.replace("else 0", "else -1") for unit in fixed]
+                reply["replacements"] = fixed
+            else:
+                assert request["expression"] == marker
+                assert set(request) <= {"expression", "rules", "correction"}
+                assert "ENABLED" not in prompt and "normalize" not in prompt
+                reply["replacement"] = "False" if len(calls) == 1 else replacement
+            if len(calls) == 2:
+                assert request["correction"]["behavior"] == "FAILED"
+            return json.dumps({
+                "model": envelope["model"], "done": True, "done_reason": "stop",
+                "prompt_eval_count": 1200, "eval_count": 60,
+                "message": {"role": "assistant", "content": json.dumps(reply)},
+            }).encode()
+
+        monkeypatch.setattr(ollama_cloud, "_post", synthetic)
+        monkeypatch.setenv("GENESIS_OLLAMA_CLOUD_MODEL", ollama_cloud.MODELS[0])
+        monkeypatch.setenv("GENESIS_OLLAMA_ZERO_EXTRA_COST", "1")
+    elif not live:
         monkeypatch.setattr(groq, "_post", respond)
     gate = client.post(
         endpoint + "/issue-selections", headers={**owner, "Idempotency-Key": "f15-web-first"},

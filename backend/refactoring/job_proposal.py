@@ -197,6 +197,8 @@ def _build(approval, finding_id, *, negotiated, masks, model=None, replacements=
             start, end = source_offsets(loc, raw)
             replacement = replacements[symbol.id]
             unit_diff(source, loc, replacement, protected, limits)
+            if replacement.replace("\n", source.eol) == raw.decode()[start:end]:
+                raise GenerationFailed(Failure.INVALID_PATCH)
             replacement = replacement.replace("\n", source.eol)
             origin = Generated(kind="MODEL", model=model)
         targets[loc.id] = Target(

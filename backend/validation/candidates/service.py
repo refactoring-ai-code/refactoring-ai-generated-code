@@ -461,11 +461,9 @@ class CandidateValidator:
         for identifier in members or (candidate.target_finding_id,):
             target = records[identifier]
             if isinstance(sealed, ScriptPilot):
-                if len(target.location_ids) != 1:
-                    return CandidateOutcome("UNVERIFIED", ("QUALITY_NOT_COMPARABLE",))
                 results.append(script_quality(
                     data, identity, sealed.component, before, after, target,
-                    records[target.location_ids[0]],
+                    [records[key] for key in target.location_ids],
                     [record for record in submitted.records if isinstance(record, Metric)],
                 ))
                 continue

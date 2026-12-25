@@ -130,6 +130,7 @@ def test_atomic_proposal_rejects_partial_or_signature_changes():
     for invalid in (
         {"symbol:a": changes["symbol:a"]},
         {**changes, "symbol:c": "other"},
+        {**changes, "symbol:b": "def b(y):\n    return y + 0"},
         {**changes, "symbol:b": "def b(z):\n    return z"},
     ):
         with pytest.raises(GenerationFailed):
@@ -160,3 +161,17 @@ def test_file_level_replacement_is_limited_to_approved_assignment_value():
     for invalid in ("1\nEXTRA = 0", "1; EXTRA = 0", "other()", "lambda: 1"):
         with pytest.raises(GenerationFailed):
             build(invalid)
+
+
+def test_partial_quality_improvement_cannot_clear_an_atomic_finding():
+    from backend.validation.candidates.analysis import _compare_warnings
+
+    approved = approval(file=False)
+    finding = approved.bundle.records[-2]
+    locations = [r for r in approved.bundle.records if r.id in finding.location_ids]
+    rows = [(loc.path, finding.rule_id, (
+        loc.start_line, loc.start_column, loc.end_line, loc.end_column,
+    )) for loc in locations]
+    assert len(rows) == 2
+    result = _compare_warnings(None, {}, None, [rows, rows[:1]], finding, locations, "ruff")
+    assert result.outcome == "NOT_COMPARABLE" and result.reason == "ATOMIC_TARGET_REMAINS"

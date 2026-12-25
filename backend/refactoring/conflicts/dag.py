@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 
-from backend.core.schemas.models import ContractBundle, IssueSelection, SourceLocation
+from backend.core.schemas.models import ContractBundle, Evidence, IssueSelection, SourceLocation
 from backend.core.schemas.validation import canonical_sha256, check
 from backend.refactoring.context.budget import TokenMeasure
 from backend.refactoring.context.builder import ContextResult, assemble_context
@@ -29,6 +29,7 @@ class Job:
     members: tuple[str, ...] = ()
     target_symbol_id: str | None = None
     tool_fix: bool = False
+    expression: bool = False
     multi_catalog: ContractBundle | None = field(default=None, repr=False, compare=False)
 
 
@@ -191,16 +192,29 @@ def build_approved_dag(
                 if all(c.masked_payload for c in focused):
                     payload = b"[" + b",".join(c.masked_payload for c in focused) + b"]"
                     multi = context.catalog
+        expression = False
+        if (not location and len(members) == len(finding.location_ids) == 1
+                and finding.rule_id == "E712" and finding.tool.tool_id == "ruff"):
+            proof = next((r for r in context.catalog.records
+                          if r.id == effect_evidence_ids.get(finding.id)), None)
+            loc = SymbolIndex(context.catalog).locations[finding.location_ids[0]]
+            if (loc.path.endswith(".py") and loc.resolution == "RESOLVED"
+                    and isinstance(proof, Evidence) and proof.producer_kind == "HUMAN"
+                    and proof.verification == "VERIFIED" and loc.id in proof.location_ids
+                    and proof.redaction in {"MASKED", "NO_SENSITIVE_CONTENT"}
+                    and proof.subject_sha256 == approval.bundle.scope.baseline_sha256):
+                expression = True
+                payload = canonical_sha256(proof.model_dump(mode="json")).encode()
         if tool_fix:
             payload = b'{"tool":"ruff","rule":"F401"}'
         job = replace(
             parts[0], unit=location, members=members, masked_payload=payload,
             target_symbol_id=context.package.target_symbol_id, tool_fix=tool_fix,
-            multi_catalog=multi,
+            multi_catalog=multi, expression=expression,
             id="job:" + canonical_sha256(["F15", selection.id, members]),
             input_sha256=canonical_sha256([
                 "F15", [p.input_sha256 for p in parts],
-                *([sha256(payload).hexdigest()] if multi or tool_fix else []),
+                *([sha256(payload).hexdigest()] if multi or tool_fix or expression else []),
                 location.model_dump(mode="json", exclude={"recorded_at"}) if location else None,
             ]),
             read_paths=tuple(sorted({path for p in parts for path in p.read_paths})),

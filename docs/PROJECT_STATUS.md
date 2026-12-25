@@ -5,6 +5,8 @@
 > `.github/task-plan.json`, `.github/acceptance.json` and
 > live issue/PR evidence to determine the current task and owner.
 > Burkay Çakar (@cakarburkayy), rotation index 0, owns [F15-P0 #35](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/35). [F14-CPP #42](F14-CPP.md) is accepted. [F14-PY](F14-PY.md) is accepted after [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117).
+> **2026-12-25 — [#147 technical handoff](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/147).** Cafer Tayyar Kılınç continues [#146](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/146) under the existing #35 assignment. The prior head passed 109 Docker tests. New expression and atomic job cases require their own CI. Two 402 responses and the single-component seal limit leave release BLOCKED. No rotation or #36 activation.
+
 > **2026-12-25 — [F15-P0 correction](F15-P0.md).** #142 and #145 merged. The live Ollama test stopped on HTTP 402. Burkay remains assigned. Real cloud generation and final validation of the additional proposal types are pending.
 
 > **2026-12-24 — [F15-P0 progress](F15-P0.md).** Release is BLOCKED. The worker consumes an owner-bound issue selection and trusted operator review. Seven single-component product paths have synthetic proposal evidence. Roslyn and Clang now return callable ranges. Unit outcomes appear in history, HTML and PDF. No rotation change.

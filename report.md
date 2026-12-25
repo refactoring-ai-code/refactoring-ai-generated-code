@@ -120,7 +120,7 @@ sent one synthetic Python callable to glm-5.3-flash:cloud via the local
 daemon. HTTP 402 ended the trial with TRANSPORT_UNAVAILABLE, pytest exit 1.
 No provider patch, accepted candidate or final ZIP resulted from this call.
 The worker now disables further dispatch on that provider instance after 402.
-DeepSeek was not called. No prompts, credentials or response bodies are stored
+A separate operator trial of DeepSeek V4.1 Flash also returned HTTP 402 on its first request. No prompts, credentials or response bodies are stored
 in this report.
 
 [Correction PR #146](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/146)
@@ -134,6 +134,34 @@ The local frontend check passed 72 tests and the build. An earlier full
 local run encountered C# and JavaScript product failures. The focused C#
 case passed on repeat. Use the latest CI revision for delivery evidence.
 
-Real cloud corrections, Gate 2 for multi-target jobs and a combined
-mixed-component archive remain unverified. No release
+## F15-P0-B technical handoff
+
+Cafer Tayyar Kılınç continues the [#147 subtask](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/147)
+on #146. The registered #35 owner and index remain unchanged. Native blockers
+#30, #31, #20 and #34 are closed with matching acceptance records.
+At head 0190daf4a453666f28e1ab9fade9d6caf1be223e the [F06 job](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51701600125/job/159824194579)
+passed 109/109 with zero skips, including seven product cases. It passed the
+three cases that failed in the previous local 106/109 run (Java ZIP security,
+missing C# skipped count and incomplete C# candidate security). The earlier
+106/108 C# and JavaScript incident was separate. No root cause is inferred.
+
+The follow-up changes refactoring dispatch, receipt binding and validation in
+both candidate and final workspaces. See [the test boundaries](docs/F15-P0.md).
+Local checks on the follow-up working tree based on the head above used
+macOS arm64, Python 3.13.17, Temurin 21.0.4 and Maven 3.9.11. All counts below
+had zero skips. The locked backend ran pytest backend/tests (41), pytest
+tests/language_adapters/test_f15*.py with backend configuration (30), and
+tests/contracts/run_checks.py in the contract environment passed 55. The
+export check passed. npm run check passed 72 and built the frontend.
+python3 -B experiments/java-pilot/reproduce.py passed 10 with five V0 files
+and the fixed test seal verified before and after. Governance unittest
+discovery passed 91. Compose configuration, Ruff and git diff --check passed.
+
+Local full image build stopped at the x64 .NET restore (exit 133 on ARM).
+The macOS host lacks Linux sandbox support. In a Linux ARM worker the
+java-python image returned SANDBOX_UNSAFE (exit 30) before baseline tests.
+All three test_f15_tool.py cases failed locally. No isolation setting changed.
+Use the [current PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/146/checks)
+for the new revision. Main CI is pending merge. No new cloud request was made.
+Live model corrections and a combined mixed-component archive remain unverified. No release
 acceptance, closure or rotation. Continue #35 before activating #36.

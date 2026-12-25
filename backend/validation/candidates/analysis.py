@@ -212,17 +212,24 @@ def _measure_source_rule(
     if any(items is None for items in warnings):
         return Quality(reason="QUALITY_REPORT_UNVERIFIED")
     return _compare_warnings(
-        collection, identity, context, warnings, target, locations[0],
+        collection, identity, context, warnings, target, locations,
         {"clang-tidy": "cpp", "go-types": "go", "roslyn": "roslyn"}[target.tool.tool_id],
     )
 
 
-def _compare_warnings(collection, identity, context, warnings, target, location, tool):
-    selected = (location.path, target.rule_id)
-    start = (location.start_line, location.start_column, location.end_line, location.end_column)
+def _compare_warnings(collection, identity, context, warnings, target, locations, tool):
+    if not locations or len(locations) > 6:
+        return Quality(reason="TARGET_SCOPE_UNVERIFIED")
+    selected = (locations[0].path, target.rule_id)
+    spans = {(loc.start_line, loc.start_column, loc.end_line, loc.end_column)
+             for loc in locations if loc.path == selected[0] and loc.resolution == "RESOLVED"}
     initial, current = (Counter((path, rule) for path, rule, _ in rows) for rows in warnings)
-    if initial[selected] != 1 or (location.path, target.rule_id, start) not in warnings[0]:
+    if (len(spans) != len(locations) or initial[selected] != len(spans)
+            or any((*selected, span) not in warnings[0] for span in spans)):
         return Quality(reason="BASELINE_TARGET_NOT_UNIQUE")
+    # A smaller count is insufficient for one atomic finding spanning multiple units.
+    if len(locations) > 1 and current[selected]:
+        return Quality(reason="ATOMIC_TARGET_REMAINS")
     new_count = sum((current - initial).values())
     narrowed = context.model_copy(update={
         "measurement_scope_sha256": canonical_sha256([context.measurement_scope_sha256, selected]),

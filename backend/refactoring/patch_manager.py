@@ -244,6 +244,59 @@ class PatchManager:
             raise GenerationFailed(Failure.TOKEN_LIMIT)
         return prompt, {"source-0" + PurePosixPath(path).suffix: source}
 
+    def _expression_request(self, job, sources, attempt):
+        import ast
+
+        from .job_proposal import _file_expression
+
+        if not self._cloud_consent or self._provider.name != self._egress.provider:
+            raise GenerationFailed(Failure.EGRESS_DENIED)
+        records = {r.id: r for r in self._approval.bundle.records}
+        finding = records[job.finding_id]
+        if (not job.masked_payload or job.members != (finding.id,)
+                or finding.id not in self._approval.selection.selected_finding_ids
+                or finding.classification != "QUALITY_REFACTOR" or finding.rule_id != "E712"
+                or finding.tool.tool_id != "ruff" or len(finding.location_ids) != 1):
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        loc = records[finding.location_ids[0]]
+        path = loc.path
+        raw = sources.get(path)
+        file = next((f for f in self._approval.bundle.files if f.id == loc.file_id), None)
+        if (not raw or raw != self._approval.sources.get(path) or path not in job.write_paths
+                or not file or file.path != path or not path.endswith(".py")
+                or loc.start_line != loc.end_line or loc.resolution != "RESOLVED"
+                or not source_allowed(file, self._policy_protected)):
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        masks = _record_masks(records, {path}, self._masks)
+        source = redact_source(file, raw, frozenset(masks[path]))
+        left, right = source_offsets(loc, raw)
+        value = raw.decode()[left:right]
+        if (source.lines[loc.start_line - 1] != source.masked_lines[loc.start_line - 1]
+                or not value.isascii() or len(value) > 1024 or SENSITIVE.search(value)):
+            raise GenerationFailed(Failure.EGRESS_DENIED)
+        # Check the exact module assignment before dispatch. No calls, literals
+        # containing strings, surrounding declarations or other lines may leave.
+        _file_expression(raw, loc, "True")
+        try:
+            node = ast.parse(value, mode="eval").body
+        except (SyntaxError, RecursionError):
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED) from None
+        if not (isinstance(node, ast.Compare) and len(node.ops) == 1
+                and isinstance(node.ops[0], (ast.Eq, ast.NotEq))
+                and isinstance(node.left, (ast.Name, ast.Constant))
+                and all(type(n.value) is bool for n in ast.walk(node)
+                        if isinstance(n, ast.Constant))
+                and isinstance(node.comparators[0], ast.Constant)
+                and "#" not in value and chr(92) not in value):
+            raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        payload = {"expression": value, "rules": ["E712"]}
+        if attempt and attempt.previous:
+            payload["correction"] = attempt.previous.for_provider()
+        prompt = json.dumps(payload, separators=(",", ":"))
+        if len(prompt.encode()) > self._egress.max_prompt_tokens:
+            raise GenerationFailed(Failure.TOKEN_LIMIT)
+        return prompt, {path: source}, loc.id
+
     def _multi_request(self, job, sources, attempt):
         from .context.graph import SymbolIndex
 
@@ -321,7 +374,12 @@ class PatchManager:
                 mark_dispatch()
             allowed = {path: redact_source(entry, workspace_sources[path], frozenset())}
             return self._draft(job, allowed, diff, changes, None, None, attempt, tool=receipt)
-        if job.multi_catalog:
+        if job.expression:
+            prompt, allowed, location_id = self._expression_request(job, workspace_sources, attempt)
+            generate = getattr(self._provider, "generate_expression", None)
+            if generate is None:
+                raise GenerationFailed(Failure.CONTEXT_REQUIRED)
+        elif job.multi_catalog:
             prompt, allowed, ids = self._multi_request(job, workspace_sources, attempt)
             generate = getattr(self._provider, "generate_units", None)
             if generate is None:
@@ -362,6 +420,16 @@ class PatchManager:
             proposal.explanation.encode("utf-8")
         except (ValidationError, ValueError):
             raise GenerationFailed(Failure.INVALID_RESPONSE) from None
+        if job.expression:
+            from .job_proposal import _build
+
+            receipt, diff, changes = _build(
+                self._approval, job.finding_id, negotiated=VERSION, masks=self._masks,
+                model=self._provenance(), replacements={location_id: proposal.replacement},
+                limits=self._limits,
+            )
+            return self._draft(job, allowed, diff, changes, proposal, response, attempt,
+                               multi=receipt)
         if job.multi_catalog:
             from .job_proposal import _build
 

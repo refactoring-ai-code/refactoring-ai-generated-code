@@ -116,7 +116,10 @@ class DraftReceipt(BaseModel):
                 or not isinstance(job.origin, Generated) or job.origin.model != patch.model
                 or job.diff_sha256 != patch.diff_sha256
                 or job.diff_sha256 != sha256(self.diff).hexdigest()
-                or any(target.symbol_id is None for target in job.targets)
+                or (job.targets[0].symbol_id is None and (
+                    len(job.targets) != 1 or len(self.members) != 1
+                    or not job.targets[0].path.endswith(".py")
+                ))
                 or {(target.path, target.file_sha256) for target in job.targets}
                 != {(item.path, item.before_sha256) for item in patch.changed_files}):
             raise ValueError("Incompatible model job receipt.")

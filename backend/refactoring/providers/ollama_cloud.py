@@ -67,6 +67,15 @@ class OllamaCloud:
     ) -> Generation:
         return await self._request(prompt, max_prompt_tokens, max_completion_tokens, _SYSTEM)
 
+    async def generate_expression(
+        self, prompt: str, *, max_prompt_tokens: int, max_completion_tokens: int,
+    ) -> Generation:
+        return await self._request(
+            prompt, max_prompt_tokens, max_completion_tokens,
+            'Simplify the Python boolean comparison while preserving its value. Return only '
+            'JSON with "replacement" (the expression alone) and "explanation" strings.',
+        )
+
     async def generate_units(
         self, prompt: str, *, max_prompt_tokens: int, max_completion_tokens: int,
     ) -> Generation:

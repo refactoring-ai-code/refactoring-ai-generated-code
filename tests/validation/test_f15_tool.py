@@ -8,3 +8,13 @@ from test_f15_product import exercise
 def test_pinned_import_fix_without_model(gate_api, mixed_snapshot, tmp_path, monkeypatch):
     exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, "service", "python", "score.py",
              tool=True)
+
+
+def test_atomic_python_job(gate_api, mixed_snapshot, tmp_path, monkeypatch):
+    exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, "service", "python", "score.py",
+             mode="atomic")
+
+
+def test_python_expression_job(gate_api, mixed_snapshot, tmp_path, monkeypatch):
+    exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, "service", "python", "score.py",
+             mode="expression")
