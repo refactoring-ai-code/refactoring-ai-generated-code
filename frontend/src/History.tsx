@@ -148,8 +148,14 @@ type Outcomes = {
   rejected: number;
   kept_at_v0: number;
   still_open: number;
-  units: { job_id: string; stage: string; solved: boolean; kept_at_v0: boolean }[];
+  units: {
+    job_id: string; stage: string; selected: boolean; solved: boolean; kept_at_v0: boolean;
+  }[];
 };
+
+const jobStages = new Set([
+  "APPLICABLE", "REJECTED", "CONTEXT_REQUIRED", "UNVERIFIED", "TRANSPORT_UNAVAILABLE",
+]);
 
 function UnitOutcomes({ report }: { report: Report }) {
   const [data, setData] = useState<Outcomes | null>();
@@ -165,7 +171,9 @@ function UnitOutcomes({ report }: { report: Report }) {
         if (scope.run_id !== run_id || scope.analysis_id !== analysis_id
             || !Array.isArray(units) || !units.length || units.length !== denominator
             || new Set(units.map((u) => u.job_id)).size !== denominator
-            || !units.every((u) => typeof u.job_id === "string" && typeof u.stage === "string"
+            || !units.every((u) => typeof u.job_id === "string" && /^job:[a-f0-9]{64}$/.test(u.job_id)
+              && jobStages.has(u.stage) && typeof u.selected === "boolean"
+              && (!u.selected || u.stage === "APPLICABLE") && (!u.solved || u.selected)
               && typeof u.solved === "boolean" && u.kept_at_v0 === !u.solved)
             || units.filter((u) => u.solved).length !== result.solved
             || units.filter((u) => u.stage === "REJECTED").length !== result.rejected

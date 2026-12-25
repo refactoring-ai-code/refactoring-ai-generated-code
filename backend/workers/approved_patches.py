@@ -15,6 +15,7 @@ from backend.refactoring.context.gate1 import load_approval
 from backend.refactoring.patch_manager import Egress
 from backend.refactoring.providers import GenerationFailed, ProviderRegistry
 from backend.refactoring.providers.groq import Groq
+from backend.refactoring.providers.ollama_cloud import OllamaCloud
 from backend.refactoring.retry.service import RetryRequests
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable
 from backend.storage.state_schema import analysis_results
@@ -39,19 +40,25 @@ class ReviewedInputs(BaseModel):
 class PatchWorker:
     def __init__(self, service):
         self.snapshots = service.snapshots
-        self.egress = Egress("groq")
         sandbox = SandboxWorker(
             self.snapshots, DockerSandbox(os.getenv("GENESIS_SANDBOX_IMAGE_ID")),
             service.policy.versions["dynamic_execution"],
         )
-        provider = Groq(free_plan_confirmed=os.getenv("GENESIS_GROQ_FREE_PLAN") == "1")
+        model = os.getenv("GENESIS_OLLAMA_CLOUD_MODEL")
+        if model is None:
+            provider = Groq(free_plan_confirmed=os.getenv("GENESIS_GROQ_FREE_PLAN") == "1")
+        else:
+            provider = OllamaCloud(
+                model, zero_extra_cost=os.getenv("GENESIS_OLLAMA_ZERO_EXTRA_COST") == "1",
+            )
+        self.egress = Egress(provider.name)
         self.dispatcher = RetryRequests(
             CandidateValidator(sandbox), ProviderRegistry(provider), self.egress,
         )
         self._lock = asyncio.Lock()
 
     async def run(self, actor, analysis_id, selection_id):
-        # A single Groq slot is shared by concurrent submissions and HTTP replays.
+        # A single provider slot is shared by concurrent submissions and HTTP replays.
         async with self._lock:
             approval = await asyncio.to_thread(
                 load_approval, self.snapshots, actor_id=actor, analysis_id=analysis_id,

@@ -5,7 +5,7 @@ from hashlib import sha256
 from time import time
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import (
     JSON,
     Boolean,
@@ -24,6 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import Connection, Engine
 
 from backend.core.schemas.models import Artifact, Attempt, ContractBundle, PatchCandidate
+from backend.core.schemas.patch_jobs import Generated, Proposal, ToolBundle, ToolCandidate
 from backend.core.schemas.validation import check
 from backend.core.workflow import State, utc_now
 from backend.refactoring.conflicts.dag import Job, TaskDAG
@@ -87,7 +88,7 @@ class DraftReceipt(BaseModel):
         ser_json_bytes="base64", val_json_bytes="base64", hide_input_in_errors=True,
     )
 
-    candidate: PatchCandidate
+    candidate: ToolCandidate | PatchCandidate
     attempt: Attempt
     artifact: Artifact
     diff: bytes = Field(repr=False)
@@ -95,6 +96,34 @@ class DraftReceipt(BaseModel):
     completion_tokens: int
     response_sha256: str
     members: tuple[str, ...] = ()
+    proposal: Proposal | None = None
+
+    @model_validator(mode="after")
+    def bind_proposal(self):
+        job = self.proposal
+        if isinstance(self.candidate, ToolCandidate):
+            if (job != self.candidate.proposal
+                    or self.members != (self.candidate.target_finding_id,)
+                    or self.prompt_tokens or self.completion_tokens
+                    or self.candidate.diff_sha256 != sha256(self.diff).hexdigest()):
+                raise ValueError("Invalid tool receipt.")
+            return self
+        if job is None:
+            return self  # Legacy drafts remain readable.
+        patch = self.candidate
+        if (job.scope != patch.scope or job.selection_id != patch.selection_id
+                or job.job_id != patch.job_id or job.finding_ids != sorted(self.members)
+                or not isinstance(job.origin, Generated) or job.origin.model != patch.model
+                or job.diff_sha256 != patch.diff_sha256
+                or job.diff_sha256 != sha256(self.diff).hexdigest()
+                or (job.targets[0].symbol_id is None and (
+                    len(job.targets) != 1 or len(self.members) != 1
+                    or not job.targets[0].path.endswith(".py")
+                ))
+                or {(target.path, target.file_sha256) for target in job.targets}
+                != {(item.path, item.before_sha256) for item in patch.changed_files}):
+            raise ValueError("Incompatible model job receipt.")
+        return self
 
     @classmethod
     def from_draft(cls, draft: PatchDraft):
@@ -105,7 +134,7 @@ class DraftReceipt(BaseModel):
             self.candidate, self.attempt, self.artifact, self.diff,
             "Candidate generated for the approved quality target.",
             self.prompt_tokens, self.completion_tokens, self.response_sha256,
-            self.members,
+            self.members, self.proposal,
         )
 
 
@@ -114,7 +143,7 @@ class ValidationReceipt(BaseModel):
         ser_json_bytes="base64", val_json_bytes="base64", hide_input_in_errors=True,
     )
 
-    bundle: ContractBundle = Field(repr=False)
+    bundle: ToolBundle | ContractBundle = Field(repr=False)
     payloads: dict[str, bytes] = Field(repr=False)
 
 

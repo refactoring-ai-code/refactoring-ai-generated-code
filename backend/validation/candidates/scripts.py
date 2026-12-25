@@ -104,7 +104,7 @@ def script_pair(runtime, pilot, metadata, scope, before, after, subject):
     return run(before, scope.baseline_sha256), run(after, subject), build
 
 
-def script_quality(data, identity, component, before, after, target, location, metrics):
+def script_quality(data, identity, component, before, after, target, locations, metrics):
     """Re-execute the same adapter with the same component and pinned measurement context."""
     from backend.core.schemas.models import Metric
     from backend.language_adapters.analysis import _identifier
@@ -117,7 +117,9 @@ def script_quality(data, identity, component, before, after, target, location, m
     analyze = analyze_component if language == "PYTHON" else analyze_ecmascript
     tool = "ruff" if language == "PYTHON" else "eslint"
     name = tool + "_finding_count"
-    if target.tool.tool_id != tool or location.path not in component.paths:
+    if (target.tool.tool_id != tool or not locations
+            or any(loc.path not in component.paths for loc in locations)
+            or (len(locations) > 1 and (tool, target.rule_id) != ("ruff", "E712"))):
         return Quality(reason="TARGET_SCOPE_UNVERIFIED")
     warnings = []
     context = None
@@ -162,4 +164,4 @@ def script_quality(data, identity, component, before, after, target, location, m
                 loc["start_line"], loc["start_column"], loc["end_line"], loc["end_column"],
             )))
         warnings.append(rows)
-    return _compare_warnings(data, identity, context, warnings, target, location, tool)
+    return _compare_warnings(data, identity, context, warnings, target, locations, tool)

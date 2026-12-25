@@ -60,7 +60,7 @@ def approved_store(make_approved_store):
     return make_approved_store({SOURCE_PATH: SOURCE}, {"gate": SOURCE_PATH})
 
 
-def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets):
+def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets, *, combined=False):
     engine = state_engine(tmp_path / "ctx.sqlite")
     migrate_state(engine)
     store = SourceSnapshots(engine)
@@ -199,6 +199,11 @@ def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets):
         )
         for target, location in locations.items()
     ]
+    if combined:
+        findings = [findings[0].model_copy(update={
+            "location_ids": [loc.id for loc in locations.values()],
+            "evidence_ids": [proof.id for proof in proofs.values()],
+        })]
     bundle = java.model_copy(update={
         "files": files,
         "artifacts": [artifact, *receipt.evidence.artifacts],

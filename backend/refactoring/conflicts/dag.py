@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 
-from backend.core.schemas.models import ContractBundle, IssueSelection, SourceLocation
+from backend.core.schemas.models import ContractBundle, Evidence, IssueSelection, SourceLocation
 from backend.core.schemas.validation import canonical_sha256, check
 from backend.refactoring.context.budget import TokenMeasure
 from backend.refactoring.context.builder import ContextResult, assemble_context
@@ -27,6 +27,10 @@ class Job:
     masked_payload: bytes | None = field(repr=False)
     unit: SourceLocation | None = field(default=None, repr=False)
     members: tuple[str, ...] = ()
+    target_symbol_id: str | None = None
+    tool_fix: bool = False
+    expression: bool = False
+    multi_catalog: ContractBundle | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -171,11 +175,46 @@ def build_approved_dag(
         # still needs complete context, including independent effect evidence.
         if location and all(c.masked_payload for c, _, _ in group):
             payload = b"[" + b",".join(c.masked_payload for c, _, _ in group) + b"]"
+        finding = next(r for r in approval.bundle.records if r.id == members[0])
+        tool_fix = (len(members) == 1 and not location and finding.rule_id == "F401"
+                    and finding.tool.tool_id == "ruff" and finding.tool.version == "0.17.4"
+                    and len(finding.location_ids) == 1)
+        multi = None
+        if not location and len(members) == 1 and len(finding.location_ids) > 1:
+            index = SymbolIndex(context.catalog)
+            ids = {index.locations[key].symbol_id for key in finding.location_ids}
+            if None not in ids and 1 < len(ids) <= 6:
+                focused = [assemble_context(
+                    approval, java, finding_id=finding.id, max_tokens=max_tokens,
+                    measure_tokens=measure_tokens, effect_evidence_id=effect_evidence_ids.get(
+                        finding.id), focus=symbol_id,
+                ) for symbol_id in sorted(ids)]
+                if all(c.masked_payload for c in focused):
+                    payload = b"[" + b",".join(c.masked_payload for c in focused) + b"]"
+                    multi = context.catalog
+        expression = False
+        if (not location and len(members) == len(finding.location_ids) == 1
+                and finding.rule_id == "E712" and finding.tool.tool_id == "ruff"):
+            proof = next((r for r in context.catalog.records
+                          if r.id == effect_evidence_ids.get(finding.id)), None)
+            loc = SymbolIndex(context.catalog).locations[finding.location_ids[0]]
+            if (loc.path.endswith(".py") and loc.resolution == "RESOLVED"
+                    and isinstance(proof, Evidence) and proof.producer_kind == "HUMAN"
+                    and proof.verification == "VERIFIED" and loc.id in proof.location_ids
+                    and proof.redaction in {"MASKED", "NO_SENSITIVE_CONTENT"}
+                    and proof.subject_sha256 == approval.bundle.scope.baseline_sha256):
+                expression = True
+                payload = canonical_sha256(proof.model_dump(mode="json")).encode()
+        if tool_fix:
+            payload = b'{"tool":"ruff","rule":"F401"}'
         job = replace(
             parts[0], unit=location, members=members, masked_payload=payload,
+            target_symbol_id=context.package.target_symbol_id, tool_fix=tool_fix,
+            multi_catalog=multi, expression=expression,
             id="job:" + canonical_sha256(["F15", selection.id, members]),
             input_sha256=canonical_sha256([
                 "F15", [p.input_sha256 for p in parts],
+                *([sha256(payload).hexdigest()] if multi or tool_fix or expression else []),
                 location.model_dump(mode="json", exclude={"recorded_at"}) if location else None,
             ]),
             read_paths=tuple(sorted({path for p in parts for path in p.read_paths})),

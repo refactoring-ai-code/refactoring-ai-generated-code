@@ -6,6 +6,7 @@ from pathlib import Path
 
 from . import models
 from .field_docs import FIELD_DOCS
+from .patch_jobs import Proposal, ToolBundle
 
 ROOT = Path(__file__).resolve().parents[3]
 TOP_LEVEL = (models.SourceLocation, models.Symbol, models.DependencyEdge, models.Evidence, models.Finding,
@@ -85,7 +86,15 @@ def api_document():
 def generated_files():
     def encode(value):
         return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + '\n'
-    return {ROOT / 'backend/core/schemas/cir-1.0.0.schema.json': encode(schema_document()),
+    tools = ToolBundle.model_json_schema()
+    tools["$id"] = "urn:genesis:tool-bundle:2.0.0"
+    tools["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    proposal = Proposal.model_json_schema()
+    proposal["$id"] = "urn:genesis:patch-job:2.0.0"
+    proposal["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    return {ROOT / 'backend/core/schemas/tool-bundle-2.0.0.schema.json': encode(tools),
+            ROOT / 'backend/core/schemas/patch-job-2.0.0.schema.json': encode(proposal),
+            ROOT / 'backend/core/schemas/cir-1.0.0.schema.json': encode(schema_document()),
             ROOT / 'docs/contracts/openapi-1.0.0.json': encode(api_document()),
             ROOT / 'docs/contracts/DATA-DICTIONARY.md': data_dictionary()}
 

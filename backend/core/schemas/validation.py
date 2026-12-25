@@ -102,6 +102,28 @@ performed by this function.
                   else ContractBundle.model_validate(payload))
     except ValidationError:
         raise ContractViolation('INVALID_CONTRACT') from None
+    return _validate_graph(bundle, patch_policy)
+
+
+def validate_patch_bundle(payload, *, patch_policy):
+    """Negotiate tool-only v2 graphs internally, preserving the exact v1 reader."""
+    from .patch_jobs import VERSION, ToolBundle, ToolCandidate
+
+    if not isinstance(payload, ToolBundle) and not any(
+        isinstance(record, ToolCandidate) for record in payload.records
+    ):
+        return validate_bundle(payload, patch_policy=patch_policy)
+    try:
+        data = {field: getattr(payload, field) for field in ToolBundle.model_fields}
+        data["schema_version"] = VERSION
+        bundle = ToolBundle.model_validate(data)
+        bundle = ToolBundle.model_validate_json(bundle.model_dump_json())
+    except ValidationError:
+        raise ContractViolation('INVALID_CONTRACT') from None
+    return _validate_graph(bundle, patch_policy)
+
+
+def _validate_graph(bundle, patch_policy):
     if patch_policy is not None:
         check(isinstance(patch_policy, PatchPolicy), 'FORBIDDEN_SCOPE', 'patch_policy')
         check(bundle.scope == patch_policy.expected_scope, 'SCOPE_MISMATCH', 'scope')
