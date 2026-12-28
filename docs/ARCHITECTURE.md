@@ -24,7 +24,9 @@ flowchart TD
   F --> G[Candidate validation]
   G --> H[Approval 2: accepted patch selection]
   H --> I[Combine on fresh V0 and revalidate]
-  I --> J[Final ZIP and measured report]
+  I --> L{All required profiles and edges verified?}
+  L -->|yes, both approvals verified| J[Owner ZIP and measured report]
+  L -->|no| M[Unverified or rejected, no download]
   K[Mandatory local Qwen3-Coder review, advisory findings] -.-> C
 ```
 
@@ -45,6 +47,20 @@ See the [local AI context packaging contract](LOCAL_AI_CONTEXT_PACKAGING.md) for
 ## Method-scoped patch generation (ADR 0008, 2026-12-20)
 
 [ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md) sets the unit of a patch job to one method, function or constructor, taken from the CIR symbol and its V0 range. All selected findings inside one unit form one job. The provider receives the bounded context and that unit only, and returns only its complete replacement. The backend builds the diff, and the existing FR-031/FR-033 checks apply. Any change outside the unit range or to its signature is rejected and counts as an attempt. File-level findings use an exact deterministic fix when the tool supplies one, otherwise the smallest bounded hunk. A whole-file rewrite request is never sent, and a missing range is `CONTEXT_REQUIRED`. Each unit is validated on its own. A failed unit stays at V0 while the others continue. The DAG, the six-job limit, the retry budget, both approval gates and the combined validation are unchanged. F15-P0 #35 implements this rule and connects the existing Gate 1 → patch → validation → Gate 2 stages in the product runtime.
+
+## Mixed snapshot verification (ADR 0010, local review)
+
+The [mixed verification decision](DECISIONS/0010-mixed-snapshot-verification.md)
+binds component roots, test seals and cross-root contracts to one owner's V0.
+A single pilot inventory must match exactly before analysis and replay.
+Each candidate still carries its [origin and ordered targets](DECISIONS/0009-patch-job-provenance.md).
+The final comparison uses one digest for all approved changes.
+
+The internal rehearsal runs Python, JavaScript and TypeScript suites on
+isolated projections and checks the archive against the combined files.
+Its ZIP never enters the download store. Production mixed release remains
+blocked until the approval ledger and all boundary receipts cover this
+same derivative. A passing component test cannot approve dependent roots.
 
 ## Development governance boundary (approved 2026-10-26)
 

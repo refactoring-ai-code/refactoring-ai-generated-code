@@ -1,0 +1,145 @@
+"""Mixed profiles are local verification inputs, never release authorizations."""
+
+import os
+from dataclasses import replace
+from hashlib import sha256
+
+import pytest
+from test_f14_mix_sandbox import ACTOR, CONSENT, known_suite, seal
+from test_f14_mix_sandbox import mixed_snapshot as mixed_snapshot
+
+from backend.core.workflow import Mutation, Workflow
+from backend.storage.input_validation import Intake
+from backend.storage.source_snapshots import CONSENT_KINDS, Policy, SnapshotCorrupt
+from backend.validation.candidates.workspace import manifest_bytes
+from backend.validation.finalize.mixed import (
+    Boundary,
+    bind_inventory,
+    regressions,
+    verify_derivative,
+)
+from backend.validation.sandbox.docker import DockerSandbox
+from backend.validation.sandbox.service import SandboxWorker
+
+
+@pytest.fixture(scope="module")
+def sample(mixed_snapshot):
+    store, original, raw, _ = mixed_snapshot
+    roots = ("service", "client", "web")
+    files = {k: v for k, v in raw.items() if k.split("/")[0] in roots}
+    intake = Intake()
+    for path, content in files.items():
+        intake.add_bytes(intake.register(path), content)
+    consent = dict.fromkeys(CONSENT_KINDS, True)
+    consent["cloud_transmission"] = False
+    saved = store.create(
+        intake.finish(),
+        "folder",
+        "python",
+        consent,
+        Policy(dict.fromkeys(CONSENT_KINDS, CONSENT), 1),
+        Mutation(ACTOR, "mixed-v1"),
+    )
+    scope = original.model_copy(
+        update={
+            "project_id": saved["project_id"],
+            "version_id": saved["version_id"],
+            "run_id": "run:mixed-v1",
+            "analysis_id": "analysis:mixed-v1",
+            "baseline_sha256": saved["manifest_sha256"],
+        }
+    )
+    Workflow(store.engine).create_run(scope, Mutation(ACTOR, "run-mixed-v1"))
+    suites = {root: seal(files, *known_suite(root)) for root in roots}
+    plan = bind_inventory(store, ACTOR, scope, "selection:one", suites, ())
+    after = dict(files)
+    for path in ("service/score.py", "client/src/score.js", "web/src/score.ts"):
+        after[path] = (
+            files[path].replace(b"max(value, 0)", b"max(0, value)")
+            if path.endswith(".py")
+            else files[path].replace(b"max(0, value)", b"max(value, 0)")
+        )
+        assert files[path] != after[path]
+    return store, files, suites, plan, after
+
+
+def test_inventory_rejects_gaps_and_wrong_roots(sample):
+    store, _, suites, plan, _ = sample
+    for bad in ({}, {**suites, "service": suites["web"]}, {**suites, "extra": suites["web"]}):
+        with pytest.raises(SnapshotCorrupt):
+            bind_inventory(store, ACTOR, plan.scope, plan.selection, bad, ())
+    edge = Boundary("web", "service", "GET /score")
+    linked = bind_inventory(store, ACTOR, plan.scope, plan.selection, suites, (edge,))
+    assert linked.digest != plan.digest
+    with pytest.raises(SnapshotCorrupt):
+        bind_inventory(store, ACTOR, plan.scope, plan.selection, suites, (edge, edge))
+
+
+def test_derivative_is_bound_to_frozen_tests_owner_and_selection(sample):
+    _, before, _, plan, after = sample
+    args = dict(actor=ACTOR, scope=plan.scope, selection=plan.selection)
+    assert (
+        verify_derivative(plan, before, after, **args) == sha256(manifest_bytes(after)).hexdigest()
+    )
+    for changes in (
+        dict(actor="actor:other"),
+        dict(selection="selection:other"),
+        dict(scope=plan.scope.model_copy(update={"run_id": "run:other"})),
+    ):
+        with pytest.raises(SnapshotCorrupt):
+            verify_derivative(plan, before, after, **{**args, **changes})
+    for path in ("client/package.json", "service/tests/test_score.py", "extra"):
+        with pytest.raises(SnapshotCorrupt):
+            verify_derivative(plan, before, {**after, path: b"changed"}, **args)
+
+
+def test_real_combination_and_regression(sample):
+    store, before, _, plan, after = sample
+    worker = SandboxWorker(
+        store, DockerSandbox(os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"]), CONSENT
+    )
+    args = dict(actor=ACTOR, scope=plan.scope, selection=plan.selection)
+    subject, results = regressions(worker, plan, after, **args)
+    assert subject == sha256(manifest_bytes(after)).hexdigest()
+    assert set(results) == {"service", "client", "web"}
+    broken = {
+        **after,
+        "client/src/score.js": before["client/src/score.js"].replace(
+            b"Math.max(0, value)", b"value"
+        ),
+    }
+    with pytest.raises(SnapshotCorrupt, match="regression incomplete or failed"):
+        regressions(worker, plan, broken, **args)
+
+
+def test_real_internal_preview(sample):
+    import io
+    from zipfile import ZipFile
+
+    from backend.validation.finalize.mixed import script_preview
+
+    store, before, _, plan, after = sample
+    worker = SandboxWorker(
+        store, DockerSandbox(os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"]), CONSENT
+    )
+    result = script_preview(
+        worker, plan, after, actor=ACTOR, scope=plan.scope, selection=plan.selection
+    )
+    assert result.inventory_sha256 == plan.digest
+    assert [root for root, _, _ in result.evidence] == ["client", "service", "web"]
+    assert all(regression and security for _, regression, security in result.evidence)
+    assert result.subject_sha256 == sha256(manifest_bytes(after)).hexdigest()
+    assert result.archive_sha256 == sha256(result.archive).hexdigest()
+    with ZipFile(io.BytesIO(result.archive)) as archive:
+        assert archive.namelist() == sorted(before)
+        assert {name: archive.read(name) for name in archive.namelist()} == after
+    assert store.download(ACTOR, plan.scope.version_id)[0] == plan.scope.baseline_sha256
+    with pytest.raises(SnapshotCorrupt, match="boundary"):
+        script_preview(
+            worker,
+            replace(plan, edges=(Boundary("web", "service", "HTTP"),)),
+            after,
+            actor=ACTOR,
+            scope=plan.scope,
+            selection=plan.selection,
+        )

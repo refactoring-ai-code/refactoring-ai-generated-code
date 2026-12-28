@@ -1,5 +1,10 @@
 # Genesis v2.0 transition and mandatory release scope
 
+**F15-P0 checkpoint.** #148 merged. Before #36, verify live generation per
+language and persist the two mixed approvals, dependency receipts and
+combined artifact under [ADR 0010](DECISIONS/0010-mixed-snapshot-verification.md).
+#147 belongs to the same #35 acceptance.
+
 > [F15-P0 #35](F15-P0.md) remains blocked after the [121-case local run](../tests/e2e/f15-p0/linux-121.json). Verify the real multi-job flow after the [offline approval checks](F15-P0.md#two-job-approval-checks). Resolve permitted live generation and the mixed validation contract before acceptance or #36 handoff.
 
 > **Live-state precedence:** This roadmap preserves dated historical planning snapshots. As of F14-MIX acceptance (2026-12-20), the native graph is 34 tasks / 69 edges. Thirty-one tasks are accepted (F00-PLAN, F00-V0, F01-GOV, F01-ENV, F02-CONTRACT, F02-STATE, F03-INPUT, F08-UI, F04-JAVA, F05-QUALITY, F06-SANDBOX, F06-TESTS, F07A-SCAN, F08-INTEGRATE, F09-CONTEXT, F07B-PILOT, F07B-LOCAL, F09-SCHED, F10-PATCH, F11-VALIDATE, F11-RETRY, F12-REVIEW, F12-FINAL, F13-BASIC, F13-ADV, F14-PY, F14-JSTS, F14-CS, F14-GO, F14-CPP, F14-MIX). Burkay Çakar owns [F15-P0 #35](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/35). Always re-fetch current `main`, registry, acceptance and the active issue before a new task. Approved SRS is v0.4.1 ([ADR 0007](DECISIONS/0007-local-llm-and-approval-authority.md)). Follow the [Codex-native protocol and activation conditions](governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md) for execution governance. Dated approval and assignment statements below record their historical policy and state.

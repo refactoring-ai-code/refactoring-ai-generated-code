@@ -1,6 +1,7 @@
 # Documentation
 
 - [Architecture](ARCHITECTURE.md)
+- [Mixed snapshot verification and release gates](DECISIONS/0010-mixed-snapshot-verification.md)
 - [Actual status](PROJECT_STATUS.md)
 - [Roadmap and task graph](DEVELOPMENT_ROADMAP.md)
 - [Team guide](TEAM_WORKFLOW.md)

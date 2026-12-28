@@ -1,5 +1,35 @@
 # F15-P0 #35 release assessment
 
+## Working tree after #148
+
+[Grouped local checks](tests/e2e/f15-p0/grouped-148.json) cover 127 distinct
+validation tests including six new cases. The first controller omitted the
+sandbox Dockerfile. Three Python cases were unverified. All three passed on
+rerun after mounting infrastructure read-only. This combines the base image
+with focused working-tree checks. The 59 Windows checks overlap with these
+groups. The 55 contract checks passed separately. Node 24.22.2 passed 73 tests
+and a production build with a large-chunk warning. Both V0 seals remained intact.
+
+The [original Java diagnostic](tests/validation/f15_original_pilot.py)
+reached issue selection with a passing baseline and zero findings.
+The UI distinguishes empty analyses from filters. Never insert a finding
+or replace the protected pilot digest to claim live model coverage.
+
+Base 83581fcfe0e6616a6040c084289274c99e74713b on fix/35-147-acceptance-evidence.
+The [merged Linux check](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/52364404575)
+passed 121 cases with zero skips. Changes below are local and have no PR CI yet.
+The Java source alias now survives replay. Mixed V0 fails before a single
+Java seal can dispatch. Three independent script suites validated a common
+derivative, a broken JS change was rejected and the internal ZIP matched
+the tested byte inventory. [ADR 0010](docs/DECISIONS/0010-mixed-snapshot-verification.md)
+describes the remaining publication boundary.
+
+A local f15_live_local.py run completed in 54.48 seconds with actual Qwen
+review, three scanner results and masking. The cloud response in that run
+was simulated. [Fixture probes](tests/e2e/f15-p0/boundaries/README.md)
+exercised HTTP and ABI failures. Live generation, mixed release authorization
+and real two-job provenance remain open. No task rotation or acceptance.
+
 **BLOCKED, acceptance pending.** Burkay Cakar (@cakarburkayy), rotation index 0.
 Initial branch feature/35-f15-p0. Correction branch fix/35-f15-patch-jobs. The last accepted product delivery is
 [F14-MIX #34](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/137)
