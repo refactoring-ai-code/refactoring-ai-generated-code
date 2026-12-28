@@ -1,0 +1,844 @@
+{
+  "scope": "Local pytest groups on 2026-12-27 and 2026-12-28 (Europe/Istanbul). No hosted CI or live model calls.",
+  "base_main": "494e9d19c94362bd637ea64cc82092f54a94a6c4",
+  "changed_test_sha256": {
+    "tests/validation/test_f15_product.py": "e138b828e54801e904372dc8027c07d7bb86b0d592bd014ea573ec5a6349f3c9",
+    "tests/validation/test_f15_mixed_boundary.py": "eb03c4381c61201c746818aa1091ebe0ba19af9aea5be0b8d2e3db0f94bbaf9d"
+  },
+  "controller": "Ubuntu 24.04 arm64 / Lima VZ / Rosetta / Docker 29.5.2 / CPython 3.13.17 / pytest 9.2.0",
+  "guest": "linux/amd64; separate Dockerfile targets; no changes to sandbox policy",
+  "collection": "python -B -m pytest -c backend/pyproject.toml --rootdir . --collect-only -q tests/validation",
+  "counting": "Each collected ID is counted once by latest observed outcome. Earlier failures remain in the observations. Selectors differed across invocations. This is not a single suite run.",
+  "first_failure": "Group java stopped at F11 because tests/contracts/fixtures/core.json was missing in the controller. Copied and verified tracked fixtures before group retry.",
+  "collected": 117,
+  "last_observed": {
+    "PASSED": 117,
+    "ERROR": 0,
+    "FAILED": 0,
+    "SKIPPED": 0,
+    "NOT_RUN": 0
+  },
+  "groups": {
+    "early": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 10
+      },
+      "pytest_summary": "10 passed in 18.65s"
+    },
+    "scripts": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 10
+      },
+      "pytest_summary": "10 passed, 3 deselected in 82.92s (0:01:22)"
+    },
+    "cs": {
+      "local_tag": "genesis:csharp-amd64",
+      "image": "sha256:ed2f32f64cde96c779c1628a298b4455108ad849819f759c33d10c4c62c8ee45",
+      "observations": {
+        "PASSED": 3
+      },
+      "pytest_summary": "3 passed in 57.31s"
+    },
+    "java": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 8,
+        "FAILED": 1
+      },
+      "pytest_summary": "1 failed, 8 passed in 107.93s (0:01:47)"
+    },
+    "retry": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 25
+      },
+      "pytest_summary": "25 passed in 122.84s (0:02:02)"
+    },
+    "other": {
+      "local_tag": "genesis:csharp-amd64",
+      "image": "sha256:ed2f32f64cde96c779c1628a298b4455108ad849819f759c33d10c4c62c8ee45",
+      "observations": {
+        "PASSED": 22
+      },
+      "pytest_summary": "22 passed, 5 deselected, 1 warning in 5.08s"
+    },
+    "pilot": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 1
+      },
+      "pytest_summary": "1 passed in 6.44s"
+    },
+    "product": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 3
+      },
+      "pytest_summary": "3 passed, 4 deselected, 1 warning in 310.59s (0:05:10)"
+    },
+    "csharp-candidate": {
+      "local_tag": "genesis:csharp-amd64",
+      "image": "sha256:ed2f32f64cde96c779c1628a298b4455108ad849819f759c33d10c4c62c8ee45",
+      "observations": {
+        "PASSED": 3
+      },
+      "pytest_summary": "3 passed, 6 deselected, 1 warning in 307.36s (0:05:07)"
+    },
+    "java-zip": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 2
+      },
+      "pytest_summary": "2 passed, 6 deselected, 1 warning in 378.97s (0:06:18)"
+    },
+    "f08-12": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 7
+      },
+      "pytest_summary": "7 passed, 1 warning in 435.57s (0:07:15)"
+    },
+    "tools": {
+      "local_tag": "genesis:jsts-amd64",
+      "image": "sha256:eb1b27a50406313248ea403d88eba280e9cf79d8bcd7b7b6d7cdcc5f8d4d7d50",
+      "observations": {
+        "PASSED": 3
+      },
+      "pytest_summary": "3 passed, 1 warning in 153.56s (0:02:33)"
+    },
+    "go": {
+      "local_tag": "genesis:go-amd64",
+      "image": "sha256:d23994626504b031a120bc82acbce6bb26cebc3189fdd6bb163ad44c962cedca",
+      "observations": {
+        "PASSED": 9
+      },
+      "pytest_summary": "9 passed, 1 warning in 186.77s (0:03:06)"
+    },
+    "cpp": {
+      "local_tag": "genesis:cpp-amd64",
+      "image": "sha256:d11abbcfa6a5c156f63d00a442e6e48fe7dd61ef07a70c6adba750bc9c261ef2",
+      "observations": {
+        "PASSED": 11
+      },
+      "pytest_summary": "11 passed, 1 warning in 302.23s (0:05:02)"
+    }
+  },
+  "observations": {
+    "tests/validation/test_f08_issue_selection.py::test_real_upload_analysis_frozen_baseline_and_idempotent_selection": [
+      [
+        "f08-12",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f08_issue_selection.py::test_real_baseline_failure_or_missing_consent_blocks_gate[True-BASELINE_FAILURE]": [
+      [
+        "f08-12",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f08_issue_selection.py::test_real_baseline_failure_or_missing_consent_blocks_gate[False-UNVERIFIED]": [
+      [
+        "f08-12",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[success-PASSED-IMPROVED-CLEAN-APPLICABLE-None]": [
+      [
+        "java",
+        "FAILED"
+      ],
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[regression-FAILED-IMPROVED-CLEAN-REJECTED-REGRESSION]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[unchanged-PASSED-UNCHANGED-CLEAN-REJECTED-TARGET_NOT_IMPROVED]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[different-rules-PASSED-NOT_COMPARABLE-CLEAN-UNVERIFIED-QUALITY_NOT_COMPARABLE]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[scanner-missing-PASSED-IMPROVED-INCOMPLETE-UNVERIFIED-SECURITY_UNVERIFIED]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[coverage-loss-PASSED-IMPROVED-CLEAN-REJECTED-COVERAGE_LOSS]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[new-risk-PASSED-IMPROVED-FINDINGS-REJECTED-NEW_SECURITY_FINDINGS]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_independent_candidate_gates[missing-tests-UNVERIFIED-IMPROVED-CLEAN-UNVERIFIED-BEHAVIOR_UNVERIFIED]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_invalid_candidate_stops_before_execution[diff]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_invalid_candidate_stops_before_execution[scope]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_invalid_candidate_stops_before_execution[hash]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_invalid_candidate_stops_before_execution[v0]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_frozen_suite_tampering_and_derivatives_remain_isolated": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_candidates.py::test_real_candidate_build_does_not_override_frozen_failure": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_retry.py::test_three_attempts_with_separate_transport_and_no_fourth": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_retry.py::test_staged_attempt_resumes_on_new_database_connection": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_retry.py::test_simultaneous_reservations_and_ambiguous_dispatch": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_retry.py::test_rate_limit_restart_and_transport_ceiling": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f11_retry.py::test_real_retry_rechecks_frozen_java_from_v0_and_replays_approval": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f12_final.py::test_disjoint_same_file_and_collision": [
+      [
+        "f08-12",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f12_final.py::test_real_linux_individual_pass_combined_regression": [
+      [
+        "f08-12",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f12_final.py::test_approval_api_owner_replay_and_download[False]": [
+      [
+        "f08-12",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f12_final.py::test_approval_api_owner_replay_and_download[True]": [
+      [
+        "f08-12",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f12_live_zip.py::test_real_java_quality_and_security_produce_owner_zip": [
+      [
+        "java-zip",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_relative_change_and_percentage_points[50-75-50-25]": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_relative_change_and_percentage_points[0-5-None-5]": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_relative_change_and_percentage_points[10-0--100--10]": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_scope_mismatch_and_missing_evidence_do_not_generate_deltas": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_zero_measurement_denominator_is_distinct_from_measured_zero": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_history_reports_only_owned_active_runs_and_escapes_html": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_pdf_and_html_use_the_same_measurements_and_distinguish_missing_from_zero": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_narrative_sends_only_bounded_choices_and_renders_own_evidence": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_narrative_rejects_model_generated_claims_and_invalid_choices[result0]": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_narrative_rejects_model_generated_claims_and_invalid_choices[result1]": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_narrative_rejects_model_generated_claims_and_invalid_choices[result2]": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_narrative_rejects_model_generated_claims_and_invalid_choices[result3]": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_slow_selector_never_publishes_partial_output": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f13_reporting.py::test_unit_counts_require_selected_job_and_validated_archive": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_java_sends_only_sealed_component_and_keeps_unavailable_explicit": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_python_receives_only_the_routed_component": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_react_and_native_boundaries_stay_unresolved": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_real_mixed_sandbox_component[-java-jacoco]": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_real_mixed_sandbox_component[service-python-coverage.py]": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_real_mixed_sandbox_component[client-jsts-@vitest/coverage-v8]": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_real_mixed_sandbox_component[web-jsts-@vitest/coverage-v8]": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_real_mixed_sandbox_component[dotnet-csharp-coverlet.collector]": [
+      [
+        "cs",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_real_mixed_sandbox_component[go-go-go-cover]": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f14_mix_sandbox.py::test_real_mixed_sandbox_component[cpp-cpp-llvm-cov]": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_mixed_boundary.py::test_single_seal_cannot_cover_mixed_v0[service]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_mixed_boundary.py::test_single_seal_cannot_cover_mixed_v0[client]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_mixed_boundary.py::test_single_seal_cannot_cover_mixed_v0[web]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_mixed_boundary.py::test_single_seal_cannot_cover_mixed_v0[dotnet]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_mixed_boundary.py::test_single_seal_cannot_cover_mixed_v0[go]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_mixed_boundary.py::test_single_seal_cannot_cover_mixed_v0[cpp]": [
+      [
+        "retry",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_product.py::test_product_path[-java-src/main/java/org/genesis/pilot/Inventory.java]": [
+      [
+        "java-zip",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_product.py::test_product_path[go-go-normalize.go]": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_product.py::test_product_path[dotnet-csharp-src/Calculator.cs]": [
+      [
+        "csharp-candidate",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_product.py::test_product_path[cpp-cpp-src/normalize.cpp]": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_product.py::test_product_path[service-python-score.py]": [
+      [
+        "product",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_product.py::test_product_path[client-javascript-src/score.js]": [
+      [
+        "product",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_product.py::test_product_path[web-typescript-src/score.ts]": [
+      [
+        "product",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_scripts.py::test_script_behavior_and_regression[service-service/score.py-max(value, 0)-max(0, value)-min(value, 0)]": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_scripts.py::test_script_behavior_and_regression[client-client/src/score.js-Math.max(0, value)-Math.max(value, 0)-value]": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_scripts.py::test_script_behavior_and_regression[web-web/src/score.ts-Math.max(0, value)-Math.max(value, 0)-value]": [
+      [
+        "scripts",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_tool.py::test_pinned_import_fix_without_model": [
+      [
+        "tools",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_tool.py::test_atomic_python_job": [
+      [
+        "tools",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_f15_tool.py::test_python_expression_job": [
+      [
+        "tools",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_java_pilot_security.py::test_sealed_java_inventory_has_real_offline_security_coverage": [
+      [
+        "pilot",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_java_pilot_security.py::test_java_rule_and_missing_maven_cache_are_observable": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_java_reports.py::test_absent_zero_and_malformed_reports_cannot_pass": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_java_reports.py::test_stable_identity_skips_failures_and_inventory_mismatch": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_java_reports.py::test_xml_external_entities_and_transport_traversal_are_rejected": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_java_reports.py::test_jacoco_line_denominator_and_zero_lines_are_explicit": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_analysis_resolves_overload_and_crlf_coordinates": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_analysis_fails_closed[header]": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_analysis_fails_closed[syntax]": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_runtime_absence_never_measures_zero": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_scanners": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_build_test_coverage": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_skipped_ctest_cannot_pass": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_candidate[pass]": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_cpp.py::test_real_cpp_candidate[regression]": [
+      [
+        "cpp",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_csharp.py::test_real_dotnet_build_test_coverage": [
+      [
+        "cs",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_csharp.py::test_real_skipped_dotnet_test_cannot_pass": [
+      [
+        "cs",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_csharp.py::test_missing_lock_or_approved_runtime": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_csharp.py::test_runtime_absence_never_measures_zero": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_csharp.py::test_malformed_coverage_cannot_become_a_measured_zero": [
+      [
+        "other",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_csharp.py::test_real_csharp_candidate[pass]": [
+      [
+        "csharp-candidate",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_csharp.py::test_real_csharp_candidate[regression]": [
+      [
+        "csharp-candidate",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_go.py::test_real_go_build_test_coverage": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_go.py::test_real_skipped_go_test_cannot_pass": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_go.py::test_missing_module_lock": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_go.py::test_unapproved_module_resolution_is_reported": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_go.py::test_runtime_absence_never_measures_zero": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_go.py::test_real_go_candidate[pass]": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_go.py::test_real_go_candidate[regression]": [
+      [
+        "go",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_real_fixed_pilot_discovers_ten_cases_and_line_coverage": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_real_characterization_passes_v0_then_matches_raw_seal": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_worker_entry_point_reuses_the_same_frozen_inventory": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_real_build_only_leaves_behavior_unverified": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_worker_records_regression_only_with_a_comparable_baseline": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_real_missing_tool_and_unconfigured_isolation_fail_closed": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_modified_frozen_test_is_rejected_before_execution": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_java.py::test_report_transport_rejects_a_link_in_the_guest": [
+      [
+        "java",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_jsts.py::test_real_vitest_and_v8_in_approved_sandbox[js-pass-PASSED]": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_jsts.py::test_real_vitest_and_v8_in_approved_sandbox[ts-pass-PASSED]": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_jsts.py::test_real_vitest_and_v8_in_approved_sandbox[js-fail-FAILED]": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_jsts.py::test_real_vitest_and_v8_in_approved_sandbox[ts-skip-UNVERIFIED]": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_jsts.py::test_missing_runtime_or_lock_cannot_supply_measurements": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_jsts.py::test_approved_manifest_without_runtime_stays_unverified": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_jsts.py::test_missing_coverage_stays_unmeasured_and_other_component_is_not_sent": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_python.py::test_real_python_sandbox_runs_pytest_and_measures_coverage": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_python.py::test_missing_sandbox_keeps_test_and_coverage_unavailable": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ],
+    "tests/validation/test_sandbox_python.py::test_python_rejects_case_ids_different_from_frozen_manifest": [
+      [
+        "early",
+        "PASSED"
+      ]
+    ]
+  }
+}
