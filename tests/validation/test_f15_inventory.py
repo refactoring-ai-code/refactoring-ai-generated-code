@@ -5,6 +5,7 @@ from dataclasses import replace
 from hashlib import sha256
 
 import pytest
+from test_f08_issue_selection import gate_api as gate_api
 from test_f14_mix_sandbox import ACTOR, CONSENT, known_suite, seal
 from test_f14_mix_sandbox import mixed_snapshot as mixed_snapshot
 
@@ -185,3 +186,73 @@ def test_real_internal_preview(sample):
             scope=plan.scope,
             selection=plan.selection,
         )
+
+
+def test_seven_root_upload_and_regression(gate_api, mixed_snapshot):
+    from base64 import b64encode
+
+    from test_f08_issue_selection import ACTOR as owner_id
+    from test_f08_issue_selection import CONSENT_VERSION
+
+    from backend.api.issue_analysis import _pilot_inputs, snapshot_scope
+    from backend.app.main import app
+    from backend.validation.finalize.mixed import script_preview
+    from backend.validation.test_adapters.java_pilot import FIXED_TEST, UPLOADED_POM
+
+    client, owner, _ = gate_api
+    _, _, raw, components = mixed_snapshot
+    roots = {"service", "client", "web", "cpp", "go", "dotnet"}
+    assert set(components) == roots | {"", "ui"}
+    suites = {root: seal(raw, *known_suite(root)) for root in roots}
+    suites[""] = _pilot_inputs()[0]
+    # The original React UI lacks a sealed test suite. Never drop it from an upload.
+    with pytest.raises(SnapshotCorrupt, match="Missing or ambiguous"):
+        bind_inventory(mixed_snapshot[0], ACTOR, mixed_snapshot[1], "selection:all", suites, ())
+    # Construct an independent seven-root test input before authenticated upload.
+    files = {p: v for p, v in raw.items() if not p.startswith("ui/") and p != "service-links.json"}
+    response = client.post(
+        "/api/projects",
+        headers={**owner, "Idempotency-Key": "mixed-seven"},
+        json={
+            "kind": "folder",
+            "selected_language": "java",
+            "files": [{"path": p, "data_base64": b64encode(v).decode()} for p, v in files.items()],
+            "consents": {
+                k: {"version": CONSENT_VERSION, "granted": k != "cloud_transmission"}
+                for k in CONSENT_KINDS
+            },
+        },
+    )
+    assert response.status_code == 201
+    store = app.state.input_service.snapshots
+    version = response.json()["version_id"]
+    baseline = store.download(owner_id, version)
+    scope = snapshot_scope(store.describe(owner_id, version), files)
+    Workflow(store.engine).create_run(scope, Mutation(owner_id, "seven-run"))
+    edges = (Boundary("dotnet", "go", "HTTP response schema"), Boundary("go", "cpp", "native ABI"))
+    with pytest.raises(SnapshotCorrupt, match="Invalid mixed Java pilot"):
+        bind_inventory(
+            store, owner_id, scope, "selection:seven", {**suites, "": suites["go"]}, edges
+        )
+    with pytest.raises(SnapshotCorrupt, match="Unverified service boundary"):
+        bind_inventory(store, owner_id, scope, "selection:seven", suites, edges[:1])
+    plan = bind_inventory(store, owner_id, scope, "selection:seven", suites, edges)
+    args = {"actor": owner_id, "scope": scope, "selection": plan.selection}
+    for path in (FIXED_TEST, UPLOADED_POM):
+        with pytest.raises(SnapshotCorrupt, match="Java pilot integrity"):
+            verify_derivative(plan, files, {**files, path: files[path] + b" "}, **args)
+    after = dict(files)
+    after["service/score.py"] = files["service/score.py"].replace(
+        b"max(value, 0)", b"max(0, value)"
+    )
+    worker = SandboxWorker(
+        store, DockerSandbox(os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"]), CONSENT_VERSION
+    )
+    subject, results = regressions(
+        worker, plan, after, actor=owner_id, scope=scope, selection=plan.selection
+    )
+    assert subject == sha256(manifest_bytes(after)).hexdigest()
+    assert set(results) == set(suites)
+    with pytest.raises(SnapshotCorrupt, match="boundary"):
+        script_preview(worker, plan, after, **args)
+    assert store.download(owner_id, version) == baseline

@@ -61,6 +61,33 @@ def _digest(files):
     return sha256(manifest_bytes(files)).hexdigest()
 
 
+def _java_inputs(files, paths, suite):
+    from backend.api.issue_analysis import _pilot_inputs
+    from backend.validation.candidates.pilot import JavaPilot
+    from backend.validation.test_adapters.java_pilot import (
+        FIXED_TEST,
+        UPLOADED_POM,
+        UPLOADED_SOURCE,
+    )
+
+    frozen, characterization = _pilot_inputs()
+    if (
+        suite != frozen
+        or set(paths) != {UPLOADED_SOURCE, FIXED_TEST}
+        or not {UPLOADED_POM, UPLOADED_SOURCE, FIXED_TEST} <= files.keys()
+    ):
+        raise SnapshotCorrupt("Invalid mixed Java pilot.")
+    pilot = JavaPilot(UPLOADED_SOURCE, UPLOADED_POM, FIXED_TEST, frozen, characterization)
+    return pilot, {p: files[p] for p in (UPLOADED_SOURCE, UPLOADED_POM, FIXED_TEST)}
+
+
+def _verify_java(pilot, base, trial):
+    try:
+        pilot.prepare(base, trial)
+    except ValueError as error:
+        raise SnapshotCorrupt("Mixed Java pilot integrity mismatch.") from error
+
+
 def bind_inventory(
     snapshots,
     actor: str,
@@ -120,7 +147,12 @@ def bind_inventory(
         if not component.adapter_id or owned.intersection(component.paths):
             raise SnapshotCorrupt("Ambiguous component ownership.")
         owned.update(component.paths)
-        tests = suite.verify(sources)
+        if component.language == "JAVA":
+            pilot, subset = _java_inputs(sources, component.paths, suite)
+            _verify_java(pilot, subset, subset)
+            tests = {pilot.fixed_test}
+        else:
+            tests = suite.verify(sources)
         if (
             not tests
             or not set(tests) <= set(component.paths)
@@ -158,6 +190,12 @@ def verify_derivative(
     changed = {p for p in before if before[p] != after[p]}
     allowed = set()
     for component in plan.components:
+        if component.language == "JAVA":
+            pilot, base = _java_inputs(before, component.files, component.suite)
+            _, trial = _java_inputs(after, component.files, component.suite)
+            _verify_java(pilot, base, trial)
+            allowed.add(pilot.source)
+            continue
         protected = component.suite.verify(before)
         component.suite.verify(after)
         allowed.update(set(component.files) - protected.keys())
@@ -254,7 +292,11 @@ def regressions(worker, plan: Inventory, after, *, actor, scope, selection):
     from backend.validation.candidates.analysis import Measurements
     from backend.validation.candidates.profiles import component_pilot
     from backend.validation.candidates.scripts import ScriptPilot
-    from backend.validation.candidates.service import _run_sealed_regression, _script_regression
+    from backend.validation.candidates.service import (
+        _run_regression,
+        _run_sealed_regression,
+        _script_regression,
+    )
 
     snapshots = worker.snapshots
     metadata = snapshots.describe(actor, scope.version_id)
@@ -283,15 +325,22 @@ def regressions(worker, plan: Inventory, after, *, actor, scope, selection):
     results = {}
     for item in plan.components:
         (component,) = (c for c in routed.components if c.root == item.root)
-        _, pilot = component_pilot(component, before, item.suite.manifest)
         # Only owned sources may differ in a component runner. Its evidence still
         # refers to the common derivative, never a separately published archive.
         projected = {**before, **{p: after[p] for p in item.files}}
         data = Measurements()
-        if isinstance(pilot, ScriptPilot):
-            result = _script_regression(worker, pilot, metadata, before, projected, identity, data)
+        if item.language == "JAVA":
+            pilot, base = _java_inputs(before, item.files, item.suite)
+            _, trial = _java_inputs(projected, item.files, item.suite)
+            result = _run_regression(worker, pilot, base, trial, identity, data)
         else:
-            result = _run_sealed_regression(worker, pilot, before, projected, identity, data)
+            _, pilot = component_pilot(component, before, item.suite.manifest)
+            if isinstance(pilot, ScriptPilot):
+                result = _script_regression(
+                    worker, pilot, metadata, before, projected, identity, data
+                )
+            else:
+                result = _run_sealed_regression(worker, pilot, before, projected, identity, data)
         if (
             result.execution != "COMPLETED"
             or result.build != "PASSED"

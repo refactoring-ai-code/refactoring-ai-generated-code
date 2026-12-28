@@ -56,6 +56,13 @@ A single pilot inventory must match exactly before analysis and replay.
 Each candidate still carries its [origin and ordered targets](DECISIONS/0009-patch-job-provenance.md).
 The final comparison uses one digest for all approved changes.
 
+The [seven-root regression test](../tests/validation/test_f15_inventory.py)
+uploads one folder through the authenticated API. The internal runner checks
+Java, Python, JavaScript, TypeScript, Go, C# and C++ on one derivative.
+It verifies the frozen Java characterization outside the uploaded source
+tree and binds the Java runner to its three approved inputs. Component tests
+do not establish compatibility across HTTP or native interfaces.
+
 The internal rehearsal runs Python, JavaScript and TypeScript suites on
 isolated projections and checks the archive against the combined files.
 Its ZIP never enters the download store. Production mixed release remains
