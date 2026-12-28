@@ -93,7 +93,24 @@ def test_derivative_is_bound_to_frozen_tests_owner_and_selection(sample):
             verify_derivative(plan, before, {**after, path: b"changed"}, **args)
 
 
-def test_real_combination_and_regression(sample):
+def test_real_combination_and_regression(sample, monkeypatch):
+    from backend.validation.finalize import mixed
+
+    check = mixed._check_script_receipts
+    checked = []
+
+    def check_and_replay(data, scope, profile, paths, original, candidate, digest):
+        args = (scope, profile, paths, original, candidate, digest)
+        check(data, *args)
+        checked.append(profile.root)
+        with pytest.raises(SnapshotCorrupt, match="damaged"):
+            check(replace(data, payloads={}), *args)
+        with pytest.raises(SnapshotCorrupt, match="Incomplete"):
+            check(replace(data, records=[]), *args)
+        with pytest.raises(SnapshotCorrupt, match="Mismatched"):
+            check(data, scope, profile, paths, original, candidate, "f" * 64)
+
+    monkeypatch.setattr(mixed, "_check_script_receipts", check_and_replay)
     store, before, _, plan, after = sample
     worker = SandboxWorker(
         store, DockerSandbox(os.environ["GENESIS_TEST_SANDBOX_IMAGE_ID"]), CONSENT
@@ -102,6 +119,7 @@ def test_real_combination_and_regression(sample):
     subject, results = regressions(worker, plan, after, **args)
     assert subject == sha256(manifest_bytes(after)).hexdigest()
     assert set(results) == {"service", "client", "web"}
+    assert sorted(checked) == ["client", "service", "web"]
     broken = {
         **after,
         "client/src/score.js": before["client/src/score.js"].replace(

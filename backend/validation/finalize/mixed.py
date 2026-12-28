@@ -165,6 +165,77 @@ def verify_derivative(
     return _digest(after)
 
 
+def _check_script_receipts(data, scope, profile, paths, before, after, subject):
+    """Require one baseline and one trial, both for this exact routed root."""
+    expected = {
+        scope.baseline_sha256: _digest({p: before[p] for p in paths}),
+        subject: _digest({p: after[p] for p in paths}),
+    }
+    environment = set()
+    seen = set()
+    for record in data.records:
+        if record.kind != "Evidence" or record.tool.tool_id != "docker-isolated-worker":
+            continue
+        raw = data.payloads.get(record.artifact_id)
+        if not raw or record.artifact_id != "artifact:" + sha256(raw).hexdigest():
+            raise SnapshotCorrupt("Missing or damaged mixed receipt.")
+        try:
+            receipt = json.loads(raw)
+        except (ValueError, RecursionError) as error:
+            raise SnapshotCorrupt("Malformed mixed receipt.") from error
+        required = {
+            "operation",
+            "manifest_sha256",
+            "source_sha256",
+            "frozen_suite_sha256",
+            "run_id",
+            "version_id",
+            "analysis_id",
+            "source_revision",
+            "image_id",
+            "environment_sha256",
+            "execution_status",
+            "container_exit_code",
+            "behavior_status",
+            "command_sha256",
+        }
+        if not isinstance(receipt, dict) or not required <= receipt.keys():
+            raise SnapshotCorrupt("Malformed mixed receipt.")
+        if receipt["operation"] == "build":
+            continue
+        key = record.subject_sha256
+        if (
+            receipt["operation"] != "test"
+            or not isinstance(receipt["command_sha256"], str)
+            or not receipt["command_sha256"]
+            or not isinstance(receipt["image_id"], str)
+            or key not in expected
+            or key in seen
+            or record.scope != scope
+            or receipt["manifest_sha256"] != key
+            or receipt["source_sha256"] != expected[key]
+            or receipt["frozen_suite_sha256"] != profile.suite.suite.sha256
+            or receipt["run_id"] != scope.run_id
+            or receipt["version_id"] != scope.version_id
+            or receipt["analysis_id"] != scope.analysis_id
+            or receipt["source_revision"] != scope.source_revision
+            or not receipt["environment_sha256"]
+            or not receipt["image_id"]
+            or receipt["environment_sha256"] != record.tool.config_sha256
+            or receipt["execution_status"] != "COMPLETED"
+            or receipt["container_exit_code"] != 0
+            or receipt["behavior_status"] != "PASSED"
+            or record.verification != "VERIFIED"
+        ):
+            raise SnapshotCorrupt("Mismatched mixed receipt.")
+        seen.add(key)
+        environment.add(
+            (receipt["environment_sha256"], receipt["image_id"], receipt["command_sha256"])
+        )
+    if len(seen) != 2 or len(environment) != 1:
+        raise SnapshotCorrupt("Incomplete mixed receipt pair.")
+
+
 def regressions(worker, plan: Inventory, after, *, actor, scope, selection):
     """Re-run each component against the same subject, including unchanged roots."""
     from backend.core.workflow import utc_now
@@ -218,6 +289,9 @@ def regressions(worker, plan: Inventory, after, *, actor, scope, selection):
             or not result.evidence_ids
         ):
             raise SnapshotCorrupt("Mixed regression incomplete or failed.")
+        if isinstance(pilot, ScriptPilot):
+            paths = {f.path for f in routed.files if f.component_root == item.root}
+            _check_script_receipts(data, scope, item, paths, before, after, subject)
         results[item.root] = result
     return subject, results
 
