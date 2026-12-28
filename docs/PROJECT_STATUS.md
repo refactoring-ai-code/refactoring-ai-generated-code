@@ -1,5 +1,10 @@
 # Actual project status
 
+**Local review following #148.** The merged [F06 check](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/52364404575)
+passed 121 cases with zero skips. Local review now covers a three-root
+archive rehearsal and isolated fixture boundaries. No change to assignment,
+acceptance, or release status. [Scope and limits](F15-P0.md).
+
 > **Current-state precedence:** This document contains historical
 > project snapshots. Always use the current GitHub main commit,
 > `.github/task-plan.json`, `.github/acceptance.json` and

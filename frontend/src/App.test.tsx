@@ -145,6 +145,14 @@ describe("first approval fixture UI", () => {
     await click(checkbox("fixture:duplication"));
     expect(checkbox("fixture:duplication").checked).toBe(true);
   });
+  it("distinguishes an empty analysis from a filtered list", async () => {
+    const workspace = await loadWorkspace("contract");
+    await render({ loader: async () => ({ ...workspace, findings: [] }) });
+    expect(host.textContent).toContain("No findings reported");
+    expect(host.textContent).not.toContain("Clear filters");
+    expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+  });
+
   it("filters findings by category without silently losing chosen IDs", async () => {
     await render();
     await click(checkbox("fixture:complexity"));

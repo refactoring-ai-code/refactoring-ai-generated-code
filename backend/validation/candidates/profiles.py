@@ -10,6 +10,7 @@ from backend.validation.sandbox.service import FrozenTests
 from backend.validation.test_adapters.java_pilot import (
     FIXED_TEST,
     POM,
+    SOURCE,
     UPLOADED_POM,
     UPLOADED_SOURCE,
 )
@@ -28,13 +29,22 @@ _PROFILES = {
 }
 
 
+def pilot_paths(sources):
+    """Reject extra roots and ambiguous aliases before Java analysis or replay."""
+    source = SOURCE if SOURCE in sources else UPLOADED_SOURCE
+    pom = POM if POM in sources else UPLOADED_POM
+    if set(sources) != {source, pom, FIXED_TEST}:
+        raise SnapshotCorrupt("Java seal requires exactly the pilot inventory.")
+    return source, pom
+
+
 def resolve_profile(metadata, sources, manifest, suites):
     from backend.api.issue_analysis import PILOT_SUITE_SHA256, _pilot_inputs
 
     if sha256(manifest).hexdigest() == PILOT_SUITE_SHA256:
         frozen, characterization = _pilot_inputs()
-        pom = POM if POM in sources else UPLOADED_POM
-        profile = JavaPilot(UPLOADED_SOURCE, pom, FIXED_TEST, frozen, characterization)
+        source, pom = pilot_paths(sources)
+        profile = JavaPilot(source, pom, FIXED_TEST, frozen, characterization)
     else:
         _, profile = component_profile(metadata, sources, manifest)
     if profile.frozen.manifest != manifest or profile.frozen.suite not in suites:
@@ -54,7 +64,12 @@ def component_profile(metadata, sources, manifest):
     components = route(metadata["manifest"]).components
     if len(components) != 1 or components[0].language not in _PROFILES:
         raise SnapshotCorrupt("A single supported component is required for this suite.")
-    component, = components
+    return component_pilot(components[0], sources, manifest)
+
+
+def component_pilot(component, sources, manifest):
+    if component.language not in _PROFILES:
+        raise SnapshotCorrupt("Unsupported sealed component.")
     key, profile_type = _PROFILES[component.language]
     digest = sha256(manifest).hexdigest()
     try:

@@ -173,6 +173,9 @@ def run_analysis(
     scope = snapshot_scope(description, sources)
     protected = frozenset()
     if component_seal is None:
+        from backend.validation.candidates.profiles import pilot_paths
+
+        pilot_paths(sources)
         frozen, characterization = _pilot_inputs(seal_directory)
         profile = {"java_pilot": True, "characterization": characterization}
     else:

@@ -60,7 +60,8 @@ def approved_store(make_approved_store):
     return make_approved_store({SOURCE_PATH: SOURCE}, {"gate": SOURCE_PATH})
 
 
-def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets, *, combined=False):
+def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets, *, combined=False,
+                    target_lines=None):
     engine = state_engine(tmp_path / "ctx.sqlite")
     migrate_state(engine)
     store = SourceSnapshots(engine)
@@ -148,9 +149,9 @@ def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets, *, comb
             file_sha256=by_path[path].sha256,
             resolution="RESOLVED",
             reason=None,
-            start_line=2,
+            start_line=(target_lines or {}).get(target, 2),
             start_column=24,
-            end_line=2,
+            end_line=(target_lines or {}).get(target, 2),
             end_column=32,
             symbol_id=None,
         )

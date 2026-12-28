@@ -1,0 +1,79 @@
+{
+  "source_sha256": "97dab30fda20f3c1f6aba340facf1b53fb9dbefed10725c67dbd60fa0b3d0e96",
+  "scanners": [
+    {
+      "tool": {
+        "tool_id": "gitleaks",
+        "version": "8.30.1",
+        "version_reason": null,
+        "config_sha256": "8eaa9a4c3b079679247cecb2f96500cf7982671bbebbb4b747e7feb2b3881b2a",
+        "config_reason": null
+      },
+      "rules": "Embedded default rules plus the pinned Genesis rule file.",
+      "status": "COMPLETED",
+      "reason": null,
+      "in_scope_files": 3,
+      "out_of_scope_files": 0,
+      "scope_sha256": "a49a70783165568f8c4fab61e0cbd81b92dd97ae799307208b5d37e4b5e03d60",
+      "findings": 0
+    },
+    {
+      "tool": {
+        "tool_id": "semgrep",
+        "version": "1.187.0",
+        "version_reason": null,
+        "config_sha256": "f516155a934e628c39d1af07da181d1148fc7651408af6b07fb01b109bf2a294",
+        "config_reason": null
+      },
+      "rules": "Pinned Genesis local Python and JavaScript/TypeScript rules.",
+      "status": "COMPLETED",
+      "reason": null,
+      "in_scope_files": 2,
+      "out_of_scope_files": 1,
+      "scope_sha256": "1c6231067b0f31e8a761aba8e573d8faae729b3b2f2182ada02438c72f664b14",
+      "findings": 0
+    },
+    {
+      "tool": {
+        "tool_id": "osv-scanner",
+        "version": "2.7.1",
+        "version_reason": null,
+        "config_sha256": "0f73aba4038cb3a5125f296ddfef5883c08f6e1104ccc768d03930fc068c5e9c",
+        "config_reason": null
+      },
+      "rules": "Operator-provided OSV offline advisory archives.",
+      "status": "COMPLETED",
+      "reason": "No declared project dependencies. Sandbox requirements.txt sha256=a5a697160c16d1d8d13fcc192262b1a41d3d75c7b989751570f1083dd43c563f, OSV COMPLETED, advisories=0.",
+      "in_scope_files": 0,
+      "out_of_scope_files": 3,
+      "scope_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "findings": 0
+    }
+  ],
+  "limit": 3,
+  "mask_verified": true,
+  "status": "COMPLETED",
+  "reason": null,
+  "profile": {
+    "context": 16384,
+    "build": "b12774-171527522"
+  },
+  "units": [
+    {
+      "unit_id": "unit:0d716b2fea919fff8d2d940295a2d4920780c64a8a110befa0f8c2d518dcc232",
+      "reason": null,
+      "input_tokens": 577,
+      "output_tokens": 480,
+      "seconds": 22.326109677000204,
+      "missing_context": []
+    }
+  ],
+  "categories": [
+    "INPUT_VALIDATION"
+  ],
+  "base_main": "83581fcfe0e6616a6040c084289274c99e74713b",
+  "test": "tests/validation/f15_live_local.py",
+  "cloud_reply": "synthetic",
+  "model": "Qwen3-Coder-30B-A3B-Instruct",
+  "release": "BLOCKED"
+}

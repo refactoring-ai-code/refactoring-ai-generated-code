@@ -441,7 +441,16 @@ export function App({
                     );
                   })}
                 </div>
-                {!visible.length && (
+                {findings.length === 0 && (
+                  <div className="no-results" role="status">
+                    <h3>No findings reported</h3>
+                    <p>
+                      This analysis returned no findings to select. No patch will be generated.
+                      Review the baseline and analysis coverage before drawing conclusions.
+                    </p>
+                  </div>
+                )}
+                {findings.length > 0 && !visible.length && (
                   <div className="no-results">
                     <h3>No matching findings</h3>
                     <p>Try another category or search term.</p>

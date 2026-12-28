@@ -58,7 +58,7 @@ def with_effect_reviews(approval, java):
         if isinstance(record, SourceLocation)
     }
     methods = {
-        locations[symbol.location_id].path: symbol
+        (locations[symbol.location_id].path, locations[symbol.location_id].start_line): symbol
         for symbol in java.records
         if isinstance(symbol, Symbol) and symbol.name == "work"
     }
@@ -67,7 +67,7 @@ def with_effect_reviews(approval, java):
     evidence_ids = {}
     for finding_id in approval.selection.selected_finding_ids:
         location = records[records[finding_id].location_ids[0]]
-        symbol = methods[location.path]
+        symbol = methods[location.path, location.start_line]
         proof = next(
             record for record in java.records if record.id == symbol.evidence_ids[0]
         )
