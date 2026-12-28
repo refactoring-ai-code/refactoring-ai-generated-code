@@ -93,6 +93,30 @@ def test_derivative_is_bound_to_frozen_tests_owner_and_selection(sample):
             verify_derivative(plan, before, {**after, path: b"changed"}, **args)
 
 
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("container_exit_code", False),
+        ("container_exit_code", 0.0),
+        ("container_exit_code", 1),
+        ("command_sha256", "x" * 64),
+        ("command_sha256", []),
+        ("image_id", "latest"),
+        ("image_id", "sha256:" + "a" * 63),
+    ],
+)
+def test_mixed_runtime_fields(key, value):
+    from backend.validation.finalize.mixed import _valid_test_runtime
+
+    receipt = {
+        "container_exit_code": 0,
+        "command_sha256": "f" * 64,
+        "image_id": "sha256:" + "a" * 64,
+    }
+    assert _valid_test_runtime(receipt)
+    assert not _valid_test_runtime({**receipt, key: value})
+
+
 def test_real_combination_and_regression(sample, monkeypatch):
     from backend.validation.finalize import mixed
 

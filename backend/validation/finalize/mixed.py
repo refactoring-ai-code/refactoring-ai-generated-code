@@ -1,6 +1,7 @@
 """Internal, fail-closed checks for a single mixed derivative. No HTTP inputs."""
 
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from hashlib import sha256
@@ -165,6 +166,21 @@ def verify_derivative(
     return _digest(after)
 
 
+def _valid_test_runtime(receipt):
+    # JSON false and 0.0 compare equal to zero but are not process exit codes.
+    code = receipt["container_exit_code"]
+    command = receipt["command_sha256"]
+    image = receipt["image_id"]
+    return (
+        type(code) is int
+        and code == 0
+        and isinstance(command, str)
+        and re.fullmatch(r"[0-9a-f]{64}", command) is not None
+        and isinstance(image, str)
+        and re.fullmatch(r"sha256:[0-9a-f]{64}", image) is not None
+    )
+
+
 def _check_script_receipts(data, scope, profile, paths, before, after, subject):
     """Require one baseline and one trial, both for this exact routed root."""
     expected = {
@@ -206,9 +222,7 @@ def _check_script_receipts(data, scope, profile, paths, before, after, subject):
         key = record.subject_sha256
         if (
             receipt["operation"] != "test"
-            or not isinstance(receipt["command_sha256"], str)
-            or not receipt["command_sha256"]
-            or not isinstance(receipt["image_id"], str)
+            or not _valid_test_runtime(receipt)
             or key not in expected
             or key in seen
             or record.scope != scope
@@ -220,10 +234,8 @@ def _check_script_receipts(data, scope, profile, paths, before, after, subject):
             or receipt["analysis_id"] != scope.analysis_id
             or receipt["source_revision"] != scope.source_revision
             or not receipt["environment_sha256"]
-            or not receipt["image_id"]
             or receipt["environment_sha256"] != record.tool.config_sha256
             or receipt["execution_status"] != "COMPLETED"
-            or receipt["container_exit_code"] != 0
             or receipt["behavior_status"] != "PASSED"
             or record.verification != "VERIFIED"
         ):
