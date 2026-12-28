@@ -102,15 +102,22 @@ def test_bounded_replacement(ext, header, trailer):
 async def test_worker_rejects_signature_and_continues_after_timeout(
     make_approved_store, tmp_path, monkeypatch,
 ):
+    # Keep two independent callable jobs inside the pilot's single source layout.
+    from pathlib import Path
     from types import SimpleNamespace
 
     from backend.refactoring.providers import groq
     from backend.validation.finalize.authority import review
+    from backend.validation.test_adapters.java_pilot import POM, UPLOADED_POM, UPLOADED_SOURCE
     from backend.workers.approved_patches import PatchWorker, ReviewedInputs
 
-    files = {PATH: SOURCE, "src/Next.java": SOURCE.replace(b"Example", b"Next")}
+    source = SOURCE.replace(b"Example", b"Inventory").replace(
+        b"  // An unrelated",
+        b"  public static long work(long x) { return x + 0; }\n  // An unrelated",
+    )
+    files = {UPLOADED_SOURCE: source, UPLOADED_POM: (Path(__file__).parents[2] / POM).read_bytes()}
     store, selection = make_approved_store(
-        files, {"a": PATH, "b": PATH, "c": "src/Next.java"},
+        files, dict.fromkeys(("a", "b", "c"), UPLOADED_SOURCE), target_lines={"c": 3},
     )
     approval, java = approved_inputs(store, selection)
     reviewed, effects = with_effect_reviews(approval, java)
