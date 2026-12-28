@@ -1362,6 +1362,7 @@
       "actual_status": "ASSIGNED",
       "issue_number": 35,
       "allowed_paths": [
+        "backend/tests/test_source_input.py",
         "tests/",
         "docs/",
         "backend/refactoring/",
