@@ -27,6 +27,9 @@ class MergedTaskAPI(API):
         ])
         self.pr["changed_files"] = len(self.files)
         self.parents = [BASE, HEAD]
+        self.signature = {"verified": True, "reason": "valid"}
+        self.head_tree = "1" * 40
+        self.ancestry = {"status": "ahead", "merge_base_commit": {"sha": BASE}}
         self.comparison = {"status": "ahead", "merge_base_commit": {"sha": MERGE}}
         self.checks.append({
             "name": "pilot-checks", "status": "completed", "conclusion": "success",
@@ -36,7 +39,12 @@ class MergedTaskAPI(API):
 
     def call(self, path, **kwargs):
         if path == f"/git/commits/{MERGE}":
-            return {"parents": [{"sha": sha} for sha in self.parents]}
+            return {"parents": [{"sha": sha} for sha in self.parents],
+                    "tree": {"sha": "1" * 40}, "verification": self.signature}
+        if path == f"/git/commits/{HEAD}":
+            return {"tree": {"sha": self.head_tree}}
+        if path == f"/compare/{BASE}...{HEAD}":
+            return self.ancestry
         if path == f"/compare/{MERGE}...{MAIN}":
             return self.comparison
         if path == f"/contents/.github/task-plan.json?ref={BASE}":
@@ -62,6 +70,29 @@ class MergedTaskAuditTests(unittest.TestCase):
         self.assertEqual(PLAN, historical_json(self.api, ".github/task-plan.json", BASE))
         self.assertIn("all 0", evaluate(self.api.pr, PLAN, {}, self.api, merged_ci=True))
         self.assertEqual([HEAD, MERGE], self.api.checked_revisions)
+
+    def test_signed_squash_requires_exact_tree_and_current_main_history(self):
+        self.api.parents = [BASE]
+        self.assertEqual(BASE, self.verify_merge())
+        self.api.comparison["status"] = "diverged"
+        with self.assertRaisesRegex(Rejected, "outside current main"):
+            self.verify_merge()
+
+    def test_squash_rejects_wrong_base_signature_tree_or_ancestry(self):
+        for field, value, reason in (
+            ("parents", [HEAD], "parents"),
+            ("signature", {}, "signature"),
+            ("signature", {"verified": False, "reason": "valid"}, "signature"),
+            ("head_tree", "2" * 40, "tested tree"),
+            ("ancestry", {"status": "diverged"}, "descend"),
+            ("ancestry", {"status": "ahead", "merge_base_commit": {"sha": MAIN}}, "descend"),
+        ):
+            with self.subTest(field=field, value=value):
+                self.api = MergedTaskAPI()
+                self.api.parents = [BASE]
+                setattr(self.api, field, value)
+                with self.assertRaisesRegex(Rejected, reason):
+                    self.verify_merge()
 
     def test_open_or_unmerged_pr_cannot_claim_recovery(self):
         self.api.pr["state"] = "open"

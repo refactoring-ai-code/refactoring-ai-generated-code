@@ -222,8 +222,22 @@ def verify_merged_revision(pr, head, merge, policy_sha, api):
     require(re.fullmatch(r'[0-9a-f]{40}', base) and pr['base']['ref'] == 'main'
             and pr['base']['repo']['full_name'] == api.repo, 'Wrong historical base')
     commit = api.call(f'/git/commits/{merge}')
-    require([parent['sha'] for parent in commit['parents']] == [base, head],
-            'Merge parents differ from original base and head')
+    parents = [parent['sha'] for parent in commit['parents']]
+    if parents == [base]:
+        # A squash omits the second parent. Require a signed commit and exact
+        # tested tree on a branch that already contained the historical base.
+        signature = commit.get('verification') or {}
+        require(signature.get('verified') is True and signature.get('reason') == 'valid',
+                'Unverified squash signature')
+        tree = commit['tree']['sha']
+        require(re.fullmatch(r'[0-9a-f]{40}', tree)
+                and tree == api.call(f'/git/commits/{head}')['tree']['sha'],
+                'Squash differs from tested tree')
+        ancestry = api.call(f'/compare/{base}...{head}')
+        require(ancestry['status'] == 'ahead' and ancestry['merge_base_commit']['sha'] == base,
+                'Squash head does not descend from original base')
+    else:
+        require(parents == [base, head], 'Merge parents differ from original base and head')
     comparison = api.call(f'/compare/{merge}...{policy_sha}')
     require(comparison['status'] in ('identical', 'ahead')
             and comparison['merge_base_commit']['sha'] == merge,
