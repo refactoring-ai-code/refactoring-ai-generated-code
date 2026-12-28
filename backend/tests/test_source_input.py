@@ -265,7 +265,17 @@ async def test_folder_and_derivatives_preserve_exact_bytes_and_isolate_changes(i
 )
 async def test_unsafe_paths_are_rejected_without_persistence(intake_api, paths):
     client, owner, _ = intake_api
-    invalid = zip_bytes([(path, b"fixture") for path in paths])
+    # Windows ZipInfo normalizes backslashes when writing. Preserve the raw
+    # member name in both headers so every platform submits the same input.
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        for path in paths:
+            member = zipfile.ZipInfo(path)
+            member.filename = path
+            archive.writestr(member, b"fixture")
+    invalid = out.getvalue()
+    with zipfile.ZipFile(io.BytesIO(invalid)) as archive:
+        assert [member.orig_filename for member in archive.infolist()] == paths
     response = await upload(
         client,
         owner,
