@@ -134,7 +134,8 @@ def prepare(tmp_path, monkeypatch):
     migrate_state(engine)
     snapshots = SourceSnapshots(engine)
 
-    def make(mode="success", *, real=False, replacement=_AFTER, retry=False):
+    def make(mode="success", *, real=False, replacement=_AFTER, retry=False,
+             selection_fixture=None):
         fixed_test = FIXED_TEST if retry else _TEST
         data = {_SRC: (_ROOT / SOURCE).read_bytes(), "pom.xml": (_ROOT / POM).read_bytes(),
                 fixed_test: (_ROOT / FIXED_TEST).read_bytes()}
@@ -206,7 +207,9 @@ def prepare(tmp_path, monkeypatch):
             "records": [loc, quality_proof, target, test_proof, test, selection, metric],
         })
         if retry:
-            bundle = _approve_retry_fixture(snapshots, fixture, bundle, selection, frozen, data)
+            bundle = _approve_retry_fixture(
+                snapshots, fixture, bundle, selection, frozen, data, selection_fixture,
+            )
         requested = data[_SRC].replace(_BEFORE, replacement)
         diff = "".join(unified_diff(
             data[_SRC].decode().splitlines(keepends=True), requested.decode().splitlines(True),
@@ -267,7 +270,7 @@ def prepare(tmp_path, monkeypatch):
     engine.dispose()
 
 
-def _approve_retry_fixture(snapshots, fixture, bundle, proposal, frozen, data):
+def _approve_retry_fixture(snapshots, fixture, bundle, proposal, frozen, data, selection_fixture):
     scope = bundle.scope
     baseline = _outcome(
         scope, "test", RuntimeResult("COMPLETED", "CONTRACT_FIXTURE", "28.0", _ENV, 0),
@@ -298,6 +301,8 @@ def _approve_retry_fixture(snapshots, fixture, bundle, proposal, frozen, data):
         "records": [records["location:main"], quality, records["finding:quality"], proof, test,
                     records["metric:baseline"], symbol],
     })
+    if selection_fixture is not None:
+        trusted, proposal = selection_fixture(trusted, proposal, data[_SRC])
     workflow = Workflow(snapshots.engine)
     for before, after in pairwise(
         (State.UPLOADED, State.BASELINE_CREATED, State.LANGUAGE_ROUTED, State.ANALYZING)

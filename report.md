@@ -178,3 +178,132 @@ per-target differences ordered. The dispatch test reconstructs both original
 contexts. The provider limit is unchanged. Local Docker Desktop exposed
 extra network interfaces even with networking disabled, so the Linux guest
 correctly refused that local environment. See the PR for the next CI result.
+
+## #147 local verification on 2026-12-27
+
+Cafer Tayyar Kılınç investigated #147 on local/147-evidence from
+494e9d19c94362bd637ea64cc82092f54a94a6c4. Burkay owns #35 at rotation 0.
+[PR #146](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/146)
+head adb0c74dea6a2f3da9ff4b4945b763853faa5ac5 passed ten applicable checks.
+The merge passed nine. [PR F06](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51758350589/job/160007395458)
+and [main F06](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51761480416/job/160017483790)
+each passed 111 tests with zero skips. Review requests were recorded, with zero
+submitted reviews. These results predate this local change.
+
+On macOS arm64, CPython 3.13.17 and the locked backend, the following runs
+finished with zero failures and zero skips. Counts overlap and are not additive.
+
+| Command or selection | Result |
+| --- | --- |
+| python -m pytest backend/tests | 41 passed |
+| python -m pytest -c backend/pyproject.toml --rootdir . tests/language_adapters/test_f15*.py | 30 passed after provisioning verified Maven 3.9.11 for three setup errors |
+| Same pytest configuration, tests/validation/test_{f11_candidates,f11_retry,sandbox_csharp,f14_mix_sandbox,f15_mixed_boundary}.py -k 'not real_' | 29 passed, 13 deselected |
+| Python 3.12.14, tests/contracts/run_checks.py and backend.core.schemas.export --check | 55 passed, exports current |
+| python -B experiments/java-pilot/reproduce.py and verify_integrity.py | 10 passed, V0 and frozen manifests unchanged |
+| Node 24.22.2, npm 11.19.1, npm ci --ignore-scripts and npm run check in frontend | 72 passed, build passed |
+
+The [technical report](docs/F15-P0.md) separates the eight local Clamp checks
+from actual product validation. tests/validation/test_f15_product.py collected
+seven cases. Compose configuration passed. The initial Colima SSH socket path
+exceeded the macOS limit (122 vs less than 104 characters). The Linux follow-up
+below resolved the path issue. Full Compose startup and hosted CI for this
+local change remain outstanding.
+Criteria 4, 5 and 7 remain blocked. No new PR, acceptance, rotation or #36 handoff.
+
+Local governance and integrity checks used python -B -m unittest discover -s
+tests/governance (91 passed, zero skips), python -B scripts/governance/check_docs.py,
+python -B scripts/governance/security_check.py, python -B experiments/java-pilot/verify_integrity.py
+and git diff --check. All passed after moving installed npm dependencies out of
+the Markdown scan. The backend and F06 Ruff commands passed with their respective
+workflow configurations. No production code or frozen inputs changed.
+
+### #147 interactive client follow-up
+
+On the same local base, the [restricted Qwen Code checks](docs/F15-P0.md)
+passed 19/19 (node --test verify.cjs in the isolated operator directory,
+zero failures or skips). The network-disabled interactive client made one
+dispatch per fault scenario. Its synthetic example had no tools or repository
+context in the serialized body. The operator profile is local only. No live
+request, product acceptance, new CI, approval or rotation is claimed.
+
+### #147 Linux validation on 2026-12-28
+
+The [Linux environment and commands](docs/F15-P0.md) and
+[per-test record](tests/e2e/f15-p0/linux-147.json) refer to the local changes
+on 494e9d19c94362bd637ea64cc82092f54a94a6c4. The controller verified 279
+transferred inputs with sha256sum -c, then passed Ruff and the V0 and frozen
+manifest checks. Reprovision the memory-backed controller tools and advisory
+archives before another session.
+
+In the Java combined-regression case, each independent candidate passed all
+11 tests with no skips. Their fresh combination built, failed behavior and
+was rejected. The original download matched V0. The Python checks covered
+the local tool path, grouped E712 observations and expression-only egress.
+These cases leave full multi-target approval coverage open. The six negative
+mixed-seal cases establish a rejection boundary. Burkay and the authorized
+owner still need to decide how to bind all component suites to one archive.
+
+The standard product tests replace groq._post with an in-process function.
+The Python atomic and expression tests substitute ollama_cloud._post locally.
+The import fix uses no model. None of these functions contacts a provider.
+The Java product test pins the in-memory source variant to SHA-256
+232a2fe8e08dae19aa4bb2c68b94d56f4143db2e36f73c431da832093c6bb1e2
+in the pilot and sandbox modules for this test only. The production seal
+is unchanged. The previous six qwen4-max requests remain the only reported
+live attempts. The current session made zero new requests.
+
+Fourteen pytest selections covered all 117 collected validation cases.
+The final result per ID was 117 passed, zero failed, zero errors and zero
+skips. One missing fixture caused an earlier failure, retained in the ledger.
+The scanner smoke rerun passed 4/4 separately. All seven synthetic product
+flows rejected a regression, validated the correction after test approval
+and checked the owner ZIP and report against one solved unit. No hosted
+checks ran for these local edits. Acceptance and rotation remain pending.
+
+### #147 two-job approvals on 2026-12-28
+
+On macOS arm64 with Python 3.13.17, the working tree based on
+494e9d19c94362bd637ea64cc82092f54a94a6c4 passed all four new
+[offline approval cases](docs/F15-P0.md#two-job-approval-checks).
+The local F11 fixture now accepts an optional second finding before selection.
+No production code, frozen tests or pilot inputs changed.
+
+```sh
+python -B -m pytest -c backend/pyproject.toml --rootdir . -p no:cacheprovider -q \
+  tests/validation/test_{f11_candidates,f11_retry,f15_mixed_boundary,f15_two_jobs}.py -k 'not real_'
+python -B -m pytest -p no:cacheprovider -q backend/tests
+```
+
+The focused selection passed 27 cases including the four above. Two Linux
+cases were deselected. Backend tests passed 41 cases. Both runs had zero
+failures and skips and a Starlette TestClient deprecation warning.
+Collection found 121 validation cases. No 121-case execution or new hosted
+CI is claimed. The earlier 117-case Linux evidence applies to the prior
+working tree only. No new provider calls were made. #35 stays open.
+
+### #147 complete Linux run on 2026-12-28
+
+The [single invocation](tests/e2e/f15-p0/linux-121.json) on local changes to
+494e9d19c94362bd637ea64cc82092f54a94a6c4 supersedes the earlier collection-only
+status. See [environment and scope](docs/F15-P0.md#full-local-linux-verification-on-28-december-2026).
+The F06 Dockerfile cpp target supplied one image for the entire run.
+
+```sh
+python -B -m pytest -c backend/pyproject.toml --rootdir . -v -ra --tb=short \
+  --junitxml=/tmp/all121.xml tests/validation
+```
+
+Exit 0 in 36 minutes 34 seconds. All 121 passed, zero failures, errors or
+skips. The Starlette TestClient httpx deprecation warning remains. The Linux
+and macOS collection lists agreed. JUnit and pytest output matched by test ID.
+The run included eight Java sandbox cases, four real .NET, four real Go,
+eight real C++ cases, seven product flows and four two-job cases. These
+subsets are included in the total. The earlier Java ZIP and both C# problem
+cases passed. Ruff, V0 and frozen test integrity checks passed.
+
+Separately, the initial Semgrep launcher could not resolve libtree-sitter.
+Placing the osemgrep hard link beside the pinned core binary fixed library
+lookup. The four scanner smoke checks passed. No test thresholds changed.
+The local duration exceeded the hosted F06 35-minute job budget on different
+hardware. Hosted CI has not run on these changes. The [earlier main job](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/51761480416/job/160017483790)
+covers the unmodified merge only. No live model calls or billing changes.

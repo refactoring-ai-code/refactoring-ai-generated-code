@@ -20,12 +20,22 @@ from backend.app.main import app
 from backend.core.schemas.models import Artifact, Evidence
 from backend.core.workflow import State
 from backend.refactoring.providers import groq
+from backend.refactoring.retry.feedback import Feedback
 from backend.refactoring.retry.ledger import _history, _units
 from backend.storage.source_snapshots import CONSENT_KINDS
 from backend.validation.sandbox import service as sandbox_service
 from backend.validation.sandbox.docker import DockerSandbox
 from backend.validation.test_adapters import java_pilot
 from backend.workers.approved_patches import ReviewedInputs
+
+
+def _log_attempts(language, attempts):
+    """Keep prompts, candidate data and evidence identifiers out of test output."""
+    known = {"APPLICABLE", "REJECTED", "UNVERIFIED", "TRANSPORT_UNAVAILABLE",
+             "READY", "GENERATING", "VALIDATING"}
+    for number, stage, feedback in attempts:
+        codes = Feedback.model_validate(feedback).for_provider() if feedback else {}
+        print(language, number, stage if stage in known else "UNKNOWN", codes)
 
 
 def reviewed_fixture(bundle, target, name, mode=None):
@@ -271,7 +281,12 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     assert gate.status_code == 200
     with store.engine.begin() as db:
         units = db.execute(select(_units.c.blocked)).all()
-        stages = db.execute(select(_history.c.stage).order_by(_history.c.number)).all()
+        attempts = db.execute(
+            select(_history.c.number, _history.c.stage, _history.c.feedback)
+            .order_by(_history.c.number)
+        ).all()
+    stages = [(row.stage,) for row in attempts]
+    _log_attempts(language, attempts)
     menu = client.get(endpoint + "/patch-approval", headers=owner)
     assert menu.status_code == 200
     outcomes = endpoint + "/unit-outcomes"
