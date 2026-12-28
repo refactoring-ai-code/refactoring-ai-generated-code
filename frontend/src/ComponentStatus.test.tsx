@@ -33,6 +33,9 @@ it("reports unavailable coverage separately for each routed component", () => {
   const html = renderToStaticMarkup(<ComponentStatus bundle={fixture.data} />);
   expect(html).toContain("Component evidence (2)");
   expect(html).toContain("Cross-component behavior is unverified.");
+  expect(html).toContain("Component results alone cannot authorize a combined ZIP.");
+  const section = html.split("component:typescript")[1].split("</section>")[0];
+  expect(section).toContain("No scoped test result for this component.");
   expect(html).toContain("component:typescript");
   expect(html).toContain("TypeScript observation was not measured.");
   expect(html).toContain("No scoped coverage measurement.");

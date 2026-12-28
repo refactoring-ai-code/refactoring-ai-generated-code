@@ -39,6 +39,16 @@ The worker must reject a larger inventory before dispatch and on replay.
    regression blocks release. Only the existing finalization transaction
    may publish one owner-only artifact with matching HTML, PDF and history.
 
+## Java in the mixed regression runner
+
+The root Java component must match the accepted uploaded source and fixed
+test paths. The runner loads the pinned characterization independently,
+verifies the suite and prepares only the source, POM and fixed test for the
+pilot. Each component is still checked against the common derivative.
+A second unsealed TypeScript UI blocks the original eight-root fixture.
+The seven-root probe uses a separate input assembled before upload. It
+never drops files from an existing snapshot.
+
 ## Implementation boundary
 
 [Mixed verification](../../backend/validation/finalize/mixed.py) runs after

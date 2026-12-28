@@ -1,5 +1,15 @@
 # F15-P0 #35 release assessment
 
+## Seven-root regression for #35 and #147
+
+[The upload probe](tests/validation/test_f15_inventory.py) changes the Python
+implementation in a separate seven-root fixture. It reruns all seven languages
+against one candidate digest and checks that the original download stays
+identical. A missing native edge, altered Java tests or POM, and a mismatched
+Java suite must fail. The original eight-root snapshot has an additional
+unsealed React component and remains blocked. No live generation, cross-service
+approval or final mixed release is claimed.
+
 ## Working tree after #148
 
 [Grouped local checks](tests/e2e/f15-p0/grouped-148.json) cover 127 distinct

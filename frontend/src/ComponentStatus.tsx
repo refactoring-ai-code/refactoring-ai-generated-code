@@ -26,6 +26,9 @@ function CapabilityEvidence({ capability, records }: {
           <li key={tool.name}>{tool.name} {tool.version ?? tool.status}</li>
         ))}</ul>
       )}
+      {capability.capability === "test" && tests.length === 0 && (
+        <p>No scoped test result for this component.</p>
+      )}
       {tests.map((test) => (
         <p key={test.id}>{test.outcome} · {test.passed ?? "Unknown"} passed · {test.failed ?? "Unknown"} failed · {test.skipped ?? "Unknown"} skipped</p>
       ))}
@@ -50,7 +53,12 @@ export function ComponentStatus({ bundle }: { bundle: Bundle }) {
   return (
     <details className="component-status">
       <summary>Component evidence ({components.length})</summary>
-      {components.length > 1 && <p>Cross-component behavior is unverified. Each measurement belongs to its own component.</p>}
+      {components.length > 1 && (
+        <p role="status">
+          Cross-component behavior is unverified. Each measurement belongs to its own component.
+          Component results alone cannot authorize a combined ZIP.
+        </p>
+      )}
       {unresolved.length > 0 && <p role="status">{unresolved.length} unresolved dependency observations.</p>}
       {components.map((component) => (
         <section key={component.id} aria-label={component.language + " component"}>
