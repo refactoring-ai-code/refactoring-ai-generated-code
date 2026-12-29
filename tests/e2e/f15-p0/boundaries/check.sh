@@ -13,6 +13,7 @@ cp "$fixtures/f14-go/normalize.go" .
 cp "$fixtures/f14-cs/Calculator.cs" .
 cp "$fixtures/f14-cpp/src/"*.cpp "$fixtures/f14-cpp/include/normalize.hpp" .
 cp /work/tests/e2e/fixtures/f14-mix/web-python/ui/Score.tsx .
+cp /opt/mixed/Score.tsx Candidate.tsx
 cp /work/tests/e2e/fixtures/f14-mix/web-python/service/score.py .
 sed -i 's/^package fixture$/package main/' normalize.go
 clang++-19 -DGENESIS_OFFSET=2 -std=c++17 -c normalize.cpp scale.cpp bridge.cpp

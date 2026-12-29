@@ -1,5 +1,21 @@
 # F15-P0 #35 release assessment
 
+## React response contract and service declarations
+
+The [candidate](frontend/tests/mixed/Score.tsx) uses the frontend lockfile.
+Twelve Vitest cases cover status, JSON type, integer range, cancellation
+and network failure. An isolated [loopback probe](tests/e2e/f15-p0/boundaries/README.md)
+checks both versions against the same Python server. Both render zero.
+The original renders a string on invalid input. The candidate settles on
+Unavailable. Duplicate JSON keys and repeated cross-root declarations
+are rejected before regression validation.
+
+This fixture comparison supplies no production approval. The original
+eight-root upload still lacks a sealed React runner. Gate 1 persists one
+frozen manifest and Gate 2 resolves one profile. The next mixed release
+needs a trusted multi-suite record shared by both gates, authenticated
+boundary results and owner-bound reports. Live cloud tests remain deferred.
+
 ## Seven-root regression for #35 and #147
 
 [The upload probe](tests/validation/test_f15_inventory.py) changes the Python
