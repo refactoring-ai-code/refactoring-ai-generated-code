@@ -1,5 +1,7 @@
 # Architecture and safety contracts
 
+> **F15-P0 update (#156)** — [Local and mixed verification](DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
+
 > **Governance (separate from runtime architecture):** Follow the [GitHub development workflow](governance/PROJECT_GENESIS_CODEX_NATIVE_PROTOCOL_V3.md) for repository work. The approved SRS and this architecture govern product behavior.
 
 This is the intended architecture, not a list of delivered capabilities. Sources: master system architecture, step-by-step development guide and approved five-person work-package plan. The course deadline and account confirmations supersede the older relative 12-week schedule. Private source PDFs/DOCX are not republished.

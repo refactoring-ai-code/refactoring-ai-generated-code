@@ -256,3 +256,31 @@ def test_seven_root_upload_and_regression(gate_api, mixed_snapshot):
     with pytest.raises(SnapshotCorrupt, match="boundary"):
         script_preview(worker, plan, after, **args)
     assert store.download(owner_id, version) == baseline
+
+
+def test_preflight_replay_distinguishes_records_from_suite_identity():
+    from types import SimpleNamespace
+
+    from backend.validation.finalize.mixed_delivery import _comparison
+
+    plan = SimpleNamespace(digest="a" * 64)
+    before = {"components": {"": ["test:first"]}, "security": "CLEAN", "boundaries": "abc"}
+    fingerprint = _comparison(plan, before)
+    assert _comparison(plan, {**before, "components": {"": ["test:second"]}}) == fingerprint
+    for changed in (
+        {"components": {"": []}},
+        {"components": {"other": ["test:first"]}},
+        {"security": "INCOMPLETE"},
+        {"boundaries": "xyz"},
+    ):
+        assert _comparison(plan, {**before, **changed}) != fingerprint
+    assert _comparison(SimpleNamespace(digest="b" * 64), before) != fingerprint
+
+
+def test_mixed_scan_refuses_unregistered_script_dependencies(mixed_snapshot):
+    from backend.validation.finalize.mixed_delivery import _scan
+
+    files = dict(mixed_snapshot[2])
+    files["service/requirements.txt"] = b"example==1"
+    with pytest.raises(SnapshotCorrupt):
+        _scan(files, b"{}")

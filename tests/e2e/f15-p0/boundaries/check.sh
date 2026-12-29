@@ -8,6 +8,7 @@ test -n "${GENESIS_BOUNDARY_TMP:-}"
 test "$PWD" = "$GENESIS_BOUNDARY_TMP"
 export PATH="/opt/genesis/gosdk/bin:/opt/genesis/dotnet:$PATH"
 export GO111MODULE=off GOPROXY=off DOTNET_CLI_TELEMETRY_OPTOUT=1
+if [[ ${GENESIS_STAGED_FIXTURE:-0} != 1 ]]; then
 fixtures=/work/tests/validation/fixtures
 cp "$fixtures/f14-go/normalize.go" .
 cp "$fixtures/f14-cs/Calculator.cs" .
@@ -15,6 +16,7 @@ cp "$fixtures/f14-cpp/src/"*.cpp "$fixtures/f14-cpp/include/normalize.hpp" .
 cp /work/tests/e2e/fixtures/f14-mix/web-python/ui/Score.tsx .
 cp /opt/mixed/Score.tsx Candidate.tsx
 cp /work/tests/e2e/fixtures/f14-mix/web-python/service/score.py .
+fi
 sed -i 's/^package fixture$/package main/' normalize.go
 clang++-19 -DGENESIS_OFFSET=2 -std=c++17 -c normalize.cpp scale.cpp bridge.cpp
 ar rcs libboundary.a normalize.o scale.o bridge.o

@@ -40,6 +40,18 @@ def _metric_rows(data: dict) -> Iterable[tuple]:
 
 
 def report_tables(data: dict) -> Iterable[Table]:
+    if "components" in data and "boundaries" in data:
+        yield Table("Combined artifact", ("Binding", "Value"), (
+            (key, data[key]) for key in ("analysis_id", "inventory", "subject",
+                "first", "second", "zip_artifact_id", "security", "boundaries")
+        ))
+        yield Table("Existing scanner observations", ("Rule", "Input"), (
+            (item[1], item[2]) for item in data["existing_findings"]
+        ))
+        yield Table("Validated components", ("Root", "Test count"), (
+            (root or "Java root", len(ids)) for root, ids in data["components"].items()
+        ))
+        return
     yield Table(
         "Before and after",
         (

@@ -78,7 +78,7 @@ def test_product_path(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, lan
 
 
 def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, relative, *,
-             live=False, review_hook=None, tool=False, mode=None):
+             live=False, review_hook=None, tool=False, mode=None, pair=False):
     if live != "ollama":
         monkeypatch.delenv("GENESIS_OLLAMA_CLOUD_MODEL", raising=False)
     client, owner, other = gate_api
@@ -160,6 +160,9 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     else:
         files[source] = files[source].replace(b"  return", b"  debugger;\n  return")
         rule, marker = "no-debugger", "  debugger;"
+    if pair:
+        assert live == "local" and language == "python"
+        files["service/extra.py"] = b"def nonzero(value):\n    return (value != 0) == True\n"
     if review_hook:
         assert language == "python"
         files[source] = files[source].replace(
@@ -188,13 +191,29 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     if review_hook:
         assert b"private-fixture-marker" in files[source]
         review_hook(store, analysis, bundle, source)
-    finding, = [r for r in bundle.records if r.kind == "Finding" and r.rule_id == rule]
+    findings = [r for r in bundle.records if r.kind == "Finding" and r.rule_id == rule]
+    count = 2 if pair else 1
+    assert len(findings) == count
+    selection = draft(bundle, findings[0], test_ids=passing)
+    if pair:
+        from f15_local_generation import review_pair
+
+        reviewed = review_pair(bundle, findings, selection)
+    else:
+        reviewed = reviewed_fixture(bundle, findings[0], name, mode)
     review = tmp_path / "review.json"
-    review.write_text(reviewed_fixture(bundle, finding, name, mode).model_dump_json())
+    review.write_text(reviewed.model_dump_json())
     monkeypatch.setenv("GENESIS_PATCH_REVIEW", str(review))
     if live == "ollama":
         assert os.environ.get("GENESIS_OLLAMA_CLOUD_MODEL")
         assert os.environ.get("GENESIS_OLLAMA_ZERO_EXTRA_COST") == "1"
+    elif live == "local":
+        from f15_local_generation import LocalQwen
+
+        from backend.workers import approved_patches
+
+        monkeypatch.delenv("GROQ_API_KEY", raising=False)
+        monkeypatch.setattr(approved_patches, "Groq", LocalQwen)
     elif tool:
         monkeypatch.delenv("GROQ_API_KEY", raising=False)
         monkeypatch.delenv("GENESIS_GROQ_FREE_PLAN", raising=False)
@@ -276,7 +295,7 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
         monkeypatch.setattr(groq, "_post", respond)
     gate = client.post(
         endpoint + "/issue-selections", headers={**owner, "Idempotency-Key": "f15-web-first"},
-        json=draft(bundle, finding, test_ids=passing),
+        json=selection,
     )
     assert gate.status_code == 200
     with store.engine.begin() as db:
@@ -291,9 +310,9 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     assert menu.status_code == 200
     outcomes = endpoint + "/unit-outcomes"
     pending = client.get(outcomes, headers=owner).json()
-    assert pending["denominator"] == pending["kept_at_v0"] == pending["still_open"] == 1
+    assert pending["denominator"] == pending["kept_at_v0"] == pending["still_open"] == count
     assert pending["solved"] == pending["rejected"] == 0
-    assert units == [(False,)]
+    assert units == [(False,)] * count
     if tool:
         from backend.refactoring.retry.ledger import DraftReceipt, _payloads
 
@@ -304,22 +323,24 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
         assert entry.proposal.origin.kind == "TOOL" and entry.proposal.origin.rule == "F401"
         assert entry.candidate.model is None and entry.prompt_tokens == entry.completion_tokens == 0
     elif live:
-        assert 1 <= len(stages) <= 3 and stages[-1] == ("APPLICABLE",)
+        assert count <= len(stages) <= 3 * count
+        assert stages.count(("APPLICABLE",)) == count and stages[-1] == ("APPLICABLE",)
     else:
         assert len(calls) == 2, (units, stages)
         assert stages == [("REJECTED",), ("APPLICABLE",)]
-    choice, = menu.json()["choices"]
+    choices = menu.json()["choices"]
+    assert len(choices) == count
     receipt = client.post(
         endpoint + "/patch-approval", headers={**owner, "Idempotency-Key": "f15-web-second"},
         json={"schema_version": "1.0.0", "scope": menu.json()["scope"],
-              "snapshot_id": menu.json()["snapshot_id"], "selected": [choice]},
+              "snapshot_id": menu.json()["snapshot_id"], "selected": choices},
     )
     assert receipt.status_code == 200
     result = receipt.json()
     assert result["verdict"] == "VALIDATED", result.get("reasons")
     assert client.get(outcomes, headers=other).status_code == 404
     completed = client.get(outcomes, headers=owner).json()
-    assert completed["denominator"] == completed["solved"] == 1
+    assert completed["denominator"] == completed["solved"] == count
     assert completed["kept_at_v0"] == completed["still_open"] == completed["rejected"] == 0
     download = endpoint + "/artifacts/" + result["artifact_id"] + "/download"
     assert client.get(download, headers=other).status_code == 404
@@ -328,7 +349,8 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     with ZipFile(io.BytesIO(archive.content)) as zipfile:
         contents = {p: zipfile.read(p) for p in zipfile.namelist()}
         assert contents.keys() == files.keys()
-        assert [p for p in contents if contents[p] != files[p]] == [source]
+        changed = {p for p in contents if contents[p] != files[p]}
+        assert changed == ({source, "service/extra.py"} if pair else {source})
         if not live:
             assert contents[source] == files[source].replace(marker.encode(), replacement.encode())
     if live == "ollama":
@@ -349,3 +371,10 @@ def exercise(gate_api, mixed_snapshot, tmp_path, monkeypatch, root, language, re
     assert client.get("/api/analyses/history", headers=owner).json()["runs"][0]["run_id"] == (
         bundle.scope.run_id
     )
+
+    if live == "local":
+        print("LOCAL_RESULT", json.dumps({
+            "language": language, "jobs": count, "attempts": [s[0] for s in stages],
+            "zip": result["artifact_id"], "verdict": result["verdict"],
+            "source": bundle.scope.baseline_sha256, "run": bundle.scope.run_id,
+        }))

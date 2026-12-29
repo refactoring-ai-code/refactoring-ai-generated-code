@@ -9,6 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from backend.api.analysis_routes import router as analysis_router
+from backend.api.mixed_delivery import router as mixed_router
 from backend.api.source_input import input_lifespan
 from backend.api.source_input import router as input_router
 from backend.app.config import Settings
@@ -19,6 +20,7 @@ app = FastAPI(title="Project Genesis", version="0.1.0", lifespan=input_lifespan)
 app.include_router(input_router)
 app.include_router(analysis_router)
 app.include_router(reporting_router)
+app.include_router(mixed_router)
 
 
 @app.get("/health/live", tags=["health"])

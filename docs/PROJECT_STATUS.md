@@ -1,5 +1,7 @@
 # Actual project status
 
+> **F15-P0 update (#156)** — [Local and mixed verification](DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
+
 **Local review following #148.** The merged [F06 check](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/52364404575)
 passed 121 cases with zero skips. Local review now covers a three-root
 archive rehearsal and isolated fixture boundaries. No change to assignment,
