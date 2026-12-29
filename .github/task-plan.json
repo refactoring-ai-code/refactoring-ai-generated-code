@@ -1352,7 +1352,8 @@
         "No model mock counted as real patch; all required checks evidenced",
         "Each of seven required languages has a real positive candidate-patch acceptance and failing regression example",
         "Real Qwen3-Coder 30B-A3B security review, scanners and masking verified; no mock counts as model integration",
-        "Consistent final ZIP, HTML/PDF/history and mixed-language evidence for all supported components",
+        "One eight-root ZIP with two persisted approvals, three cross-service checks and consistent HTML/PDF/history for the mixed fixture",
+        "Local Qwen3-Coder generation and security evidence is required for P0. Real cloud provider matrix #155 remains mandatory before release and is tracked separately",
         "A product API and worker, not only tests, start patch jobs after Gate 1 and reach Gate 2 and the final ZIP",
         "Method-scoped patches per ADR 0008: one unit per job; changes outside the unit range or to its signature are rejected; no whole-file rewrite request; a missing unit range yields CONTEXT_REQUIRED",
         "Per-unit outcomes (solved, rejected, kept at V0, still open) are reported with denominators; a failed unit does not block other units"
