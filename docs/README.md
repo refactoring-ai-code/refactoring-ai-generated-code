@@ -1,5 +1,7 @@
 # Documentation
 
+> **F15-P0 update (#156)** — [Local and mixed verification](DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
+
 - [Architecture](ARCHITECTURE.md)
 - [Mixed snapshot verification and release gates](DECISIONS/0010-mixed-snapshot-verification.md)
 - [Actual status](PROJECT_STATUS.md)

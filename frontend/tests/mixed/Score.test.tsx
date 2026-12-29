@@ -22,6 +22,8 @@ it.each([
   ["-1", 200, "application/json", "Unavailable"],
   ["0.5", 200, "application/json", "Unavailable"],
   ["9007199254740992", 200, "application/json", "Unavailable"],
+  ["true", 200, "application/json", "Unavailable"],
+  ["[3]", 200, "application/json", "Unavailable"],
   ["null", 200, "application/json", "Unavailable"],
   ["{", 200, "application/json", "Unavailable"],
   ["3", 500, "application/json", "Unavailable"],

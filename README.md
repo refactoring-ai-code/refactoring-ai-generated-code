@@ -1,5 +1,7 @@
 # Secure Refactoring of AI-Generated Code
 
+> **F15-P0 update (#156)** — [Local and mixed verification](docs/DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
+
 Engineering Design II — Ankara Bilim University. A planned multilingual platform for improving AI-generated code with controlled patches, reproducible analysis, isolated validation and two explicit product approvals.
 
 **Current state (2026-12-28):** 31 of 34 tasks are accepted. [PR #148](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/148) passed the merged 121-case Linux check. The [three-root preview](docs/DECISIONS/0010-mixed-snapshot-verification.md) is under local review. [F15-P0 #35](docs/F15-P0.md) remains blocked. A [single local Linux run](tests/e2e/f15-p0/linux-121.json) passed all 121 cases with zero skips, including seven synthetic product scenarios and four [two-job approval checks](docs/F15-P0.md#two-job-approval-checks) with simulated tools. Live patch evidence is incomplete and the mixed project has no approved combined release profile.

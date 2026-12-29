@@ -1,0 +1,148 @@
+{
+  "run_id": "run:af8908ef162341d2a77be300c8ffd627",
+  "inventory": "e764276dec4fea822468374747500eca9a895a772bb81ac77a95725f243693ea",
+  "subject": "0e4aadbdff5a17e7e980c8fadd9aec773454815a821309c7e997efe0d8e2deb0",
+  "zip_artifact_id": "artifact:8e7722e06fa766e4deb0c5542f1c362025368e7425bbad6876fe15447b3241f4",
+  "boundaries": "2b7b2552ee9a37a6a5e1339fcbeff1b65ac7d6a4ab3e57a26e834c2c378e1dc7",
+  "security": "FINDINGS",
+  "boundary_image": "sha256:ef7ec11e6d836013ac47efcc2cf33b9d1ffe616a4813e79c85edee36d25f0649",
+  "sandbox_image": "sha256:ab151d06e800986bac806684bc7c0d6bc5eb2346588a8e8954e4e548f89dcfea",
+  "preflight": "3ec2352bb0ff2ede0b2be110cbc8b73a71a46dc2eaeb378448ed7fe04df4cad2",
+  "existing_findings": [
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2003-0107",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2004-0797",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2005-1849",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2005-2096",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2016-9840",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2016-9841",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2016-9842",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2016-9843",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2018-25032",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2022-37434",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2023-45853",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2026-22184",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2026-27171",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DEBIAN-CVE-2026-85091",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "DSA-6613-1",
+      "cpp/cpp-dependencies.spdx.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "GHSA-hrxw-jjj6-2g2j",
+      "ui/package-lock.json",
+      null
+    ],
+    [
+      "osv-scanner",
+      "GHSA-p4f5-76q4-ffq7",
+      "ui/package-lock.json",
+      null
+    ]
+  ],
+  "first": "7a3a7a422bc6c85f3f085e49ddb834275a38c7866b9da6ca438b1f06a00857df",
+  "second": "87889bf4cf04299b70caa0989bb38db37cf915f66b1f1d6df720b4acd5ebed89",
+  "components": {
+    "": [
+      "test:2f0ac4b28934552acb8dcad40da2a8a2d7d7692ba5af8bac17ae3c90efc71616"
+    ],
+    "client": [
+      "test:3526f9c54391c52dae4e90ea845d5479ff40ecbbcbb9cf3a8f91b38aa4e27a62"
+    ],
+    "cpp": [
+      "test:32e465b83725cbe46061938063be16e939515b23af1beac4ed802bcd7a89ce6a"
+    ],
+    "dotnet": [
+      "test:25617c0f5943ba11c25fee4265f7a9a6283dcf1c9298cd24ab3968fc3f9c4a5f"
+    ],
+    "go": [
+      "test:2c2774dae1e805fa4c5172b29b26ac0dc37d5b4bbf3d885ca3e2ef327a52d4d8"
+    ],
+    "service": [
+      "test:af1735641ee6c889c6eb644e6bdc4a581108dce8080c5c1de402f4fe2ebe8e58"
+    ],
+    "ui": [
+      "Go/C++ bool semantics via C ABI",
+      "Go/C++ unresolved symbol rejected",
+      ".NET/Go HTTP positive, missing input, wrong type",
+      "React/Python HTTP",
+      "negative control exposes incorrect original rendering",
+      "React candidate rejects invalid payload"
+    ],
+    "web": [
+      "test:a6098c4c42d5a4669f1d7e947703201658960793539a883bd3606a54608dba6e"
+    ]
+  }
+}

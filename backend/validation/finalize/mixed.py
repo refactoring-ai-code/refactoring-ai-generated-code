@@ -22,12 +22,28 @@ class Boundary:
 
 
 @dataclass(frozen=True)
+class ReactSeal:
+    """Operator-pinned external suite. No manifest can supply an executable."""
+
+    baseline: str
+    candidate: str
+    toolchain: str
+    test_ids: tuple[str, ...]
+
+    @property
+    def digest(self):
+        return canonical_sha256(
+            [self.baseline, self.candidate, self.toolchain, list(self.test_ids)]
+        )
+
+
+@dataclass(frozen=True)
 class Profile:
     root: str
     language: str
     adapter: str
     files: tuple[str, ...]
-    suite: FrozenTests
+    suite: FrozenTests | ReactSeal
 
 
 @dataclass(frozen=True)
@@ -49,7 +65,13 @@ class Inventory:
                 "scope": self.scope.model_dump(mode="json"),
                 "sources": self.sources_sha256,
                 "components": [
-                    [p.root, p.language, p.adapter, list(p.files), p.suite.suite.sha256]
+                    [
+                        p.root,
+                        p.language,
+                        p.adapter,
+                        list(p.files),
+                        p.suite.digest if isinstance(p.suite, ReactSeal) else p.suite.suite.sha256,
+                    ]
                     for p in self.components
                 ],
                 "edges": [[e.caller, e.callee, e.contract] for e in self.edges],
@@ -119,7 +141,7 @@ def bind_inventory(
     actor: str,
     scope: Scope,
     selection: str,
-    suites: Mapping[str, FrozenTests],
+    suites: Mapping[str, FrozenTests | ReactSeal],
     edges: tuple[Boundary, ...],
 ) -> Inventory:
     """Bind an operator-reviewed graph to the authenticated immutable snapshot."""
@@ -159,6 +181,26 @@ def bind_inventory(
         if not component.adapter_id or owned.intersection(component.paths):
             raise SnapshotCorrupt("Ambiguous component ownership.")
         owned.update(component.paths)
+        if isinstance(suite, ReactSeal):
+            if (
+                component.root != "ui"
+                or component.language != "TYPESCRIPT"
+                or set(component.paths) != {"ui/Score.tsx"}
+                or not suite.test_ids
+                or len(set(suite.test_ids)) != len(suite.test_ids)
+                or any(
+                    not re.fullmatch("[a-f0-9]{64}", key)
+                    for key in (suite.baseline, suite.candidate, suite.toolchain)
+                )
+                or suite.baseline != _digest(sources)
+            ):
+                raise SnapshotCorrupt("Invalid external React test seal.")
+            components.append(
+                Profile(
+                    component.root, component.language, component.adapter_id, component.paths, suite
+                )
+            )
+            continue
         if component.language == "JAVA":
             pilot, subset = _java_inputs(sources, component.paths, suite)
             _verify_java(pilot, subset, subset)
@@ -202,6 +244,15 @@ def verify_derivative(
     changed = {p for p in before if before[p] != after[p]}
     allowed = set()
     for component in plan.components:
+        if isinstance(component.suite, ReactSeal):
+            if (
+                component.suite.baseline != _digest(before)
+                or component.suite.candidate != _digest(after)
+                or changed != {"ui/Score.tsx"}
+            ):
+                raise SnapshotCorrupt("Mixed candidate differs from the reviewed React correction.")
+            allowed.add("ui/Score.tsx")
+            continue
         if component.language == "JAVA":
             pilot, base = _java_inputs(before, component.files, component.suite)
             _, trial = _java_inputs(after, component.files, component.suite)
@@ -298,7 +349,7 @@ def _check_script_receipts(data, scope, profile, paths, before, after, subject):
         raise SnapshotCorrupt("Incomplete mixed receipt pair.")
 
 
-def regressions(worker, plan: Inventory, after, *, actor, scope, selection):
+def regressions(worker, plan: Inventory, after, *, actor, scope, selection, boundary_runner=None):
     """Re-run each component against the same subject, including unchanged roots."""
     from backend.core.workflow import utc_now
     from backend.validation.candidates.analysis import Measurements
@@ -341,6 +392,20 @@ def regressions(worker, plan: Inventory, after, *, actor, scope, selection):
         # refers to the common derivative, never a separately published archive.
         projected = {**before, **{p: after[p] for p in item.files}}
         data = Measurements()
+        if isinstance(item.suite, ReactSeal):
+            if boundary_runner is None:
+                raise SnapshotCorrupt("No trusted mixed boundary runner.")
+            result = boundary_runner(plan, before, after)
+            if (
+                result.subject != subject
+                or result.inventory != plan.digest
+                or result.tests != item.suite.test_ids
+                or result.edges != plan.edges
+                or not re.fullmatch("[a-f0-9]{64}", result.receipt)
+            ):
+                raise SnapshotCorrupt("Unbound mixed boundary result.")
+            results[item.root] = result
+            continue
         if item.language == "JAVA":
             pilot, base = _java_inputs(before, item.files, item.suite)
             _, trial = _java_inputs(projected, item.files, item.suite)
