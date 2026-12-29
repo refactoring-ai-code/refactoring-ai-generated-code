@@ -1360,7 +1360,7 @@
       ],
       "kind": "code",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 35,
       "allowed_paths": [
         "backend/tests/test_source_input.py",
@@ -1432,7 +1432,7 @@
       ],
       "kind": "research",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 36,
       "allowed_paths": [
         "metrics/",
@@ -1726,16 +1726,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "cakarburkayy",
-    "active_task_plan_id": "F15-P0",
-    "last_confirmed_task_id": "F14-MIX",
-    "last_confirmed_commit": "d4b1f3ae6d6390599843e7a40d89a135c5850427",
-    "rotation_index": 0,
+    "active_owner": "caferkilinc",
+    "active_task_plan_id": "F15-EXPERIMENT",
+    "last_confirmed_task_id": "F15-P0",
+    "last_confirmed_commit": "1680bc4f51195133fdf192f58c8f1a7e93293bec",
+    "rotation_index": 1,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "caferkilinc",
-    "last_accepted_handoff_key": "F14-MIX:8e0639dced840ea393f762dd47e64a6e0e2d6e41",
+    "next_owner_if_accepted": "Yaman-A-E",
+    "last_accepted_handoff_key": "F15-P0:02f883ad77de729b9ac3aea45bbf6761296302b3",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "2026-12-20 — F14-MIX #34 PR #137 passed final hosted PR and main checks. PR and main F06 each passed 97 tests with zero skips, including all seven real mixed component profiles. Main backend passed 163 adapter tests after one retry for Maven Central HTTP 429. Independent review was requested from @ismail-cevik. GitHub recorded zero submitted reviews at task merge. Rotation advances once from 4 to 0 for cakarburkayy and F15-P0 #35."
+    "note": "F15-P0 #35 and #147 verified through PR #157. PR and main F06 each passed 137 tests including seven product cases with zero skips. Review requested and withdrawn by owner instruction. No submitted reviews. All four dependencies verified in run 52633833422. Rotation advanced once. For #36 the rotation owner is caferkilinc and the owner-designated implementer is Yaman-A-E. Await the separate task prompt. Cloud matrix #155 remains mandatory before release."
   },
   "assignment_migration": {
     "status": "PARTIAL",
