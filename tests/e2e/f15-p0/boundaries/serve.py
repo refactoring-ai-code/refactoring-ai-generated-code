@@ -23,6 +23,9 @@ with HTTPServer(("127.0.0.1", 0), Handler) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     for valid in (True, False):
         server.valid = valid
-        subprocess.run(["node", "client.cjs", str(server.server_port), str(valid)],
-                       check=True, timeout=20)
+        for revision in ("original", "candidate"):
+            subprocess.run(
+                ["node", "client.cjs", str(server.server_port), str(valid), revision],
+                check=True, timeout=20,
+            )
     server.shutdown()

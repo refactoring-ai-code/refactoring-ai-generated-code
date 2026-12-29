@@ -88,6 +88,32 @@ def _verify_java(pilot, base, trial):
         raise SnapshotCorrupt("Mixed Java pilot integrity mismatch.") from error
 
 
+def _unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate service link field.")
+    return fields
+
+
+def _verify_links(sources, edges):
+    """One unambiguous declaration per directed contract across all roots."""
+    observed = set()
+    for path, raw in sources.items():
+        if path.rsplit("/", 1)[-1] != "service-links.json":
+            continue
+        try:
+            links = json.loads(raw, object_pairs_hook=_unique_fields)["observations"]
+            if not isinstance(links, list) or not links:
+                raise ValueError
+            for link in links:
+                edge = Boundary(link["from"], link["to"], link["boundary"])
+                if edge not in edges or edge in observed:
+                    raise ValueError
+                observed.add(edge)
+        except (ValueError, KeyError, TypeError, RecursionError) as error:
+            raise SnapshotCorrupt("Unverified service boundary.") from error
+
+
 def bind_inventory(
     snapshots,
     actor: str,
@@ -125,21 +151,7 @@ def bind_inventory(
         for edge in edges
     ):
         raise SnapshotCorrupt("Invalid mixed dependency.")
-    for path, raw in sources.items():
-        if path.rsplit("/", 1)[-1] != "service-links.json":
-            continue
-        try:
-            links = json.loads(raw)["observations"]
-            if not isinstance(links, list) or not links:
-                raise ValueError
-            observed = set()
-            for link in links:
-                edge = Boundary(link["from"], link["to"], link["boundary"])
-                if edge not in edges or edge in observed:
-                    raise ValueError
-                observed.add(edge)
-        except (ValueError, KeyError, TypeError, RecursionError) as error:
-            raise SnapshotCorrupt("Unverified service boundary.") from error
+    _verify_links(sources, edges)
     components = []
     owned = set()
     for component in sorted(plan.components, key=lambda c: c.root):

@@ -90,6 +90,7 @@ def _passing_baseline(
         or receipt["frozen_suite_sha256"] != digest
         or not receipt["environment_sha256"]
         or receipt["execution_status"] != "COMPLETED"
+        or type(receipt.get("container_exit_code")) is not int
         or receipt["container_exit_code"] != 0
         or receipt["behavior_status"] != "PASSED"
     ):

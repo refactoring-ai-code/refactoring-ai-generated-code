@@ -9,7 +9,9 @@ plus libicu76 on Debian 13. Copy the pinned frontend dependencies installed
 with npm ci --ignore-scripts under Node 24.22.2 to /opt/node_modules and
 the repository tests to /work/tests. The ECMAScript toolchain must include
 TypeScript at /opt/genesis/jsts/node_modules/typescript. Run the following
-in the isolated controller after mounting this directory at /opt/edge.
+in the isolated controller after mounting this directory at /opt/edge and
+[the React candidate](../../../../frontend/tests/mixed/Score.tsx) directory
+read-only at /opt/mixed. Use the same frontend lockfile as the jsdom tests.
 
 ```sh
 export GENESIS_BOUNDARY_TMP="$(mktemp -d)"
@@ -27,7 +29,10 @@ bash check.sh
 - A .NET client compares Go HTTP responses with the fixture's Clamp method,
   checks missing input and rejects a string where an integer is required.
 - React renders the Python score in jsdom. The unchanged fixture also renders
-  an invalid string. A separate response contract rejects that case.
+  an invalid string as a negative control. The candidate must settle and
+  display Unavailable for the same response. Both must display zero for
+  the valid response. The frontend suite also checks aborted requests,
+  malformed bodies, HTTP errors, content type and safe integer bounds.
   The adapter servers and ABI bridge belong to the test harness.
 
 These observations do not change the fixture links from UNRESOLVED or

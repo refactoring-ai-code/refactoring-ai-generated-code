@@ -49,6 +49,13 @@ A second unsealed TypeScript UI blocks the original eight-root fixture.
 The seven-root probe uses a separate input assembled before upload. It
 never drops files from an existing snapshot.
 
+## Service declarations
+
+Reject duplicate JSON keys and repeated directed contracts across manifests.
+A declaration describes an interface to test. It cannot attest that the
+interface passed. The React candidate uses a separate frontend-locked test
+environment. Its loopback results cannot unlock an uploaded UI component.
+
 ## Implementation boundary
 
 [Mixed verification](../../backend/validation/finalize/mixed.py) runs after

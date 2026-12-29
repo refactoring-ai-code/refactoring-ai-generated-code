@@ -60,8 +60,13 @@ def approved_store(make_approved_store):
     return make_approved_store({SOURCE_PATH: SOURCE}, {"gate": SOURCE_PATH})
 
 
+def test_boolean_exit_code_cannot_open_gate_one(make_approved_store):
+    state = make_approved_store({SOURCE_PATH: SOURCE}, {"gate": SOURCE_PATH}, exit_code=False)
+    assert state == State.UNVERIFIED
+
+
 def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets, *, combined=False,
-                    target_lines=None):
+                    target_lines=None, exit_code=0):
     engine = state_engine(tmp_path / "ctx.sqlite")
     migrate_state(engine)
     store = SourceSnapshots(engine)
@@ -107,7 +112,7 @@ def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets, *, comb
         "CONTRACT_FIXTURE",
         engine_version="fixture",
         environment_sha256="a" * 64,
-        container_exit_code=0,
+        container_exit_code=exit_code,
     )
     receipt = _outcome(
         scope,
@@ -212,9 +217,10 @@ def _approved_store(tmp_path, helper_jar, monkeypatch, sources, targets, *, comb
         "test_suites": [seal.suite],
     })
     selections = IssueSelections(store)
-    assert selections.publish(ACTOR, bundle, receipt.receipt, seal.manifest) == (
-        State.AWAITING_ISSUE_SELECTION
-    )
+    state = selections.publish(ACTOR, bundle, receipt.receipt, seal.manifest)
+    if exit_code is False:
+        return state
+    assert state == State.AWAITING_ISSUE_SELECTION
     fingerprints = [
         {"finding_id": finding.id, "fingerprint": finding_fingerprint(finding)}
         for finding in findings
