@@ -2,7 +2,38 @@
 
 > **F15-P0 update (#156)** — [Local and mixed verification](docs/DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
 
-## React response contract and service declarations
+## Current F15-P0 delivery for #35 and #147
+
+[PR #157](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/157)
+on fix/35-local-qwen-evidence, integrated by Alperen Enes Yaman (Yaman-A-E)
+from 575af668efc79494df8c34b8f75c160b648fbe24 after #156. Rotation 0
+remains with cakarburkayy through acceptance. Prerequisites #20, #30, #31
+and #34 include the [previous mixed report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/d4b1f3ae6d6390599843e7a40d89a135c5850427/report.md).
+
+- [Local evidence](tests/e2e/f15-p0/local-35.json) covers the seven
+  positive language fixtures, two independent Python jobs, masked security
+  review and three scanners. Earlier invalid replacements and behavior
+  regressions failed validation. The paired retry passed after limiting
+  Python context. One cloud smoke request leaves the #155 matrix open.
+- Linux Docker pytest on test_f15_inventory.py and test_f15_product.py
+  passed 19 tests without skips, including seven rejected regressions.
+  Two added replay and dependency tests passed separately. Earlier
+  baseline, provider, conflict, method-boundary and per-unit controls
+  below remain applicable. The React suite passed 14/14 in Vitest.
+- [Mixed evidence](tests/e2e/f15-p0/mixed-35.json) covers two API approvals,
+  service reconstruction, all eight components and three edges. Two offline
+  runs returned identical ZIP bytes. Only the reviewed Score.tsx differs
+  from V0. HTML, PDF and owner history identify the same artifact. A damaged
+  report blocked download. See [technical details](docs/F15-P0.md) for OSV
+  scope, 17 pre-existing observations and the timestamped ID replay fix.
+- The operator installs backend/validation/finalize/mixed_delivery.py for
+  the pinned profile. backend/api/mixed_delivery.py exposes the owner routes.
+  No generic upload execution or automatic cloud access is enabled.
+  Hosted checks and separate acceptance must precede #36. No release claim.
+
+## Historical results before #156
+
+### React response contract and service declarations
 
 The [candidate](frontend/tests/mixed/Score.tsx) uses the frontend lockfile.
 Twelve Vitest cases cover status, JSON type, integer range, cancellation
