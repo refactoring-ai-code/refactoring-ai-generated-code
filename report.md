@@ -8,7 +8,9 @@ and network failure. An isolated [loopback probe](tests/e2e/f15-p0/boundaries/RE
 checks both versions against the same Python server. Both render zero.
 The original renders a string on invalid input. The candidate settles on
 Unavailable. Duplicate JSON keys and repeated cross-root declarations
-are rejected before regression validation.
+are rejected before regression validation. Gate 1 also requires an integer
+process exit code. A verified receipt with JSON false previously opened
+issue selection. Its regression test now requires UNVERIFIED.
 
 This fixture comparison supplies no production approval. The original
 eight-root upload still lacks a sealed React runner. Gate 1 persists one
