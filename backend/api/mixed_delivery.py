@@ -4,15 +4,12 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from sqlalchemy import select
 
 from backend.api.source_input import _NO_CACHE, _identity
 from backend.core.workflow import Gate, WorkflowError
 from backend.reporting.pdf import pdf_report
 from backend.reporting.routes import html_report
 from backend.storage.source_snapshots import SnapshotCorrupt, SnapshotUnavailable
-from backend.storage.state_schema import runs
-from backend.validation.finalize.mixed_delivery import deliveries
 
 router = APIRouter(prefix="/api/mixed", tags=["mixed delivery"])
 
@@ -28,16 +25,8 @@ def _owner(request):
 @router.get("/history")
 def history(request: Request):
     delivery, actor = _owner(request)
-    with delivery.store.engine.connect() as db:
-        ids = db.scalars(
-            select(runs.c.analysis_id)
-            .join(deliveries)
-            .where(runs.c.actor_id == actor, deliveries.c.archive.is_not(None))
-            .order_by(runs.c.created_at.desc())
-            .limit(50)
-        ).all()
     try:
-        data = [delivery.read(actor, item)[0] for item in ids]
+        data = delivery.history(actor)
     except (SnapshotCorrupt, SnapshotUnavailable):
         raise HTTPException(409, "History integrity check failed") from None
     return JSONResponse({"runs": data}, headers=_NO_CACHE)

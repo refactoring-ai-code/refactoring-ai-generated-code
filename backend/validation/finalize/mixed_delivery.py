@@ -351,6 +351,17 @@ class MixedDelivery:
             )
             _transition(db, plan, State.COMBINED_VALIDATION, State.FINALIZED, State.REPORT_READY)
 
+    def history(self, actor):
+        with self.store.engine.connect() as db:
+            ids = db.scalars(
+                select(runs.c.analysis_id)
+                .join(deliveries)
+                .where(runs.c.actor_id == actor, deliveries.c.archive.is_not(None))
+                .order_by(runs.c.created_at.desc())
+                .limit(50)
+            ).all()
+        return [self.read(actor, item)[0] for item in ids]
+
     def read(self, actor, analysis):
         plan, _, after = self._lookup(actor, analysis)
         with self.store.engine.begin() as db:
