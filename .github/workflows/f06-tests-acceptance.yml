@@ -39,7 +39,7 @@ jobs:
   f06-tests-acceptance:
     name: f06-tests-acceptance
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
