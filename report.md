@@ -1,3 +1,30 @@
+# F15-EXPERIMENT #36 — Alperen Enes Yaman
+
+**Current state (F15-EXPERIMENT #36)** — [Paired study](docs/F15-EXPERIMENT.md) completed 108/108 local executions across 18 Python functions. Median speedup was 1.245× with two workers. Most findings concerned missing docstrings. [Cloud validation](docs/CLOUD-155.md) is separate. #37 is conditional on formal acceptance. Earlier entries are historical.
+
+Yaman-A-E, rotation slot 2 under #159, branch feature/36-f15-experiment.
+The task started at 1b4f30d55e46da0e7c166b859b0c847de5625cb9.
+The [predecessor report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/991fd132ad4aff97ae4e6e1e50c1bb946420b26f/report.md)
+and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/991fd132ad4aff97ae4e6e1e50c1bb946420b26f/docs/F15-P0.md)
+cover #35. PR #157 merged at 1680bc4f51195133fdf192f58c8f1a7e93293bec,
+accepted through #158. Both Docker runs passed 137 tests with no skips.
+No submitted review. #8 was accepted through PR #44. Both issues are closed.
+See [the task branch](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/tree/feature/36-f15-experiment)
+for the publication, with hosted checks recorded separately at acceptance.
+
+The frozen runner in experiments/f15, hashes in metrics and run ledgers in
+results/f15 preserve failures and unit denominators. All 108 candidates
+passed the bounded checks. Selected findings dropped from 20 to zero in
+each repetition. The branch proxy increased by one. Original coverage
+counters were invalid. A separate hash-verified trace confirmed full
+statement coverage of all examples. Eight local research tests passed with
+no skips. Commands, timings, queue effects and scope limits are in the
+technical report. No pilot inputs, contracts or historical approval records
+were changed. Handoff to ismail-cevik for #37 requires separate acceptance
+and verified main checks. No release decision was made.
+
+---
+
 # F15-P0 #35 release assessment
 
 > **F15-P0 update (#156)** — [Local and mixed verification](docs/DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.

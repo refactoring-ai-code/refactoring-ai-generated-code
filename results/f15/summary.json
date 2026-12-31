@@ -1,0 +1,34 @@
+{
+  "planned": 108,
+  "started": 108,
+  "completed": 108,
+  "successes": 108,
+  "kept": 0,
+  "findings_before": 120,
+  "findings_final": 0,
+  "reduction": 1.0,
+  "paired_speedup": [
+    1.2046793296089384,
+    1.2559215887132447,
+    1.244881694115882
+  ],
+  "median_speedup": 1.244881694115882,
+  "valid_pairs": 3,
+  "mean_speedup": 1.2351608708126884,
+  "range_speedup": [
+    1.2046793296089384,
+    1.2559215887132447
+  ],
+  "wall_seconds": {
+    "SEQ1": 26.9547,
+    "PAR1": 22.375,
+    "PAR2": 21.4765,
+    "SEQ2": 26.9728,
+    "SEQ3": 26.5537,
+    "PAR3": 21.3303
+  },
+  "measured_input": 8430,
+  "measured_output": 5364,
+  "missing_usage": 0,
+  "cost": null
+}

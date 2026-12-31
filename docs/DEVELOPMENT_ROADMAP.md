@@ -1,5 +1,7 @@
 # Genesis v2.0 transition and mandatory release scope
 
+**Current state (F15-EXPERIMENT #36)** — [Paired study](F15-EXPERIMENT.md) completed 108/108 local executions across 18 Python functions. Median speedup was 1.245× with two workers. Most findings concerned missing docstrings. [Cloud validation](CLOUD-155.md) is separate. #37 is conditional on formal acceptance. Earlier entries are historical.
+
 > **F15-P0 update (#156)** — [Local and mixed verification](DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
 
 **F15-P0 checkpoint.** #148 merged. Before #36, verify live generation per

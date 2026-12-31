@@ -54,3 +54,45 @@ candidate leaves V0 in place. The denominator includes failures.
 The comparison reports wall time from workload submission through the
 last validation. Queue, request and validation durations may overlap.
 Only complete accepted workload pairs contribute to speedup.
+
+## Measured results
+
+[Freeze approval](../metrics/f15-freeze.json) preceded the first timed run.
+All 108 scheduled executions started and completed. Each used one request,
+with no failed calls, retries, cancellations, rejected candidates or units
+left at V0. All passed the nine examples. The [summary](../results/f15/summary.json)
+and [task timings](../results/f15/timings.json) are backed by six run ledgers.
+
+| Pair | Sequential seconds | Two-worker seconds | Speedup |
+|---|---:|---:|---:|
+| 1 | 26.9547 | 22.3750 | 1.205× |
+| 2 | 26.9728 | 21.4765 | 1.256× |
+| 3 | 26.5537 | 21.3303 | 1.245× |
+
+Mean speedup 1.235×, median 1.245×, range 1.205–1.256× across three valid
+pairs. Median paired elapsed-time saving was 19.67%. Peak overlapping
+task counts were one and two. Provider time includes waiting for the one
+model slot. The experiment reports 8,430 input and 5,364 output tokens,
+zero reported cached tokens and no cloud calls. Electricity cost is unknown.
+
+The selected 20 Ruff observations fell to zero per run. Across repeated
+measurements this is 120 to zero with 108/108 above the 50% threshold.
+Only 18 distinct tasks were measured. Documentation accounted for 18 of
+20 initial findings. A separate AST count rose from 19 to 20 branch-like
+nodes per cohort. The result does not establish a complexity improvement
+or behavior equivalence outside the examples. No whole-file condition ran.
+
+### Coverage correction
+
+The original trace module returned no visited lines for dynamically
+compiled functions. Original covered fields in the protocol and six
+ledgers are invalid and retained for audit only. The recorded zeroes could
+not independently enforce the coverage guard. The [recheck](../experiments/f15/recheck.py)
+uses line events from sys.settrace. It verified identical private byte hashes
+and reran all 126 stored units in the same isolation, outside timed runs.
+The [corrected ledger](../results/f15/coverage-recheck.json) shows 46/46
+executable statement lines covered at V0 and 43/43 after each run.
+All 1,134 recheck cases passed and no candidate decision changed.
+This supplementary measurement did not generate new candidates or overwrite
+the original records. The [record checks](../experiments/f15/test_records.py)
+validate all joins, coverage, privacy fields, counts and concurrency.
