@@ -1,6 +1,6 @@
 # Secure Refactoring of AI-Generated Code
 
-**Current state (F15-EXPERIMENT #36)** — [Paired study](docs/F15-EXPERIMENT.md) completed 108/108 local executions across 18 Python functions. Median speedup was 1.245× with two workers. Most findings concerned missing docstrings. [Cloud validation](docs/CLOUD-155.md) is separate. #37 is conditional on formal acceptance. Earlier entries are historical.
+**Current state (F15-HANDIN #37)** — [Paired study](docs/F15-EXPERIMENT.md) completed 108/108 local executions across 18 Python functions. Median speedup was 1.245× with two workers. Most findings concerned missing docstrings. [Cloud validation](docs/CLOUD-155.md) is separate. 33 of 34 tasks are accepted. [#36](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/162) is verified. The final task [#37](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/37) is assigned to İsmail Çevik (ismail-cevik) for reproducibility, demo and academic delivery. Release approval remains pending. Earlier entries are historical.
 
 > **F15-P0 update (#156)** — [Local and mixed verification](docs/DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
 

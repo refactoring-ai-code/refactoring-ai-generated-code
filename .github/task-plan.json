@@ -1432,7 +1432,7 @@
       ],
       "kind": "research",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 36,
       "allowed_paths": [
         "metrics/",
@@ -1476,7 +1476,7 @@
       ],
       "kind": "documentation",
       "priority": "P0",
-      "actual_status": "NOT STARTED",
+      "actual_status": "ASSIGNED",
       "issue_number": 37,
       "allowed_paths": [
         "docs/",
@@ -1726,16 +1726,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "Yaman-A-E",
-    "active_task_plan_id": "F15-EXPERIMENT",
-    "last_confirmed_task_id": "F15-P0",
-    "last_confirmed_commit": "1680bc4f51195133fdf192f58c8f1a7e93293bec",
-    "rotation_index": 2,
+    "active_owner": "ismail-cevik",
+    "active_task_plan_id": "F15-HANDIN",
+    "last_confirmed_task_id": "F15-EXPERIMENT",
+    "last_confirmed_commit": "444ee12d063452ef30387800cb73230fcde6068e",
+    "rotation_index": 3,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "ismail-cevik",
-    "last_accepted_handoff_key": "F15-P0:02f883ad77de729b9ac3aea45bbf6761296302b3",
+    "next_owner_if_accepted": "tahaugurtoyran",
+    "last_accepted_handoff_key": "F15-EXPERIMENT:4b087429730bcc4216b0d4012a794502efd140db",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "Owner handoff correction per #147 and #36. Count the Cafer technical completion of #35 as slot 1. Assign the already active #36 to Alperen in slot 2. Preserve #35 acceptance and its handoff key. No new task acceptance."
+    "note": "PR #162 passed final PR and main checks. Both prerequisites verified by run 52879113048. No submitted review. All 108 local trials completed on 18 Python tasks. Coverage independently rechecked. Advance once from slot 2 to slot 3 for ismail-cevik and #37. No release approval."
   },
   "assignment_migration": {
     "status": "PARTIAL",
