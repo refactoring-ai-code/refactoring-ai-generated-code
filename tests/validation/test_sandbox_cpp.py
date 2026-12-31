@@ -175,6 +175,17 @@ def test_real_cpp_scanners(tmp_path):
     assert offline.included == (manifest,)
 
 
+def test_spdx_preserves_debian_source_version():
+    from urllib.parse import unquote
+
+    package, = json.loads(_files()["cpp-dependencies.spdx.json"])["packages"]
+    version = package["versionInfo"]
+    assert version.startswith("1:")
+    locator = unquote(package["externalRefs"][0]["referenceLocator"])
+    assert locator.split("@", 1)[1].split("?", 1)[0] == version
+    assert "distro=debian-13" in locator
+
+
 def test_real_cpp_build_test_coverage(fixture):
     case = fixture()
     build = _run(case, "build")
