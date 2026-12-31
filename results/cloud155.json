@@ -1,0 +1,479 @@
+{
+  "base": "1b4f30d55e46da0e7c166b859b0c847de5625cb9",
+  "model": "qwen4-max",
+  "region": "ap-southeast-1",
+  "cap": 15000,
+  "total": 4447,
+  "currency": null,
+  "cost": null,
+  "requests": [
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 160,
+      "input": 137,
+      "output": 23,
+      "seconds": 2.049,
+      "response": "3eefc250673aa5a2177559bae24a4668840e4cd7f7b7e1eae86bc6a7c7838c2d",
+      "language": "java"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 158,
+      "input": 135,
+      "output": 23,
+      "seconds": 2.36,
+      "response": "d6e3c4aed7065baa4fcc6452d1fae3936ec8bebfbf055f595e57bae4a5dd1940",
+      "language": "java"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 226,
+      "input": 150,
+      "output": 76,
+      "seconds": 2.162,
+      "response": "186bf37a218887f007ba569930f20e12fac156f6c2c03d359e772df22e2373d3",
+      "language": "go"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 204,
+      "input": 150,
+      "output": 54,
+      "seconds": 1.911,
+      "response": "8f1adbfd31a989aa367d577866683e348979843a9e86efad2be4e4492cd2941d",
+      "language": "csharp"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 172,
+      "input": 151,
+      "output": 21,
+      "seconds": 1.682,
+      "response": "c0cde046b51bbaa66678a3df41cba5c930036243519af6c1a56d265bb678c1ca",
+      "language": "cpp"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 174,
+      "input": 149,
+      "output": 25,
+      "seconds": 1.633,
+      "response": "117b4edd427955766ccc04fbfcdc3c34de5e4ac0365883485147db322c89c339",
+      "language": "cpp"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 155,
+      "input": 121,
+      "output": 34,
+      "seconds": 2.173,
+      "response": "4231968f205f6c955d3c6138353bcfd84b8171db82b9b82496718e2a4a71cefc",
+      "language": "python"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 153,
+      "input": 119,
+      "output": 34,
+      "seconds": 1.727,
+      "response": "1457409199c09c3f516d946540e62fd1b7b53cf949db4185cd9a4add75a9c3d2",
+      "language": "python"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 151,
+      "input": 128,
+      "output": 23,
+      "seconds": 2.074,
+      "response": "ad2ee3b06fa45b75b5e070c4c46a5e4dd9ba266a99b328635dd92c36a93781b9",
+      "language": "javascript"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 167,
+      "input": 126,
+      "output": 41,
+      "seconds": 1.921,
+      "response": "64663c6c12ea05d7562b4c21a9478d583c6f39d75f65af781bb42e8b43a63f4c",
+      "language": "javascript"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 157,
+      "input": 130,
+      "output": 27,
+      "seconds": 1.736,
+      "response": "f1d67786a33305fb069aeabafe58090345ac9b4982bd70e3eab1f1276916f355",
+      "language": "typescript"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 146,
+      "input": 128,
+      "output": 18,
+      "seconds": 1.982,
+      "response": "a2f7418839680d6dff4d594fe2d34b3b27b6417681a036cb5f1de3dc61482fff",
+      "language": "typescript"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 158,
+      "input": 113,
+      "output": 45,
+      "seconds": 1.697,
+      "response": "509e8e7badb72f230d651c60ea513371bb5f26f5288fa8b219099e91ddcddc15",
+      "language": "python-aux"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 205,
+      "input": 119,
+      "output": 86,
+      "seconds": 2.188,
+      "response": "08df362d133e3eb49abf6b7a6c4dcb1573460ac8c081f19814899ec1d850c380",
+      "language": "python"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 163,
+      "input": 132,
+      "output": 31,
+      "seconds": 2.31,
+      "response": "1d38b09eb17ac74a82ea738fbbecaffe4bc09915ab6a21e8f78e0010b79d25b0",
+      "language": "java"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 169,
+      "input": 121,
+      "output": 48,
+      "seconds": 2.113,
+      "response": "29b27a922234cfecc7767ffd76877d68db4b6f79885ebf7bc15f926833251917",
+      "language": "java"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 203,
+      "input": 152,
+      "output": 51,
+      "seconds": 2.057,
+      "response": "c6aa300e3b9b73d3464774186ea1c1f10ac41b4684aaecc5eb37aadf4e39712c",
+      "language": "go"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 158,
+      "input": 134,
+      "output": 24,
+      "seconds": 1.765,
+      "response": "e64c86edf46bc0dddb9a9fa5ee1f9cca1a6567e2f8d422aeb537671ba70559dc",
+      "language": "go"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 224,
+      "input": 145,
+      "output": 79,
+      "seconds": 2.707,
+      "response": "8656a2ae3acfeb85b4de9360ab0e7bcf2e4911d73148ee38ef3a8479ca9d1686",
+      "language": "csharp"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 162,
+      "input": 132,
+      "output": 30,
+      "seconds": 2.142,
+      "response": "a74c805d651ab8ccd2455c30db2e32951d70eb435866cb27dfeeb7897dda5bae",
+      "language": "javascript"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 145,
+      "input": 114,
+      "output": 31,
+      "seconds": 1.834,
+      "response": "11e3c841d0bbd92ab9e453339801e522d50be9d1cece74f276bba4df7d85cfd5",
+      "language": "javascript"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 141,
+      "input": 102,
+      "output": 39,
+      "seconds": 2.512,
+      "response": "591adce7ebb2d4e0347c0a564136b2d80ad95537adc4447484c0a35c91beee34",
+      "language": "python-aux"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 159,
+      "input": 121,
+      "output": 38,
+      "seconds": 1.823,
+      "response": "59e4edd439efd3ca5cb1b1f81856701c479b243a00536f9167f113a6a23e321d",
+      "language": "python"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 144,
+      "input": 107,
+      "output": 37,
+      "seconds": 2.004,
+      "response": "5f9830196fc3387aa5601dbb9d4b97a40ec6a436ab5556dc699ccff572bd6712",
+      "language": "python"
+    },
+    {
+      "negative": true,
+      "model": "qwen4-max",
+      "total": 212,
+      "input": 164,
+      "output": 48,
+      "seconds": 2.248,
+      "response": "3d391a5d39357f2e1b819584e1dd9b4250391c6b8b7b5a4b94c129280d15a84f",
+      "language": "csharp"
+    },
+    {
+      "negative": false,
+      "model": "qwen4-max",
+      "total": 181,
+      "input": 131,
+      "output": 50,
+      "seconds": 1.956,
+      "response": "c3d038aa186781a4536d8c6ee0ed3ca01faca3713f51686be780ace7ad550987",
+      "language": "csharp"
+    }
+  ],
+  "runs": [
+    {
+      "revision": 1,
+      "validated": [
+        {
+          "language": "java",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:e93bd4bda50ea26efe13bbcc2bc91c6eba5340afbd47621936109e7da2cdfb78",
+          "verdict": "VALIDATED",
+          "source": "8ccab79ec0ec67df509d686749ec61f2013e8469725d09fc5e4c67388267d8fb",
+          "run": "run:00dec95e25464ec3a9eb65641314b2e9"
+        },
+        {
+          "language": "cpp",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:aa2f2d7d415fd791701c530e43f1b546fa24e72fef10521e3783885acade55af",
+          "verdict": "VALIDATED",
+          "source": "6ad7c0981d7d69f1b94546dab2391a4a52765d44257e75b456f2710ccc8f1d82",
+          "run": "run:e6908a018f0d4e5c812135b53ca95637"
+        },
+        {
+          "language": "python",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:ab1c17f132f07d4ce191248612c86f62ee76ab4546a617dc3fd7790ab3c1e67f",
+          "verdict": "VALIDATED",
+          "source": "e4b3b7ffe08f1a3b3492d8a971ddd3c071efcfe359b1449a4c9d466a587c24a9",
+          "run": "run:d89f6fbf71a7467aadf4224ba53d43f2"
+        },
+        {
+          "language": "typescript",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:5ba1676beec8c51eb5c519764182aa5d30b9564dc548fc13f2e1bf797e0fb3ed",
+          "verdict": "VALIDATED",
+          "source": "1087889c26b90c52a4004fc2815e4e137a4b69855d808ee04cd29be3cd375b50",
+          "run": "run:08694cf2f4d6406ca8eda5c8f32a9257"
+        }
+      ],
+      "regressions": [
+        "cpp",
+        "python",
+        "javascript",
+        "typescript"
+      ],
+      "failures": [
+        "go",
+        "csharp",
+        "javascript",
+        "python-pair"
+      ],
+      "summary": "4 failed, 4 passed, 1 warning in 258.99s (0:04:18)"
+    },
+    {
+      "revision": 2,
+      "validated": [
+        {
+          "language": "java",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:e93bd4bda50ea26efe13bbcc2bc91c6eba5340afbd47621936109e7da2cdfb78",
+          "verdict": "VALIDATED",
+          "source": "8ccab79ec0ec67df509d686749ec61f2013e8469725d09fc5e4c67388267d8fb",
+          "run": "run:39b7f114e7c14d4f8f34dd08a25a39ba"
+        },
+        {
+          "language": "go",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:625b79f7dcb3aaccc81184d45ae47a128bc34a779d0a51587bd9c68405a44903",
+          "verdict": "VALIDATED",
+          "source": "48abe4d510ed3f28a516f831c21378d0ce75dea3318c4214aab89e2a0607a452",
+          "run": "run:2c09c9a5ae20476bb6252e138344e897"
+        },
+        {
+          "language": "csharp",
+          "jobs": 1,
+          "attempts": [
+            "APPLICABLE"
+          ],
+          "zip": "artifact:ba04d76ff5e320d0113832e596d11294d5f27efdcc4aa63d6dcf0673bbf637b5",
+          "verdict": "VALIDATED",
+          "source": "ba5ed293f5df0dfbd346b9eb214647955ff0c413c5c751bd917fdb83dc146e7e",
+          "run": "run:860cf8c6d65d4057a7527bc87e4a8920"
+        },
+        {
+          "language": "javascript",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:42ff73815c499397f7d8ff9ba5266e493acf4aba5153b321678139e5f3899089",
+          "verdict": "VALIDATED",
+          "source": "38c1456c407ae5966767bdfd0b057bcaa4af6661cf138cd25e090ebf1568ffb5",
+          "run": "run:19068264414346e5a0b6387ae32dd311"
+        },
+        {
+          "language": "python",
+          "jobs": 2,
+          "attempts": [
+            "APPLICABLE",
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:d293e81ea8a64a05f26ad697e39a3da9cdeb20a295a83aa8c1fd149c3e0f0a45",
+          "verdict": "VALIDATED",
+          "source": "d46a351f778a612eced9bd89d091ad67d169068b2751911c8b87fc3a5bc69d5a",
+          "run": "run:937b4234891e416cb3f40a1065b53f33"
+        }
+      ],
+      "regressions": [
+        "java",
+        "go",
+        "javascript",
+        "python"
+      ],
+      "failures": [],
+      "summary": "5 passed, 3 deselected, 1 warning in 257.67s (0:04:17)"
+    },
+    {
+      "revision": 3,
+      "validated": [
+        {
+          "language": "csharp",
+          "jobs": 1,
+          "attempts": [
+            "REJECTED",
+            "APPLICABLE"
+          ],
+          "zip": "artifact:ba04d76ff5e320d0113832e596d11294d5f27efdcc4aa63d6dcf0673bbf637b5",
+          "verdict": "VALIDATED",
+          "source": "ba5ed293f5df0dfbd346b9eb214647955ff0c413c5c751bd917fdb83dc146e7e",
+          "run": "run:9f491c89322c42f89591b723e6bc4191"
+        }
+      ],
+      "regressions": [
+        "csharp"
+      ],
+      "failures": [],
+      "summary": "1 passed, 7 deselected, 1 warning in 66.95s (0:01:06)"
+    }
+  ],
+  "post_security_baseline": {
+    "run_id": "run:7960f8608cbb482582db1e76b9b88b26",
+    "inventory": "e28919fbae4d89bf573e4ff358259b73c39f861c1637b4e25edaa582eaa08a53",
+    "subject": "d585fa85a9d257dbb22e13104cff5093202804174a3ae539e035414978727409",
+    "zip_artifact_id": "artifact:a99e642afcc324a71dc82c9b3d0b5cd56d8c8e019ae57ccc8aabe9a3f7ccdfb7",
+    "boundaries": "3b102865d37a77a61fe68d51e5e5977ea7cdb4a12cef8b12b7dcc920b732981f",
+    "security": "CLEAN",
+    "boundary_image": "sha256:6d02cf8bec5b7bc455fd9b104c4aacb984130b78384dad3ed51478e870090e10",
+    "sandbox_image": "sha256:d760cbb1960f5e7c966735729d8aca024527b9f78977f4ffda36a7a3ff1f89a9",
+    "preflight": "cfd357f70fdab43227533705c3e5de7d94b482fd421ef48cf4b2ea16fff97821",
+    "existing_findings": [],
+    "first": "658daf90313023acf6b46c16cbe4362424f182a677800c436fe3c3cea36bdf7d",
+    "second": "2fadbffd8fc4d2b472a677ddd7b1ee897c5699deaf231145d627c0ab43e5d0d3",
+    "components": {
+      "": [
+        "test:8edf5193f2ceb9c0fb08ab1750aae51d12a8590b1ef874a9dcc66e839a655d29"
+      ],
+      "client": [
+        "test:b860945457db615e66ed70cc8cf8a21beca2e23a7ec059f2db07a09b8b59f5c5"
+      ],
+      "cpp": [
+        "test:424cfbbc3e6dadbbce707db728029b183171ac9abb74571c8697fdfe3c02acf2"
+      ],
+      "dotnet": [
+        "test:5775bb07e6fcee6c56a583738e0c42fcbd7d3ed7cab6b017e294898980b569c8"
+      ],
+      "go": [
+        "test:80f06ec9d1d5896c863f1c89134db5e5160c1ae293dca93e72751154cefd8296"
+      ],
+      "service": [
+        "test:30fe71da9c3726e71f6f72d3c689c9723c500bfb7d7a34eb053acfd3a001a649"
+      ],
+      "ui": [
+        "Go/C++ bool semantics via C ABI",
+        "Go/C++ unresolved symbol rejected",
+        ".NET/Go HTTP positive, missing input, wrong type",
+        "React/Python HTTP",
+        "negative control exposes incorrect original rendering",
+        "React candidate rejects invalid payload"
+      ],
+      "web": [
+        "test:9a011fcf97e00b6bd2a557dd450412c9ef3e20474bd89606c561a81a92f222f1"
+      ]
+    }
+  }
+}
