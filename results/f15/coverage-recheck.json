@@ -1,0 +1,1174 @@
+[
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "80033d4fc98a5ce6667c72a7f4beb9a1b20868179fdbff60ecea28156a0b4d9b",
+    "task": "positive"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "0cdbbc86e16f2b4840bcec6f86ca9bdcd54115e32ec23980d352a2908c0b6af6",
+    "task": "positive"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "0cdbbc86e16f2b4840bcec6f86ca9bdcd54115e32ec23980d352a2908c0b6af6",
+    "task": "positive"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "0cdbbc86e16f2b4840bcec6f86ca9bdcd54115e32ec23980d352a2908c0b6af6",
+    "task": "positive"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "0cdbbc86e16f2b4840bcec6f86ca9bdcd54115e32ec23980d352a2908c0b6af6",
+    "task": "positive"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "0cdbbc86e16f2b4840bcec6f86ca9bdcd54115e32ec23980d352a2908c0b6af6",
+    "task": "positive"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "0cdbbc86e16f2b4840bcec6f86ca9bdcd54115e32ec23980d352a2908c0b6af6",
+    "task": "positive"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103",
+      "C417"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "6de61d673cd2fd69625ba78151322b19270705416fab567c77a8e599c2fdd4ca",
+    "task": "squares"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "031e962abb72cbabd33010ed27494a012831c58b32fa749d4f31cdc2b5752e13",
+    "task": "squares"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "031e962abb72cbabd33010ed27494a012831c58b32fa749d4f31cdc2b5752e13",
+    "task": "squares"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "031e962abb72cbabd33010ed27494a012831c58b32fa749d4f31cdc2b5752e13",
+    "task": "squares"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "031e962abb72cbabd33010ed27494a012831c58b32fa749d4f31cdc2b5752e13",
+    "task": "squares"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "031e962abb72cbabd33010ed27494a012831c58b32fa749d4f31cdc2b5752e13",
+    "task": "squares"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "031e962abb72cbabd33010ed27494a012831c58b32fa749d4f31cdc2b5752e13",
+    "task": "squares"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "683174377620307143792ff7b895068e3ded6d7362354a3a1cc58c14cd5df100",
+    "task": "even"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "3ac3ceccc355bd4f9cc45f0c8677c095bcb8d17dd25c0299b70d0380e37cd3d7",
+    "task": "even"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "3ac3ceccc355bd4f9cc45f0c8677c095bcb8d17dd25c0299b70d0380e37cd3d7",
+    "task": "even"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "3ac3ceccc355bd4f9cc45f0c8677c095bcb8d17dd25c0299b70d0380e37cd3d7",
+    "task": "even"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "3ac3ceccc355bd4f9cc45f0c8677c095bcb8d17dd25c0299b70d0380e37cd3d7",
+    "task": "even"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "3ac3ceccc355bd4f9cc45f0c8677c095bcb8d17dd25c0299b70d0380e37cd3d7",
+    "task": "even"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "3ac3ceccc355bd4f9cc45f0c8677c095bcb8d17dd25c0299b70d0380e37cd3d7",
+    "task": "even"
+  },
+  {
+    "covered": 7,
+    "lines": 7,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "0ba8f241eeaff52bb6733ed0402e1720d22cb881c8b7539c4977fbeeb0ed40e4",
+    "task": "distinct"
+  },
+  {
+    "covered": 7,
+    "lines": 7,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "712349669e83a03ac57f22eb51f0e8ba9bb1a590c5196ecce521cb0250ea5848",
+    "task": "distinct"
+  },
+  {
+    "covered": 7,
+    "lines": 7,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "712349669e83a03ac57f22eb51f0e8ba9bb1a590c5196ecce521cb0250ea5848",
+    "task": "distinct"
+  },
+  {
+    "covered": 7,
+    "lines": 7,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "712349669e83a03ac57f22eb51f0e8ba9bb1a590c5196ecce521cb0250ea5848",
+    "task": "distinct"
+  },
+  {
+    "covered": 7,
+    "lines": 7,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "712349669e83a03ac57f22eb51f0e8ba9bb1a590c5196ecce521cb0250ea5848",
+    "task": "distinct"
+  },
+  {
+    "covered": 7,
+    "lines": 7,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "712349669e83a03ac57f22eb51f0e8ba9bb1a590c5196ecce521cb0250ea5848",
+    "task": "distinct"
+  },
+  {
+    "covered": 7,
+    "lines": 7,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "712349669e83a03ac57f22eb51f0e8ba9bb1a590c5196ecce521cb0250ea5848",
+    "task": "distinct"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "973212b5c5d8a0335a695b4b03227f20a0d9ae47320d2d0c89a8567053f4cc50",
+    "task": "reverse"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "32dee0e2029b0fae751ba45b398a0533cce4f23b2a0e31695a2b7a5b41cfcb92",
+    "task": "reverse"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "32dee0e2029b0fae751ba45b398a0533cce4f23b2a0e31695a2b7a5b41cfcb92",
+    "task": "reverse"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "32dee0e2029b0fae751ba45b398a0533cce4f23b2a0e31695a2b7a5b41cfcb92",
+    "task": "reverse"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "32dee0e2029b0fae751ba45b398a0533cce4f23b2a0e31695a2b7a5b41cfcb92",
+    "task": "reverse"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "32dee0e2029b0fae751ba45b398a0533cce4f23b2a0e31695a2b7a5b41cfcb92",
+    "task": "reverse"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "32dee0e2029b0fae751ba45b398a0533cce4f23b2a0e31695a2b7a5b41cfcb92",
+    "task": "reverse"
+  },
+  {
+    "covered": 6,
+    "lines": 6,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "7847ebef2a66486913dde83028fe6b92a4e94523a167026b48d985666820bc5a",
+    "task": "running"
+  },
+  {
+    "covered": 6,
+    "lines": 6,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "2fd47c6b0471295225cf207f9f2bffc61c700f08b3e75a04467f6810c592fbc3",
+    "task": "running"
+  },
+  {
+    "covered": 6,
+    "lines": 6,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "2fd47c6b0471295225cf207f9f2bffc61c700f08b3e75a04467f6810c592fbc3",
+    "task": "running"
+  },
+  {
+    "covered": 6,
+    "lines": 6,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "2fd47c6b0471295225cf207f9f2bffc61c700f08b3e75a04467f6810c592fbc3",
+    "task": "running"
+  },
+  {
+    "covered": 6,
+    "lines": 6,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "2fd47c6b0471295225cf207f9f2bffc61c700f08b3e75a04467f6810c592fbc3",
+    "task": "running"
+  },
+  {
+    "covered": 6,
+    "lines": 6,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "2fd47c6b0471295225cf207f9f2bffc61c700f08b3e75a04467f6810c592fbc3",
+    "task": "running"
+  },
+  {
+    "covered": 6,
+    "lines": 6,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "2fd47c6b0471295225cf207f9f2bffc61c700f08b3e75a04467f6810c592fbc3",
+    "task": "running"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "410bbedc5bb042416b5a5ab6fd02599a444f850fb047035967139711df0bcf5b",
+    "task": "gaps"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "9713c6cd522c6d798dbf63933c524b6e83c32ceb4caf603779a16a5537888306",
+    "task": "gaps"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "9713c6cd522c6d798dbf63933c524b6e83c32ceb4caf603779a16a5537888306",
+    "task": "gaps"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "9713c6cd522c6d798dbf63933c524b6e83c32ceb4caf603779a16a5537888306",
+    "task": "gaps"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "9713c6cd522c6d798dbf63933c524b6e83c32ceb4caf603779a16a5537888306",
+    "task": "gaps"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "9713c6cd522c6d798dbf63933c524b6e83c32ceb4caf603779a16a5537888306",
+    "task": "gaps"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "9713c6cd522c6d798dbf63933c524b6e83c32ceb4caf603779a16a5537888306",
+    "task": "gaps"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "a464390d4685052ea86bccacb80806f7e160db14eda492f8e98c78012aef277e",
+    "task": "bounded"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "92051f438b946be702c5ee920a73dfb538a15a2b903dee6b1370e5ecea1c3b66",
+    "task": "bounded"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "92051f438b946be702c5ee920a73dfb538a15a2b903dee6b1370e5ecea1c3b66",
+    "task": "bounded"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "92051f438b946be702c5ee920a73dfb538a15a2b903dee6b1370e5ecea1c3b66",
+    "task": "bounded"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "92051f438b946be702c5ee920a73dfb538a15a2b903dee6b1370e5ecea1c3b66",
+    "task": "bounded"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "92051f438b946be702c5ee920a73dfb538a15a2b903dee6b1370e5ecea1c3b66",
+    "task": "bounded"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "92051f438b946be702c5ee920a73dfb538a15a2b903dee6b1370e5ecea1c3b66",
+    "task": "bounded"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "0fda32dc814b1767386696ff1aa7a56a7c0c38164439933d38e02c4e3a670d1c",
+    "task": "positions"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "6cfa1287d04e6b85e18d6349259cde5c1f461a6718aa8871895a3d35409cdd64",
+    "task": "positions"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "6cfa1287d04e6b85e18d6349259cde5c1f461a6718aa8871895a3d35409cdd64",
+    "task": "positions"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "6cfa1287d04e6b85e18d6349259cde5c1f461a6718aa8871895a3d35409cdd64",
+    "task": "positions"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "6cfa1287d04e6b85e18d6349259cde5c1f461a6718aa8871895a3d35409cdd64",
+    "task": "positions"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "6cfa1287d04e6b85e18d6349259cde5c1f461a6718aa8871895a3d35409cdd64",
+    "task": "positions"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "6cfa1287d04e6b85e18d6349259cde5c1f461a6718aa8871895a3d35409cdd64",
+    "task": "positions"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "ff7be1b01e0504b7d0c6b67cf74a13f4bec2c7f00cc9e16b562230f7fcaed88a",
+    "task": "negative"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "0389f904272b8d9c03e2c3cb2e61f8d92182a8a13d8d9f00083ccfe69776de63",
+    "task": "negative"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "0389f904272b8d9c03e2c3cb2e61f8d92182a8a13d8d9f00083ccfe69776de63",
+    "task": "negative"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "0389f904272b8d9c03e2c3cb2e61f8d92182a8a13d8d9f00083ccfe69776de63",
+    "task": "negative"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "0389f904272b8d9c03e2c3cb2e61f8d92182a8a13d8d9f00083ccfe69776de63",
+    "task": "negative"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "0389f904272b8d9c03e2c3cb2e61f8d92182a8a13d8d9f00083ccfe69776de63",
+    "task": "negative"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "0389f904272b8d9c03e2c3cb2e61f8d92182a8a13d8d9f00083ccfe69776de63",
+    "task": "negative"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "14a11f52e9b5c24a8f6b84649449e599341528962f431edf48b6ba5b872c22aa",
+    "task": "double"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "b3bdec33b17b787df14b309a0cae1b0b27cbf0083622824ca6e23697ff759778",
+    "task": "double"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "b3bdec33b17b787df14b309a0cae1b0b27cbf0083622824ca6e23697ff759778",
+    "task": "double"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "b3bdec33b17b787df14b309a0cae1b0b27cbf0083622824ca6e23697ff759778",
+    "task": "double"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "b3bdec33b17b787df14b309a0cae1b0b27cbf0083622824ca6e23697ff759778",
+    "task": "double"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "b3bdec33b17b787df14b309a0cae1b0b27cbf0083622824ca6e23697ff759778",
+    "task": "double"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "b3bdec33b17b787df14b309a0cae1b0b27cbf0083622824ca6e23697ff759778",
+    "task": "double"
+  },
+  {
+    "covered": 4,
+    "lines": 4,
+    "observations": [
+      "D103",
+      "PERF401"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "c9feb0a9f62fb5d04e0c3c5e4309627712b5a3c277b147c019d34158000ed2a6",
+    "task": "chunks"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "2895977d270e8c776eaac24275ba97fe49a4599013e8ddc913aae248b579c978",
+    "task": "chunks"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "2895977d270e8c776eaac24275ba97fe49a4599013e8ddc913aae248b579c978",
+    "task": "chunks"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "2895977d270e8c776eaac24275ba97fe49a4599013e8ddc913aae248b579c978",
+    "task": "chunks"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "2895977d270e8c776eaac24275ba97fe49a4599013e8ddc913aae248b579c978",
+    "task": "chunks"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "2895977d270e8c776eaac24275ba97fe49a4599013e8ddc913aae248b579c978",
+    "task": "chunks"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "2895977d270e8c776eaac24275ba97fe49a4599013e8ddc913aae248b579c978",
+    "task": "chunks"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "4ef9fd16abbe30bb7433866add7963c78beed6115b89faeeeabf2d1c3aa1df9f",
+    "task": "rotate"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "5dfaec0d27ba6a3ade76bdd5bdba86836491ff173c6d65228a0ec748dcb27685",
+    "task": "rotate"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "5dfaec0d27ba6a3ade76bdd5bdba86836491ff173c6d65228a0ec748dcb27685",
+    "task": "rotate"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "5dfaec0d27ba6a3ade76bdd5bdba86836491ff173c6d65228a0ec748dcb27685",
+    "task": "rotate"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "5dfaec0d27ba6a3ade76bdd5bdba86836491ff173c6d65228a0ec748dcb27685",
+    "task": "rotate"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "5dfaec0d27ba6a3ade76bdd5bdba86836491ff173c6d65228a0ec748dcb27685",
+    "task": "rotate"
+  },
+  {
+    "covered": 3,
+    "lines": 3,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "5dfaec0d27ba6a3ade76bdd5bdba86836491ff173c6d65228a0ec748dcb27685",
+    "task": "rotate"
+  },
+  {
+    "covered": 8,
+    "lines": 8,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "638edeb24d6ede0303bfcd07f21cfbf27bd7c9ee4b4f61bbb9af7e29067c3654",
+    "task": "suffix"
+  },
+  {
+    "covered": 8,
+    "lines": 8,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "cab64f34c000b74292d979d48e6921910bdc6ad901e2bd6ffa4543082e53e4bc",
+    "task": "suffix"
+  },
+  {
+    "covered": 8,
+    "lines": 8,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "cab64f34c000b74292d979d48e6921910bdc6ad901e2bd6ffa4543082e53e4bc",
+    "task": "suffix"
+  },
+  {
+    "covered": 8,
+    "lines": 8,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "cab64f34c000b74292d979d48e6921910bdc6ad901e2bd6ffa4543082e53e4bc",
+    "task": "suffix"
+  },
+  {
+    "covered": 8,
+    "lines": 8,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "cab64f34c000b74292d979d48e6921910bdc6ad901e2bd6ffa4543082e53e4bc",
+    "task": "suffix"
+  },
+  {
+    "covered": 8,
+    "lines": 8,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "cab64f34c000b74292d979d48e6921910bdc6ad901e2bd6ffa4543082e53e4bc",
+    "task": "suffix"
+  },
+  {
+    "covered": 8,
+    "lines": 8,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "cab64f34c000b74292d979d48e6921910bdc6ad901e2bd6ffa4543082e53e4bc",
+    "task": "suffix"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "fc1cbbcaeedb966c3f0d6c3611101825e5ec9454974fdaebbb8f3ccd953f1258",
+    "task": "odd"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "308122634a18255d1ff75527e96a718f7813446a126af63e85b8aa64e030b215",
+    "task": "odd"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "308122634a18255d1ff75527e96a718f7813446a126af63e85b8aa64e030b215",
+    "task": "odd"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "308122634a18255d1ff75527e96a718f7813446a126af63e85b8aa64e030b215",
+    "task": "odd"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "308122634a18255d1ff75527e96a718f7813446a126af63e85b8aa64e030b215",
+    "task": "odd"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "308122634a18255d1ff75527e96a718f7813446a126af63e85b8aa64e030b215",
+    "task": "odd"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "308122634a18255d1ff75527e96a718f7813446a126af63e85b8aa64e030b215",
+    "task": "odd"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "93fafa7ac970e8803911dbf5307835abab8bd0f44a16b4483bebc2ed38b23618",
+    "task": "triples"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "f081d26ebe434cb9049c00a82b3e08566375a825c4eed3a4deb713fc21db1176",
+    "task": "triples"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "f081d26ebe434cb9049c00a82b3e08566375a825c4eed3a4deb713fc21db1176",
+    "task": "triples"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "f081d26ebe434cb9049c00a82b3e08566375a825c4eed3a4deb713fc21db1176",
+    "task": "triples"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "f081d26ebe434cb9049c00a82b3e08566375a825c4eed3a4deb713fc21db1176",
+    "task": "triples"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "f081d26ebe434cb9049c00a82b3e08566375a825c4eed3a4deb713fc21db1176",
+    "task": "triples"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "f081d26ebe434cb9049c00a82b3e08566375a825c4eed3a4deb713fc21db1176",
+    "task": "triples"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "e8e8c929994dc031b07256bb96fff102bc6222e39302c1487b32d50b1f2b6970",
+    "task": "sorted_copy"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "d979a489d3684e8d14a0956a4760037ac51e13697db9941e5e267a10b2a6d7d6",
+    "task": "sorted_copy"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "d979a489d3684e8d14a0956a4760037ac51e13697db9941e5e267a10b2a6d7d6",
+    "task": "sorted_copy"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "d979a489d3684e8d14a0956a4760037ac51e13697db9941e5e267a10b2a6d7d6",
+    "task": "sorted_copy"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "d979a489d3684e8d14a0956a4760037ac51e13697db9941e5e267a10b2a6d7d6",
+    "task": "sorted_copy"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "d979a489d3684e8d14a0956a4760037ac51e13697db9941e5e267a10b2a6d7d6",
+    "task": "sorted_copy"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "d979a489d3684e8d14a0956a4760037ac51e13697db9941e5e267a10b2a6d7d6",
+    "task": "sorted_copy"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [
+      "D103"
+    ],
+    "passed": true,
+    "run": "V0",
+    "source": "58c9e1c17bcbbdcfe848b65cdd3c1730032d57f910d8903cacf12468b45bdc3a",
+    "task": "signs"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ1",
+    "source": "12beb6fddbafc0275d69a37dc26771b1515350f1357ae2ab9c48b0371ac16e66",
+    "task": "signs"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR1",
+    "source": "12beb6fddbafc0275d69a37dc26771b1515350f1357ae2ab9c48b0371ac16e66",
+    "task": "signs"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR2",
+    "source": "12beb6fddbafc0275d69a37dc26771b1515350f1357ae2ab9c48b0371ac16e66",
+    "task": "signs"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ2",
+    "source": "12beb6fddbafc0275d69a37dc26771b1515350f1357ae2ab9c48b0371ac16e66",
+    "task": "signs"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "SEQ3",
+    "source": "12beb6fddbafc0275d69a37dc26771b1515350f1357ae2ab9c48b0371ac16e66",
+    "task": "signs"
+  },
+  {
+    "covered": 1,
+    "lines": 1,
+    "observations": [],
+    "passed": true,
+    "run": "PAR3",
+    "source": "12beb6fddbafc0275d69a37dc26771b1515350f1357ae2ab9c48b0371ac16e66",
+    "task": "signs"
+  }
+]
