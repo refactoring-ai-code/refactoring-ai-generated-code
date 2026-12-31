@@ -9,7 +9,7 @@ and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-gen
 cover #35. PR #157 merged at 1680bc4f51195133fdf192f58c8f1a7e93293bec,
 accepted through #158. Both Docker runs passed 137 tests with no skips.
 No submitted review. #8 was accepted through PR #44. Both issues are closed.
-See [the task branch](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/tree/feature/36-f15-experiment)
+See [PR #162](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/162)
 for the publication, with hosted checks recorded separately at acceptance.
 
 The frozen runner in experiments/f15, hashes in metrics and run ledgers in
@@ -19,7 +19,7 @@ each repetition. The branch proxy increased by one. Original coverage
 counters were invalid. A separate hash-verified trace confirmed full
 statement coverage of all examples. Eight local research tests passed with
 no skips. Commands, timings, queue effects and scope limits are in the
-technical report. No pilot inputs, contracts or historical approval records
+technical report. The final integration base includes [#160](docs/SECURITY-155.md) and [#161](docs/CLOUD-155.md). Linux governance passed 93 tests. No pilot inputs, contracts or historical approval records
 were changed. Handoff to ismail-cevik for #37 requires separate acceptance
 and verified main checks. No release decision was made.
 

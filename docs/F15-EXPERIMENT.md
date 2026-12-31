@@ -28,8 +28,8 @@ each source/test record and scan. The same nine cases check each candidate
 in an isolated, network-disabled, non-root, read-only container with bounded
 memory, process count and CPU. The complete function is the edit scope.
 The signature and return list checks are specific to these functions.
-The coverage proxy counts visited executable statement lines using Python
-trace. It is neither branch coverage nor a proof for untested inputs.
+The corrected coverage proxy counts visited executable statement lines using
+Python line events. It is neither branch coverage nor a proof for untested inputs.
 Branch counts are AST node counts. Clone coverage and billed cost are
 unavailable. One file per isolated task means no cross-component merge.
 Approval waiting is outside the measured workload. This research harness
