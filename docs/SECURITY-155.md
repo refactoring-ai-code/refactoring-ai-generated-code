@@ -15,3 +15,9 @@ GHSA-2xrw-5p2q-h55j in a nested js-yaml, updated to 4.3.3.
 Run npm audit in frontend and scan both files with the offline OSV
 cache used for the original evidence. Both scans completed with zero
 observations on that cache. Recheck against updated advisories before release.
+
+The first hosted sandbox run also stopped the JavaScript, TypeScript and
+mixed checks on incomplete security evidence. An independent audit of
+the backend JS toolchain identified GHSA-p9q2-3w37-w9wr in minimatch
+11.0.13. The separate toolchain lock now resolves 11.0.31 and npm audit
+reports zero. This additional finding was outside the original 17.
