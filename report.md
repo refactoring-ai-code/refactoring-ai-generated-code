@@ -1,3 +1,85 @@
+# F15-HANDIN #37 | Delivery report
+
+**Delivered for review, acceptance pending.** İsmail Çevik (@ismail-cevik),
+rotation index 3, İP6, P0. The [task PR #164](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/164)
+uses docs/37-f15-handin against main in refactoring-ai-code/refactoring-ai-generated-code
+(ID 1391020028). Baseline 897ca0c81618b94f24f98f893c5851bbb74705e3.
+The clean Windows clone, API identity, sole assignee, live main and native
+blockers matched the registry. The roadmap's historical NOT STARTED row
+for #37 was stale. The registry had 33 accepted entries and #37 ASSIGNED.
+
+## Evidence carried forward
+
+Both blockers closed as completed and have trusted records. [#157](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/157)
+merged as 1680bc4f51195133fdf192f58c8f1a7e93293bec and [#158](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/158)
+accepted #35. F06 executed 137 tests including seven upload-to-ZIP cases
+on both head and main, zero skips. After remediation [#160](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/160)
+ran 138 on each, zero skips. [Cloud evidence](docs/CLOUD-155.md) remains separate.
+
+Alperen Enes Yaman published feature/36-f15-experiment through
+[PR #162](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/162)
+from base ab101481e647aab7fab4c33df1aae961d45fb71e to
+[head 4b087429730bcc4216b0d4012a794502efd140db](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/4b087429730bcc4216b0d4012a794502efd140db/checks).
+The 26-file change covers protocol, freeze, runner, measurements and docs.
+Five applicable PR checks and four [main checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/444ee12d063452ef30387800cb73230fcde6068e/checks)
+passed. [Merged audit](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/52879113048)
+confirmed both prerequisites at the matching revisions. No submitted review.
+Read the pinned [report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/444ee12d063452ef30387800cb73230fcde6068e/report.md)
+and [technical report](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/blob/444ee12d063452ef30387800cb73230fcde6068e/docs/F15-EXPERIMENT.md).
+[#163](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/163)
+accepted #36. Its main checks passed. The corrected trace replaces invalid
+coverage counts without changing the original ledgers.
+
+## #37 criteria and results
+
+| Criterion | Delivery and limits |
+|---|---|
+| Version and instructions reproduce evidence | [Kit](docs/F15-HANDIN.md) pins inputs and gives archive, offline, API and Linux instructions. [Reader](docs/handin_demo.py) checks original and remediated receipts. Public checks and four offline approval cases reproduced locally. Private generation bytes and original owner downloads unavailable. |
+| Implemented versus planned P1 | The kit separates verified P0 from promoted work. No remaining registry item has P1 priority. No general mixed support claim. |
+| Public scope | Only the reader, guide, this report, [index](docs/README.md), [status](docs/PROJECT_STATUS.md), [roadmap](docs/DEVELOPMENT_ROADMAP.md) and [README](README.md) Current state. No protected data changes, DOCX, credentials, raw output, private logs or academic submission. |
+| Schedule | Target 30–31 December 2026 and reserve 28–31 December have elapsed. Work recorded 1 January 2027, the final due date. No hour, time zone or on-time receipt assumed. The owner has a private checklist. |
+
+## Local checks on the #37 documentation change
+
+See the kit for exact commands, hardware and fingerprints. Windows build 26300,
+PowerShell 7.7.0, Git 2.52.0.windows.1. The default python alias failed.
+Used installed CPython 3.13.5 via process PATH and isolated uv 0.13.7 with
+backend/uv.lock. No Docker or WSL available. No model, cloud or billing calls.
+
+| Check | Outcome |
+|---|---|
+| python -B docs/handin_demo.py, default and --original | Both exit 0. The negative --zip README.md control returns 1 as required. Matching private ZIP bytes NOT_RUN. |
+| unittest discovery in experiments/f15 and experiments/cloud155 | 8 and 1 passed, exit 0 each, no skips. Public record consistency and budget stop only. |
+| pytest tests/validation/test_f15_two_jobs.py | 4 passed, 0 skipped, exit 0. Starlette TestClient httpx deprecation warning. Synthetic tool and model responses. |
+| unittest discovery in tests/governance | 91 passed, 2 errors, 0 skipped, exit 1 on unchanged main. Normal-user retry outside sandbox reproduced WinError 1314 on file and directory symlink creation in test_audit_regressions. No tests disabled or Windows policy changed. Require Linux CI. |
+| check_docs.py, security_check.py, verify_integrity.py | Exit 0 each. Pilot source manifest 1650a915ea6516e52ac27c1a4c98a11d0ddd62155f41ec6a21835b0195311376 (5 files), fixed suite d5f17c053d0e9d6f0e7e6a7b2a51c8039edbb42d8a0b025a46a9193740b63028 (1 file). |
+| git diff --check and git diff --cached --check | Exit 0. No edits to code under product paths, CI, inputs, tests, metrics or results. |
+
+A second clean network checkout of the initial PR revision
+664333e4f71edaa51ce43a8b72251940e6d927c1 reproduced both reader modes,
+8 + 1 record checks and 4 API passes, with no skips or untracked changes.
+The same two Windows symlink errors remained, and both diff checks, links,
+hygiene and pilot integrity passed. The uv default requested 3.13.17.
+Selecting 3.13.5 explicitly removed the version warning and all four cases
+passed again. The Linux workflow keeps its own pin. The initial
+[PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/664333e4f71edaa51ce43a8b72251940e6d927c1/checks)
+passed all five applicable jobs. Independent review was requested from
+Yaman-A-E with no submitted review at this update. Check the final revision
+separately before merge.
+
+## Closure boundary
+
+Record independent review status, PR checks and actual merge/main checks
+on GitHub before acceptance. No acceptance in this task PR. The final task
+has no eligible successor. In-memory validation of an unassigned terminal
+state with [validate_plan](scripts/governance/gate.py) rejects a null active
+task and a null owner. The current schema requires a registered task and
+an owner matching the rotation. A supported terminal state requires separate
+governance scope before acceptance, closure or any rotation. Do not create
+a placeholder task, assign a successor or claim release readiness.
+
+---
+
 # F15-EXPERIMENT #36 — Alperen Enes Yaman
 
 **Current state (F15-EXPERIMENT #36)** — [Paired study](docs/F15-EXPERIMENT.md) completed 108/108 local executions across 18 Python functions. Median speedup was 1.245× with two workers. Most findings concerned missing docstrings. [Cloud validation](docs/CLOUD-155.md) is separate. #37 is conditional on formal acceptance. Earlier entries are historical.

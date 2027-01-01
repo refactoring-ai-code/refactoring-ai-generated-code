@@ -1,6 +1,14 @@
 # Actual project status
 
-**Current state (F15-HANDIN #37)** — [Paired study](F15-EXPERIMENT.md) completed 108/108 local executions across 18 Python functions. Median speedup was 1.245× with two workers. Most findings concerned missing docstrings. [Cloud validation](CLOUD-155.md) is separate. 33 of 34 tasks are accepted. [#36](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/162) is verified. The final task [#37](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/37) is assigned to İsmail Çevik (ismail-cevik) for reproducibility, demo and academic delivery. Release approval remains pending. Earlier entries are historical.
+**Current state (F15-HANDIN #37)** — The [reproducibility kit and demo](F15-HANDIN.md) are delivered for review by ismail-cevik. 33 of 34 tasks are accepted. #37 awaits separate acceptance. No successor is registered. Private submission and public release remain unconfirmed. Earlier entries are historical.
+
+### 2027-01-01 | F15-HANDIN #37
+
+[Hand-in notes](F15-HANDIN.md) and the [offline demo](handin_demo.py)
+connect the seven-language receipts, eight-root ZIP and corrected study
+records to the pinned baseline. Both product gates used test actors.
+No new model request, private submission or release. Acceptance requires
+a supported final registry state without a new active assignment.
 
 > **F15-P0 update (#156)** — [Local and mixed verification](DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
 
