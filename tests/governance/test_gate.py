@@ -6,6 +6,7 @@ LIVE_PLAN=json.loads((Path(__file__).resolve().parents[2]/'.github/task-plan.jso
 # Stable synthetic pre-handoff fixture: tests must not silently change when
 # the real team's active rotation advances on main.
 PLAN=copy.deepcopy(LIVE_PLAN)
+next(t for t in PLAN['tasks'] if t['plan_id']=='F15-HANDIN')['actual_status']='NOT STARTED'
 PLAN['sequential_execution'].update(
  active_owner='cakarburkayy',
  active_task_plan_id='F00-PLAN',
@@ -138,4 +139,85 @@ class GateTests(unittest.TestCase):
  def test_draft_can_be_incomplete(self):
   self.a.issue={'state':'open'};self.a.pr['draft']=True
   self.assertIn('all 0',evaluate(self.a.pr,self.p,{},self.a))
+class RegistryTests(unittest.TestCase):
+    def test_checked_in_plan_matches_its_ledger(self):
+        path = Path(__file__).resolve().parents[2] / '.github/acceptance.json'
+        accepted = json.loads(path.read_text(encoding='utf-8'))['accepted']
+        validate_plan(LIVE_PLAN, accepted)
+        self.assertEqual(set(accepted), {str(t['issue_number']) for t in LIVE_PLAN['tasks']
+                                        if t['actual_status'] == 'VERIFIED_COMPLETE'})
+
+
+class CompletionTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = copy.deepcopy(PLAN)
+        for task in self.plan['tasks']:
+            task['actual_status'] = 'VERIFIED_COMPLETE'
+        self.records = {
+            str(t['issue_number']): dict(pr=i, head_sha=f'{i:040x}', ci_sha=f'{i+100:040x}',
+                                         evidence=[f'https://example.org/pull/{i}'])
+            for i, t in enumerate(self.plan['tasks'], 1)
+        }
+        last = self.records['37']
+        self.state = self.plan['sequential_execution']
+        self.state.update(active_task_plan_id=None, active_owner=None, next_owner_if_accepted=None,
+                          last_confirmed_task_id='F15-HANDIN', last_confirmed_commit=last['ci_sha'],
+                          last_accepted_handoff_key='F15-HANDIN:' + last['head_sha'])
+
+    def test_complete_plan_allows_maintenance_without_an_assignment(self):
+        api = API()
+        api.pr['head']['ref'] = 'chore/1-maintenance'
+        before = copy.deepcopy(self.plan)
+        self.assertIn('No registered product task', evaluate(api.pr, self.plan, self.records, api))
+        self.assertEqual(self.plan, before)
+
+    def test_incomplete_plan_still_requires_rotation(self):
+        for status in ('BLOCKED', 'ASSIGNED', 'NOT STARTED'):
+            with self.subTest(status=status), self.assertRaises(Rejected):
+                self.plan['tasks'][0]['actual_status'] = status
+                validate_plan(self.plan, self.records)
+
+    def test_no_stale_assignment_or_missing_null_fields(self):
+        for field, value in [('active_task_plan_id', 'F15-HANDIN'), ('active_owner', 'cakarburkayy'),
+                             ('next_owner_if_accepted', 'caferkilinc')]:
+            for missing in (True, False):
+                with self.subTest(field=field, missing=missing), self.assertRaises(Rejected):
+                    if missing:
+                        del self.state[field]
+                    else:
+                        self.state[field] = value
+                    validate_plan(self.plan, self.records)
+                self.state[field] = None
+
+    def test_ledger_must_cover_exactly_the_registered_tasks(self):
+        for number in ('1', '37', '999'):
+            ledger = self.records.copy()
+            if number in ledger:
+                del ledger[number]
+            else:
+                ledger[number] = ledger['1']
+            with self.subTest(number=number), self.assertRaisesRegex(Rejected, 'one acceptance'):
+                validate_plan(self.plan, ledger)
+
+    def test_reusing_another_task_record_is_rejected(self):
+        self.records['1'] = self.records['8']
+        with self.assertRaisesRegex(Rejected, 'distinct task PRs'):
+            validate_plan(self.plan, self.records)
+
+    def test_invalid_older_record_prevents_completion(self):
+        for field, value in [('pr', False), ('head_sha', 'bad'), ('ci_sha', None),
+                             ('evidence', []), ('evidence', ['http://example.org'])]:
+            ledger = {**self.records, '1': {**self.records['1'], field: value}}
+            with self.subTest(field=field, value=value), self.assertRaises(Rejected):
+                validate_plan(self.plan, ledger)
+
+    def test_final_confirmation_is_bound_to_record(self):
+        for field, value in [('last_confirmed_task_id', 'F15-EXPERIMENT'),
+                             ('last_confirmed_commit', 'e' * 40),
+                             ('last_accepted_handoff_key', 'F15-HANDIN:' + 'f' * 40)]:
+            plan = copy.deepcopy(self.plan)
+            plan['sequential_execution'][field] = value
+            with self.subTest(field=field), self.assertRaises(Rejected):
+                validate_plan(plan, self.records)
+
 if __name__=='__main__':unittest.main()

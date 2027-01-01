@@ -54,6 +54,19 @@ to verify every other applicable hosted check and the delivery reports.
 
 From current main open a separate chore/1-accept-<plan-id> PR. Append one acceptance record under issue number in .github/acceptance.json (task PR number, exact head_sha, ci_sha = actual task merge, HTTPS issue/PR/PR checks/main checks/commit-pinned report.md and technical report/Actions evidence URLs). Preserve existing entries byte-for-byte in meaning. Mark completed task VERIFIED_COMPLETE; select the first NOT STARTED task in registry order with all hard prerequisites VERIFIED_COMPLETE plus trusted acceptance and matching native dependencies, and an open issue. Skip BLOCKED/ASSIGNED/VERIFIED_COMPLETE; if an eligible issue is closed or inconsistent, reconcile by explicit maintenance before selection. After independent resource evidence and authorization a BLOCKED task may be returned to NOT STARTED in a separate governance update; resource readiness is not acceptance. Advance rotation once modulo the existing five-member sequence; set active task/owner, next_owner_if_accepted, last_confirmed_task_id, last_confirmed_commit, last_accepted_handoff_key (PLAN-ID:PR_HEAD), handoff_confirmed=false and factual note. Set next task ASSIGNED. No other task, graph, dates, repository field or acceptance-history edits. Update PROJECT_STATUS, ROADMAP and README Current state to accepted/current assignment. Use related governance/docs/security/integrity checks and required hosted checks, not unrelated repeat product tests. Verify authorized merge and main CI. Only then close the completed issue if necessary and assign the next issue to the new active owner with authorization. An identical already accepted handoff key cannot consume another turn; reconcile the existing state instead. No acceptance until the record PR is merged and verified.
 
+### Last task in the approved plan
+
+When F15-HANDIN #37 completes the entire plan, the separate acceptance PR
+must still preserve historical evidence and record the task head, merge and
+handoff key. Require every registered task to be VERIFIED_COMPLETE with a
+matching acceptance entry. Advance the rotation index once for this unique
+key and leave handoff_confirmed false. Set active_task_plan_id, active_owner
+and next_owner_if_accepted explicitly to null. The index records the rotation
+only and does not assign work. A blocked or unfinished task prevents this
+transition. After the acceptance merge and main checks, close #37 as
+completed, verify the final state and stop without an assignment or new
+master prompt. Technical completion grants no release or submission authority.
+
 ## 5. Next master prompt
 
 On verified current main, verify the acceptance record, registry and current status docs, actual issue assignment/state and native prerequisites. Generate ONE Turkish task-specific prompt (target 80–120 lines, longer only when needed). Include repository/ID, pinned main, issue/task/owner/branch, previous pinned reports, PR/push/CI/acceptance evidence and unresolved issues; exact objective, deliverable, allowed_paths, acceptance and required_checks; relevant FR/NFR/architecture/contracts/ADR pointers; start conditions, protected scope, focused/final tests and log policy; one task PR including all six delivery docs; one explicit authorization for publication through handoff, verified CI and STOP after the next prompt. Use this active policy by reference, not duplicated text. Use [the task prompt template](GENESIS_TASK_EXECUTION_TEMPLATE_TR.txt) and the [closure recovery TXT](master_hazirlama-v2.1.txt) for a separately authorized resume. Do not include retired Orchestrator instructions or generate a second full audit certificate. No executable prompt if critical authority or evidence remains unverified.
