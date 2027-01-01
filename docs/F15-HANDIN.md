@@ -84,11 +84,12 @@ the demo verifies only the stored records.
 isolated tools environment and set UV_PROJECT_ENVIRONMENT to a new absolute
 path outside the checkout. Use the [backend lock](../backend/uv.lock).
 Package installation needs access to the pinned distributions. Once installed
-the four cases run offline without Docker. From the root run
+the four cases run offline without Docker. The Windows rehearsal used the
+following explicit patch version. Use 3.13.17 for the F06 workflow.
 
 ```sh
-uv sync --project backend --locked
-uv run --project backend --no-sync python -B -m pytest -c backend/pyproject.toml --rootdir . -p no:cacheprovider -v tests/validation/test_f15_two_jobs.py
+uv sync --project backend --locked --python 3.13.5
+uv run --project backend --python 3.13.5 --no-sync python -B -m pytest -c backend/pyproject.toml --rootdir . -p no:cacheprovider -v tests/validation/test_f15_two_jobs.py
 ```
 
 The [two-job fixture](../tests/validation/test_f15_two_jobs.py) uses synthetic

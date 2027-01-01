@@ -1,7 +1,7 @@
 # F15-HANDIN #37 | Delivery report
 
 **Delivered for review, acceptance pending.** İsmail Çevik (@ismail-cevik),
-rotation index 3, İP6, P0. The [task PR](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pulls?q=is%3Apr+head%3Adocs%2F37-f15-handin)
+rotation index 3, İP6, P0. The [task PR #164](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/164)
 uses docs/37-f15-handin against main in refactoring-ai-code/refactoring-ai-generated-code
 (ID 1391020028). Baseline 897ca0c81618b94f24f98f893c5851bbb74705e3.
 The clean Windows clone, API identity, sole assignee, live main and native
@@ -54,6 +54,18 @@ backend/uv.lock. No Docker or WSL available. No model, cloud or billing calls.
 | unittest discovery in tests/governance | 91 passed, 2 errors, 0 skipped, exit 1 on unchanged main. Normal-user retry outside sandbox reproduced WinError 1314 on file and directory symlink creation in test_audit_regressions. No tests disabled or Windows policy changed. Require Linux CI. |
 | check_docs.py, security_check.py, verify_integrity.py | Exit 0 each. Pilot source manifest 1650a915ea6516e52ac27c1a4c98a11d0ddd62155f41ec6a21835b0195311376 (5 files), fixed suite d5f17c053d0e9d6f0e7e6a7b2a51c8039edbb42d8a0b025a46a9193740b63028 (1 file). |
 | git diff --check and git diff --cached --check | Exit 0. No edits to code under product paths, CI, inputs, tests, metrics or results. |
+
+A second clean network checkout of the initial PR revision
+664333e4f71edaa51ce43a8b72251940e6d927c1 reproduced both reader modes,
+8 + 1 record checks and 4 API passes, with no skips or untracked changes.
+The same two Windows symlink errors remained, and both diff checks, links,
+hygiene and pilot integrity passed. The uv default requested 3.13.17.
+Selecting 3.13.5 explicitly removed the version warning and all four cases
+passed again. The Linux workflow keeps its own pin. The initial
+[PR checks](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/commit/664333e4f71edaa51ce43a8b72251940e6d927c1/checks)
+passed all five applicable jobs. Independent review was requested from
+Yaman-A-E with no submitted review at this update. Check the final revision
+separately before merge.
 
 ## Closure boundary
 
