@@ -1,6 +1,6 @@
 # Genesis v2.0 transition and mandatory release scope
 
-**Current state (F15-HANDIN #37)** — The [reproducibility kit and demo](F15-HANDIN.md) are delivered for review by ismail-cevik. 33 of 34 tasks are accepted. #37 awaits separate acceptance. No successor is registered. Private submission and public release remain unconfirmed. Earlier entries are historical.
+**Current state (F15-HANDIN #37)** — All 34 planned tasks are verified and accepted. The [reproducibility kit and demo](F15-HANDIN.md) complete the technical plan. No task or owner is active. Private academic submission and public release remain separate decisions. Earlier entries are historical.
 
 > **F15-P0 update (#156)** — [Local and mixed verification](DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
 
@@ -76,9 +76,9 @@ Only ONE active implementation developer at a time: Burkay → Cafer → Alperen
 | F14-PY | #32 | P0 | [Python AST, quality and isolated tests](F14-PY.md) | F13-BASIC, F04-JAVA | VERIFIED_COMPLETE via [PR #117](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/117) |
 | F14-JSTS | #33 | P0 | [JavaScript and TypeScript analysis and isolated tests](F14-JSTS.md) | F13-BASIC, F04-JAVA | VERIFIED_COMPLETE via [PR #120](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/120) |
 | F14-MIX | #34 | P0 | Validate mixed-language capability integration | F14-PY, F14-JSTS, F14-CS, F14-GO, F14-CPP | VERIFIED_COMPLETE via [task PR #137](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/137) |
-| F15-P0 | #35 | P0 | Run P0 acceptance and regression checks under [ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md) and [ADR 0009](DECISIONS/0009-patch-job-provenance.md) | F13-BASIC, F13-ADV, F07B-LOCAL, F14-MIX | ASSIGNED (Burkay Çakar), #147 technical work by Cafer Tayyar Kılınç, [Linux test evidence](F15-P0.md) recorded, live model and combined ZIP evidence pending |
-| F15-EXPERIMENT | #36 | P0 | Evaluate refactoring tasks and sequential versus parallel execution | F15-P0, F00-PLAN | NOT STARTED |
-| F15-HANDIN | #37 | P0 | Package reproducible release and academic delivery | F15-P0, F15-EXPERIMENT | [Delivered](F15-HANDIN.md), acceptance pending |
+| F15-P0 | #35 | P0 | Run P0 acceptance and regression checks under [ADR 0008](DECISIONS/0008-method-scoped-patch-generation.md) and [ADR 0009](DECISIONS/0009-patch-job-provenance.md) | F13-BASIC, F13-ADV, F07B-LOCAL, F14-MIX | VERIFIED_COMPLETE via [task PR #157](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/157) |
+| F15-EXPERIMENT | #36 | P0 | Evaluate refactoring tasks and sequential versus parallel execution | F15-P0, F00-PLAN | VERIFIED_COMPLETE via [task PR #162](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/162) |
+| F15-HANDIN | #37 | P0 | Package reproducible release and academic delivery | F15-P0, F15-EXPERIMENT | VERIFIED_COMPLETE via [task PR #164](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/164) |
 | F14-CS | #40 | P0 | [C# / Roslyn analysis, isolated .NET tests and candidate validation](F14-CS.md) | F02-CONTRACT, F06-SANDBOX, F11-VALIDATE | VERIFIED_COMPLETE via [PR #123](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/123) |
 | F14-GO | #41 | P0 | [Go analysis, isolated Go tests and candidate validation](F14-GO.md) | F02-CONTRACT, F06-SANDBOX, F11-VALIDATE | VERIFIED_COMPLETE via [PR #129](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/129) |
 | F14-CPP | #42 | P0 | [Clang analysis, isolated CTest and native coverage](F14-CPP.md) | F02-CONTRACT, F06-SANDBOX, F11-VALIDATE | VERIFIED_COMPLETE via [PR #132](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/132) |

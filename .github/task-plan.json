@@ -1476,7 +1476,7 @@
       ],
       "kind": "documentation",
       "priority": "P0",
-      "actual_status": "ASSIGNED",
+      "actual_status": "VERIFIED_COMPLETE",
       "issue_number": 37,
       "allowed_paths": [
         "docs/",
@@ -1726,16 +1726,16 @@
       "tahaugurtoyran"
     ],
     "initial_owner": "cakarburkayy",
-    "active_owner": "ismail-cevik",
-    "active_task_plan_id": "F15-HANDIN",
-    "last_confirmed_task_id": "F15-EXPERIMENT",
-    "last_confirmed_commit": "444ee12d063452ef30387800cb73230fcde6068e",
-    "rotation_index": 3,
+    "active_owner": null,
+    "active_task_plan_id": null,
+    "last_confirmed_task_id": "F15-HANDIN",
+    "last_confirmed_commit": "95c74fb2d3e055a8d559e061faa54cda44f4eaef",
+    "rotation_index": 4,
     "handoff_confirmed": false,
-    "next_owner_if_accepted": "tahaugurtoyran",
-    "last_accepted_handoff_key": "F15-EXPERIMENT:4b087429730bcc4216b0d4012a794502efd140db",
+    "next_owner_if_accepted": null,
+    "last_accepted_handoff_key": "F15-HANDIN:ae8ffb5fa16c4b7c7021ef01a4b6556f2747cae4",
     "initialized_under": "PROJECT_GENESIS_V2_2026-10-26",
-    "note": "PR #162 passed final PR and main checks. Both prerequisites verified by run 52879113048. No submitted review. All 108 local trials completed on 18 Python tasks. Coverage independently rechecked. Advance once from slot 2 to slot 3 for ismail-cevik and #37. No release approval."
+    "note": "Final task #37 accepted via the evidence for PR #164. All 34 tasks verified. Rotation advanced once from 3 to 4 with no successor or pending assignment. No independent review submitted on #164. No public release or academic submission authorized."
   },
   "assignment_migration": {
     "status": "PARTIAL",

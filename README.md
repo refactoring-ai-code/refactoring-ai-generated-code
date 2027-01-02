@@ -1,6 +1,6 @@
 # Secure Refactoring of AI-Generated Code
 
-**Current state (F15-HANDIN #37)** — The [reproducibility kit and demo](docs/F15-HANDIN.md) are delivered for review by ismail-cevik. 33 of 34 tasks are accepted. #37 awaits separate acceptance. No successor is registered. Private submission and public release remain unconfirmed. Earlier entries are historical.
+**Current state (F15-HANDIN #37)** — All 34 planned tasks are verified and accepted. The [reproducibility kit and demo](docs/F15-HANDIN.md) complete the technical plan. No task or owner is active. Private academic submission and public release remain separate decisions. Earlier entries are historical.
 
 > **F15-P0 update (#156)** — [Local and mixed verification](docs/DECISIONS/0011-local-mixed-delivery.md) requires a single eight-root ZIP and both approvals. [Cloud matrix #155](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/issues/155) remains required before release. Earlier progress entries describe prior runs.
 
