@@ -1,6 +1,21 @@
 # Actual project status
 
-**Current state (F15-HANDIN #37)** — The [reproducibility kit and demo](F15-HANDIN.md) are delivered for review by ismail-cevik. 33 of 34 tasks are accepted. #37 awaits separate acceptance. No successor is registered. Private submission and public release remain unconfirmed. Earlier entries are historical.
+**Current state (F15-HANDIN #37)** — All 34 planned tasks are verified and accepted. The [reproducibility kit and demo](F15-HANDIN.md) complete the technical plan. No task or owner is active. Private academic submission and public release remain separate decisions. Earlier entries are historical.
+
+### 2027-01-02 | Final technical acceptance
+
+[PR #164](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/164)
+delivered the hand-in kit at 95c74fb2d3e055a8d559e061faa54cda44f4eaef.
+The [original dependency audit](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/53198475317/job/164739895921)
+verified both prerequisites. All five applicable PR checks and four main
+checks passed. The [full Linux run](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/53199722808)
+passed 640 tests with zero skips on the task merge, including all seven
+product paths and the eight-root ZIP. No independent review was submitted.
+[PR #165](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/pull/165)
+added the final state. Its [Linux verification](https://github.com/refactoring-ai-code/refactoring-ai-generated-code/actions/runs/53217384080)
+passed 648 tests without skips, including 101 governance tests. The last acceptance advances
+the rotation index once without assigning a successor. No further task
+prompt, private submission or release follows from this record.
 
 ### 2027-01-01 | F15-HANDIN #37
 

@@ -1,6 +1,6 @@
 # Documentation
 
-**Current state (F15-HANDIN #37)** — The [reproducibility kit and demo](F15-HANDIN.md) are delivered for review by ismail-cevik. 33 of 34 tasks are accepted. #37 awaits separate acceptance. No successor is registered. Private submission and public release remain unconfirmed. Earlier entries are historical.
+**Current state (F15-HANDIN #37)** — All 34 planned tasks are verified and accepted. The [reproducibility kit and demo](F15-HANDIN.md) complete the technical plan. No task or owner is active. Private academic submission and public release remain separate decisions. Earlier entries are historical.
 
 - [F15-HANDIN technical report](F15-HANDIN.md) · [Demo reader](handin_demo.py) · [Delivery evidence](../report.md)
 
