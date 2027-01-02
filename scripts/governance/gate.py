@@ -17,7 +17,43 @@ def require(value, message):
     if not value:
         raise Rejected(message)
 
-def validate_plan(plan):
+def validate_record(task, record):
+    require(isinstance(record, dict), f"#{task['issue_number']} missing trusted acceptance record")
+    evidence = record.get('evidence')
+    require(isinstance(evidence, list) and evidence and all(
+        isinstance(u, str) and urlparse(u).scheme == 'https' and urlparse(u).netloc
+        and not urlparse(u).username and not urlparse(u).password for u in evidence), 'Missing HTTPS evidence')
+    require(type(record.get('pr')) is int and record['pr'] > 0, 'Missing acceptance PR number')
+
+def validate_completion(ids, rotation, accepted):
+    """Validate the final registry locally. Live prerequisite checks stay in verify_acceptance."""
+    for key in ('active_task_plan_id', 'active_owner', 'next_owner_if_accepted'):
+        require(key in rotation and rotation[key] is None, f'Completed plan requires null {key}')
+    final = rotation.get('last_confirmed_task_id')
+    require(final == 'F15-HANDIN' and final in ids and ids[final]['issue_number'] == 37,
+            'Final confirmation must identify F15-HANDIN #37')
+    if accepted is None:
+        # Standalone plan tools read the ledger alongside their own trusted checkout.
+        path = Path(__file__).resolve().parents[2] / '.github/acceptance.json'
+        accepted = json.loads(path.read_text(encoding='utf-8'))['accepted']
+    require(isinstance(accepted, dict)
+            and set(accepted) == {str(t['issue_number']) for t in ids.values()},
+            'Completion requires exactly one acceptance per task')
+    for task in ids.values():
+        record = accepted[str(task['issue_number'])]
+        validate_record(task, record)
+        for key in ('head_sha', 'ci_sha'):
+            sha = record.get(key)
+            require(isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha),
+                    f"Invalid {key} for #{task['issue_number']}")
+    require(len({r['pr'] for r in accepted.values()}) == len(ids),
+            'Completed tasks must have distinct task PRs')
+    last = accepted[str(ids[final]['issue_number'])]
+    require(rotation.get('last_confirmed_commit') == last['ci_sha'], 'Final merge mismatch')
+    require(rotation.get('last_accepted_handoff_key') == f"{final}:{last['head_sha']}",
+            'Final handoff key mismatch')
+
+def validate_plan(plan, accepted=None):
     tasks = plan['tasks']
     ids = {t['plan_id']: t for t in tasks}
     require(len(ids) == len(tasks), 'Duplicate Plan ID')
@@ -45,13 +81,16 @@ def validate_plan(plan):
             'Unknown team member in rotation')
     require(type(rotation.get('rotation_index')) is int and rotation['rotation_index'] in range(len(sequence)),
             'Invalid rotation index')
-    require(rotation.get('active_owner') == sequence[rotation['rotation_index']],
-            'Active owner disagrees with rotation index')
-    require(rotation.get('active_task_plan_id') in ids,
-            'Active task is not in trusted registry')
-    require(rotation.get('next_owner_if_accepted') ==
-            sequence[(rotation['rotation_index'] + 1) % len(sequence)],
-            'Next owner disagrees with rotation')
+    if tasks and all(t.get('actual_status') == 'VERIFIED_COMPLETE' for t in tasks):
+        validate_completion(ids, rotation, accepted)
+    else:
+        require(rotation.get('active_owner') == sequence[rotation['rotation_index']],
+                'Active owner disagrees with rotation index')
+        require(rotation.get('active_task_plan_id') in ids,
+                'Active task is not in trusted registry')
+        require(rotation.get('next_owner_if_accepted') ==
+                sequence[(rotation['rotation_index'] + 1) % len(sequence)],
+                'Next owner disagrees with rotation')
     require(rotation.get('handoff_confirmed') is False,
             'Handoff cannot be pre-confirmed by task registry')
     require(not any(k in t for t in tasks for k in ('owner', 'support', 'reviewer')),
@@ -147,14 +186,9 @@ def successful_checks(task, pr, files, api, ci_sha=None, *, extra_checks=()):
                                  for c in selected), 'Missing/failed GitHub Actions check: ' + name)
 
 def verify_acceptance(task, record, api, plan):
-    require(isinstance(record, dict), f"#{task['issue_number']} missing trusted acceptance record")
-    evidence = record.get('evidence')
-    require(isinstance(evidence, list) and evidence and all(
-        isinstance(u, str) and urlparse(u).scheme == 'https' and urlparse(u).netloc
-        and not urlparse(u).username and not urlparse(u).password for u in evidence), 'Missing HTTPS evidence')
+    validate_record(task, record)
     issue = api.call(f"/issues/{task['issue_number']}")
     require(issue['state'] == 'closed' and issue.get('state_reason') == 'completed', 'Prerequisite not completed')
-    require(type(record.get('pr')) is int and record['pr'] > 0, 'Missing acceptance PR number')
     pr = api.call(f"/pulls/{record['pr']}")
     require(pr.get('merged_at') and pr['base']['ref'] == 'main', 'Prerequisite PR is not merged to main')
     require(pr['base']['repo']['full_name'] == plan['repository'], 'Wrong repository')
@@ -180,7 +214,7 @@ def check_dependencies(task, ids, accepted, api, plan):
     return len(expected)
 
 def evaluate(pr, plan, accepted, api, *, merged_ci=False):
-    ids = validate_plan(plan)
+    ids = validate_plan(plan, accepted)
     require(pr['base']['repo']['full_name'] == plan['repository'] and pr['base']['ref'] == 'main',
             'Wrong integration target')
     number = branch_issue(pr)
